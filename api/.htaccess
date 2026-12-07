@@ -1,1 +1,9 @@
+Options -Indexes
+# alguns servidores não repassam o cabeçalho de login ao PHP
+<IfModule mod_setenvif.c>
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+# arquivos internos não abrem pelo navegador
+<FilesMatch "^(config|sensio_config|gralha_config|auth|carregamento|gralha_sync)(\..*)?\.php$">
 Require all denied
+</FilesMatch>
