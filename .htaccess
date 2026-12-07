@@ -1,0 +1,14 @@
+Options -Indexes
+
+# Evita que o navegador guarde em cache as páginas do Controle CGP (.html)
+# e as respostas das APIs (.php) — sem isso, quem já usou o sistema antes
+# pode continuar vendo uma versão antiga mesmo depois de subir um arquivo
+# atualizado no servidor, até limpar o cache manualmente.
+# Arquivos estáticos (imagens, PDFs etc.) não são afetados por essa regra.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|htm|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>

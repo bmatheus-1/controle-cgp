@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pedidos Marcenaria</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --bg: #eef2f7;
+        --card: #ffffff;
+        --card-borda: #d9e0ea;
+        --texto: #1a202c;
+        --suave: #5b6778;
+        --primaria: #1a3a5c;
+        --verde: #1e9e55;
+        --verde-escuro: #167a42;
+        --amarelo: #f5b700;
+        --vermelho: #d23b3b;
+        --atraso-fundo-a: #fff1f1;
+        --atraso-fundo-b: #ffd9d9;
+        --campo: #f6f8fb;
+        --m: #2f7fb8;
+        --u: #8a55b0;
+        --c: #d98a2b;
+        --sombra: 0 2px 10px rgba(16, 32, 56, .08);
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --bg: #0f1a2e; --card: #1a2a44; --card-borda: #2a3a5a; --texto: #f0f4f8; --suave: #9fb0c6;
+            --atraso-fundo-a: #3a1a22; --atraso-fundo-b: #5a1f2a; --campo: #14223a; --sombra: 0 2px 14px rgba(0, 0, 0, .35);
+        }
+    }
+    :root[data-theme="dark"] {
+        --bg: #0f1a2e; --card: #1a2a44; --card-borda: #2a3a5a; --texto: #f0f4f8; --suave: #9fb0c6;
+        --atraso-fundo-a: #3a1a22; --atraso-fundo-b: #5a1f2a; --campo: #14223a; --sombra: 0 2px 14px rgba(0, 0, 0, .35);
+    }
+
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--texto);
+        min-height: 100vh;
+    }
+    button { font-family: inherit; }
+
+    /* ---------- topo ---------- */
+    .topo-fixo { position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+    .topo {
+        background: var(--primaria); color: #fff;
+        padding: 12px 16px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+    }
+    .topo h1 { font-size: 20px; font-weight: 800; letter-spacing: .5px; flex: 1 1 220px; }
+    .topo h1 small { display: block; font-size: 12px; font-weight: 600; opacity: .75; letter-spacing: 0; margin-top: 2px; }
+    .contadores { display: flex; gap: 8px; flex-wrap: wrap; }
+    .contador {
+        background: rgba(255, 255, 255, .12); border-radius: 12px; padding: 6px 14px; text-align: center; min-width: 92px;
+    }
+    .contador .n { font-size: 24px; font-weight: 900; line-height: 1.1; }
+    .contador .r { font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .85; }
+    .contador.alerta { background: var(--vermelho); animation: pulsoContador 1.4s ease-in-out infinite; }
+    @keyframes pulsoContador { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    .acoes-topo { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-topo {
+        background: rgba(255, 255, 255, .14); color: #fff; border: none; border-radius: 10px;
+        padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-topo:hover { background: rgba(255, 255, 255, .25); }
+    .btn-topo .qtd { background: #fff; color: var(--primaria); border-radius: 999px; padding: 0 7px; margin-left: 4px; font-size: 12px; }
+    .atualizado { font-size: 11px; opacity: .8; text-align: right; }
+
+    .busca-barra { background: var(--primaria); padding: 0 16px 12px; }
+    .busca { position: relative; max-width: 640px; }
+    .busca input {
+        width: 100%; border: none; border-radius: 12px; padding: 12px 44px 12px 42px; font-size: 16px;
+        background: rgba(255, 255, 255, .95); color: #1a202c; font-family: inherit;
+    }
+    .busca input:focus { outline: 3px solid rgba(106, 175, 212, .8); }
+    .busca .lupa { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+    .busca .limpar {
+        position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: #cbd5e1; color: #334155;
+        width: 28px; height: 28px; border-radius: 50%; font-weight: 900; cursor: pointer;
+    }
+
+    .faixa-aviso {
+        display: none; background: var(--vermelho); color: #fff; text-align: center;
+        font-weight: 700; font-size: 14px; padding: 8px 12px;
+    }
+    .faixa-aviso.on { display: block; }
+    .faixa-qr {
+        display: none; background: #fff4d6; color: #7a5a00; text-align: center; font-weight: 700;
+        font-size: 14px; padding: 8px 12px;
+    }
+    .faixa-qr.on { display: block; }
+    /* modo "só visualizar" (usuário do CGP com permissão de visualização): sem botões que mudam pedido */
+    .faixa-visualizar { display: none; background: #e3efff; color: #134a8a; text-align: center; font-weight: 700; font-size: 14px; padding: 8px 12px; }
+    body.so-visualizar .faixa-visualizar { display: block; }
+    body.so-visualizar .btn-concluir, body.so-visualizar .btn-alterar { display: none !important; }
+    :root[data-theme="dark"] .faixa-visualizar { background: #17304f; color: #b9d6ff; }
+    .aparelho { border: 1px solid var(--card-borda); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+    .aparelho .ap-desc { font-weight: 800; font-size: 14px; word-break: break-word; }
+    .aparelho .ap-meta { font-size: 12px; color: var(--suave); margin-top: 3px; line-height: 1.5; }
+    .aparelho .linha-copiar { margin-top: 8px; }
+    .aviso-registro { text-align: center; font-size: 11px; color: var(--suave); padding: 14px 12px 22px; }
+
+    /* ---------- lista ---------- */
+    main { padding: 16px; max-width: 2200px; margin: 0 auto; }
+    .info-busca { font-size: 13px; font-weight: 700; color: var(--suave); margin-bottom: 10px; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+
+    .pedido {
+        background: var(--card); border: 1px solid var(--card-borda); border-left: 8px solid var(--amarelo);
+        border-radius: 16px; padding: 14px 16px 16px; box-shadow: var(--sombra);
+        display: flex; flex-direction: column; gap: 10px; position: relative;
+    }
+    .pedido.novo { animation: brilhoNovo 1.6s ease-in-out 3; }
+    @keyframes brilhoNovo { 0%, 100% { box-shadow: var(--sombra); } 50% { box-shadow: 0 0 0 4px var(--verde), 0 0 22px rgba(30, 158, 85, .6); } }
+
+    .pedido.vermelho {
+        border-color: var(--vermelho); border-left-color: var(--vermelho);
+        animation: piscarAtraso 1.3s ease-in-out infinite;
+    }
+    @keyframes piscarAtraso {
+        0%, 100% { background: var(--atraso-fundo-a); box-shadow: 0 0 0 3px #d23b3b, 0 0 12px rgba(210, 59, 59, .55); }
+        50% { background: var(--atraso-fundo-b); box-shadow: 0 0 0 3px #ff6060, 0 0 30px rgba(255, 70, 70, .95); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pedido.vermelho { animation: none; background: var(--atraso-fundo-b); box-shadow: 0 0 0 3px #d23b3b; }
+        .pedido.novo, .contador.alerta { animation: none; }
+    }
+
+    .linha-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .p-id { font-size: 30px; font-weight: 900; color: var(--primaria); line-height: 1; letter-spacing: .5px; }
+    :root[data-theme="dark"] .p-id { color: #6aafd4; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .p-id { color: #6aafd4; } }
+    .pedido.vermelho .p-id { color: var(--vermelho); }
+    .selo {
+        font-size: 12px; font-weight: 800; border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+        background: #fff3c4; color: #7a5a00;
+    }
+    .pedido.vermelho .selo { background: var(--vermelho); color: #fff; }
+    .faixa-urgente {
+        margin: -14px -16px 2px; padding: 7px 14px; border-radius: 8px 8px 0 0; background: var(--vermelho); color: #fff;
+        font-size: 13px; font-weight: 900; letter-spacing: .6px; text-align: center; text-transform: uppercase;
+    }
+    .tag-novo {
+        position: absolute; top: -9px; right: 12px; background: var(--verde); color: #fff; font-size: 11px; font-weight: 900;
+        padding: 3px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+    .p-cliente { font-size: 19px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+    .p-vendedor { font-size: 12px; color: var(--suave); font-weight: 600; }
+
+    .chip-sol { font-size: 13px; font-weight: 800; border-radius: 10px; padding: 7px 11px; line-height: 1.3; overflow-wrap: anywhere; }
+    .chip-sol.pendente { background: #fff3c4; color: #7a5a00; }
+    .chip-sol.aceita { background: #d6f5e3; color: #0d5c31; }
+    .chip-sol.recusada { background: #fde4e4; color: #8e1c1c; }
+
+    .servicos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .servico {
+        background: var(--campo); border-radius: 12px; padding: 8px 4px; text-align: center; border-top: 4px solid var(--suave);
+    }
+    .servico.m { border-top-color: var(--m); } .servico.u { border-top-color: var(--u); } .servico.c { border-top-color: var(--c); }
+    .servico .q { font-size: 28px; font-weight: 900; line-height: 1.1; }
+    .servico.m .q { color: var(--m); } .servico.u .q { color: var(--u); } .servico.c .q { color: var(--c); }
+    .servico .t { font-size: 11px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .4px; }
+    .servico.zero { opacity: .4; }
+    .total-servicos { font-size: 13px; color: var(--suave); font-weight: 700; text-align: center; margin-top: -2px; }
+
+    .prazo {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 9px 12px; border-radius: 12px;
+        background: var(--campo); border: 2px solid var(--card-borda); font-size: 15px; font-weight: 800;
+    }
+    .prazo .rot { color: var(--suave); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+    .prazo .quando { margin-left: auto; font-size: 13px; font-weight: 900; border-radius: 999px; padding: 3px 11px; background: var(--card); border: 1px solid var(--card-borda); }
+    .prazo.hoje { border-color: var(--amarelo); background: #fff8dc; color: #6b4e00; }
+    .prazo.hoje .quando { background: var(--amarelo); border-color: var(--amarelo); color: #3d2d00; }
+    :root[data-theme="dark"] .prazo.hoje { background: #3a3210; color: #ffe08a; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prazo.hoje { background: #3a3210; color: #ffe08a; } }
+    .prazo.vencido { border-color: var(--vermelho); color: var(--vermelho); }
+    .prazo.vencido .quando { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+
+    .tempos { font-size: 13px; color: var(--suave); display: flex; flex-direction: column; gap: 2px; }
+    .tempos strong { color: var(--texto); }
+    .pedido.atrasado .tempos .espera { color: var(--vermelho); font-weight: 800; }
+
+    .btn-concluir {
+        width: 100%; min-height: 56px; border: none; border-radius: 14px; background: var(--verde); color: #fff;
+        font-size: 19px; font-weight: 900; letter-spacing: .5px; cursor: pointer; margin-top: 2px;
+    }
+    .btn-concluir:hover { background: var(--verde-escuro); }
+    .btn-concluir:active { filter: brightness(.92); }
+    .btn-alterar {
+        width: 100%; min-height: 40px; border: 2px dashed var(--card-borda); background: transparent; color: var(--suave);
+        border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .btn-alterar:hover { border-color: var(--m); color: var(--m); }
+
+    .vazio { text-align: center; padding: 60px 16px; color: var(--suave); font-size: 18px; font-weight: 600; }
+    .vazio .emoji { font-size: 54px; display: block; margin-bottom: 10px; }
+
+    /* ---------- janelas ---------- */
+    .fundo-modal {
+        position: fixed; inset: 0; background: rgba(8, 16, 30, .72); z-index: 100; display: none;
+        align-items: center; justify-content: center; padding: 16px;
+    }
+    .fundo-modal.on { display: flex; }
+    .modal {
+        background: var(--card); color: var(--texto); border-radius: 20px; width: 100%; max-width: 480px;
+        max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px 20px 20px; box-shadow: 0 12px 50px rgba(0, 0, 0, .5);
+    }
+    .modal.largo { max-width: 640px; }
+    .modal h2 { font-size: 21px; font-weight: 900; }
+    .modal .sub { color: var(--suave); font-size: 14px; margin: 4px 0 16px; overflow-wrap: anywhere; }
+    .campo { margin-bottom: 14px; }
+    .campo label.rot { display: block; font-size: 13px; font-weight: 800; margin-bottom: 6px; color: var(--suave); text-transform: uppercase; letter-spacing: .4px; }
+    .campo input[type="text"], .campo select, .campo textarea {
+        width: 100%; font-size: 18px; padding: 13px 14px; border-radius: 12px; border: 2px solid var(--card-borda);
+        background: var(--campo); color: var(--texto); font-family: inherit;
+    }
+    .campo textarea { min-height: 92px; resize: vertical; font-size: 16px; }
+    .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--m); }
+    .dica { font-size: 12px; color: var(--suave); margin-top: 5px; }
+    .sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sugestoes button {
+        border: 1px solid var(--card-borda); background: var(--campo); color: var(--texto); border-radius: 999px;
+        padding: 7px 13px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .sugestoes button:hover { border-color: var(--m); color: var(--m); }
+    .seg { display: grid; gap: 8px; }
+    .seg label {
+        display: flex; align-items: center; gap: 10px; border: 2px solid var(--card-borda); background: var(--campo);
+        border-radius: 12px; padding: 12px 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .seg input { width: 20px; height: 20px; accent-color: var(--m); }
+    .seg label.on { border-color: var(--m); }
+    .btn-grande {
+        width: 100%; min-height: 54px; border: none; border-radius: 14px; font-size: 18px; font-weight: 900; cursor: pointer;
+        background: var(--primaria); color: #fff; margin-top: 4px;
+    }
+    .btn-grande.verde { background: var(--verde); }
+    .btn-grande.whats { background: #25d366; }
+    .btn-grande:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-link {
+        background: none; border: none; color: var(--m); font-size: 14px; font-weight: 700; cursor: pointer;
+        padding: 12px 8px 4px; width: 100%; text-decoration: underline;
+    }
+    .btn-sec {
+        width: 100%; min-height: 46px; border: 2px solid var(--card-borda); background: transparent; color: var(--texto);
+        border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px;
+    }
+    .msg { margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 14px; font-weight: 700; display: none; }
+    .msg.on { display: block; }
+    .msg.erro { background: #fde4e4; color: #8e1c1c; }
+    .msg.ok { background: #d6f5e3; color: #0d5c31; }
+    .msg.info { background: #e3effa; color: #1b4d7a; }
+
+    .scanner { position: relative; background: #000; border-radius: 16px; overflow: hidden; aspect-ratio: 1 / 1; }
+    .scanner video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scanner .moldura {
+        position: absolute; inset: 14%; border: 4px solid rgba(255, 255, 255, .9); border-radius: 18px;
+        box-shadow: 0 0 0 999px rgba(0, 0, 0, .35);
+    }
+    .scanner .moldura.lido { border-color: #3ddc84; box-shadow: 0 0 0 999px rgba(30, 158, 85, .45); }
+    .scanner .legenda {
+        position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; font-size: 13px; font-weight: 700;
+        text-shadow: 0 1px 4px #000;
+    }
+    .sucesso { text-align: center; padding: 8px 0 4px; }
+    .sucesso .grande { font-size: 70px; line-height: 1; }
+    .sucesso h2 { margin-top: 8px; color: var(--verde); }
+    .sucesso p { margin-top: 6px; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+    .sucesso .suave { color: var(--suave); font-weight: 600; font-size: 14px; }
+    .texto-pronto {
+        margin-top: 14px; background: var(--campo); border: 2px dashed var(--card-borda); border-radius: 12px; padding: 12px 14px;
+        font-size: 15px; font-weight: 700; text-align: left; overflow-wrap: anywhere;
+    }
+
+    /* ---------- histórico ---------- */
+    .hist-lista { list-style: none; margin-top: 4px; }
+    .hist-item { border-top: 1px solid var(--card-borda); padding: 14px 0; display: flex; flex-direction: column; gap: 6px; }
+    .hist-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .hist-linha .l-id { font-weight: 900; font-size: 18px; }
+    .hist-linha .l-cli { flex: 1 1 200px; font-weight: 700; overflow-wrap: anywhere; }
+    .hist-linha .l-vaga { background: #d6f5e3; color: #0d5c31; font-weight: 800; border-radius: 999px; padding: 3px 12px; }
+    .hist-meta { color: var(--suave); font-size: 12px; }
+    .hist-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .hist-acoes button {
+        border: 1px solid var(--card-borda); background: var(--campo); color: var(--texto); border-radius: 10px;
+        padding: 8px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .hist-acoes button:hover { border-color: var(--m); color: var(--m); }
+    .hist-acoes button.whats { background: #25d366; border-color: #25d366; color: #fff; }
+
+    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; background: #fff; border-radius: 16px; margin-bottom: 12px; }
+    .qr-box .qr-codigo { font-family: Consolas, monospace; font-size: 12px; color: #444; word-break: break-all; text-align: center; }
+    .admin-sec { border-top: 1px solid var(--card-borda); padding-top: 16px; margin-top: 16px; }
+    .admin-sec h3 { font-size: 15px; font-weight: 900; margin-bottom: 8px; }
+    .linha-copiar { display: flex; gap: 8px; }
+    .linha-copiar input { flex: 1; min-width: 0; font-size: 13px; padding: 10px; border-radius: 10px; border: 2px solid var(--card-borda); background: var(--campo); color: var(--texto); }
+    .linha-copiar button { border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; cursor: pointer; background: var(--m); color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip { background: var(--campo); border: 1px solid var(--card-borda); border-radius: 999px; padding: 6px 6px 6px 12px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .chip button { border: none; background: var(--vermelho); color: #fff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-weight: 900; line-height: 1; }
+
+    .mini-qr { background: #fff; border: 1px solid var(--card-borda); border-radius: 8px; padding: 3px; cursor: pointer; line-height: 0; flex-shrink: 0; }
+    .mini-qr img, .mini-qr canvas { width: 64px !important; height: 64px !important; }
+    .mini-qr canvas { display: none; }
+    #areaImpressao { display: none; }
+    #areaImpressaoLote { display: none; }
+    /* Impressão do QR (o @page de cada modo é colocado na hora, em #estiloPagina):
+       etiqueta = 100x62mm igual ao etiqueta.html (miolo 94x56mm, borda fina) | A4 = folha inteira */
+    @media print {
+        html, body { margin: 0; padding: 0; background: #fff; }
+        body > *:not(#areaImpressao):not(#areaImpressaoLote) { display: none !important; }
+        #areaImpressaoLote.on { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 5mm; color: #000; background: #fff; font-family: Arial, 'Segoe UI', sans-serif; }
+        #areaImpressaoLote .lote-item { border: 0.3mm solid #000; border-radius: 2mm; padding: 3mm; text-align: center; break-inside: avoid; }
+        #areaImpressaoLote .lote-item .t { font-weight: 900; font-size: 5mm; }
+        #areaImpressaoLote .lote-item .c { font-size: 3mm; margin-bottom: 1.5mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        #areaImpressaoLote .lote-item img { width: 40mm; height: 40mm; image-rendering: pixelated; }
+        #areaImpressaoLote .lote-item canvas { display: none !important; }
+        #areaImpressao { color: #000; background: #fff; font-family: Arial, 'Segoe UI', sans-serif; page-break-after: avoid; page-break-inside: avoid; }
+        #areaImpressao .etq-titulo { font-weight: 900; text-align: center; line-height: 1.1; }
+        #areaImpressao #qrImpressao img { display: block; width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+        #areaImpressao #qrImpressao canvas { display: none !important; }
+
+        #areaImpressao.modo-etiqueta {
+            display: flex !important; flex-direction: column; align-items: center; justify-content: space-evenly;
+            width: 94mm; height: 56mm; padding: 2mm 3mm; box-sizing: border-box; overflow: hidden;
+            border: 0.4mm solid #000; border-radius: 1.5mm;
+        }
+        #areaImpressao.modo-etiqueta .etq-titulo { font-size: 4.8mm; letter-spacing: 0.1mm; white-space: nowrap; }
+        #areaImpressao.modo-etiqueta #qrImpressao { width: 40mm; height: 40mm; }
+
+        #areaImpressao.modo-a4 {
+            display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14mm;
+            width: 100%; padding-top: 18mm; box-sizing: border-box;
+        }
+        #areaImpressao.modo-a4 .etq-titulo { font-size: 17mm; letter-spacing: 0.4mm; }
+        #areaImpressao.modo-a4 #qrImpressao { width: 140mm; height: 140mm; }
+    }
+
+    @media (max-width: 560px) {
+        .topo { padding: 10px 12px; }
+        .topo h1 { font-size: 17px; }
+        .busca-barra { padding: 0 12px 10px; }
+        .contador { min-width: 78px; padding: 5px 10px; }
+        .contador .n { font-size: 21px; }
+        main { padding: 12px; }
+        .fundo-modal { align-items: flex-end; padding: 0; }
+        .modal { border-radius: 22px 22px 0 0; max-height: 94vh; max-width: none; }
+    }
+    @media (min-width: 1500px) {
+        .p-id { font-size: 38px; } .p-cliente { font-size: 23px; } .servico .q { font-size: 34px; } .btn-concluir { font-size: 22px; min-height: 64px; }
+        .grade { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+    }
+</style>
+</head>
+<body>
+
+<div class="topo-fixo">
+    <header class="topo">
+        <h1>🔨 PEDIDOS MARCENARIA<small>Minha Empresa e Madeiras</small></h1>
+        <div class="contadores">
+            <div class="contador"><div class="n" id="cntProd">0</div><div class="r">Em produção</div></div>
+            <div class="contador" id="boxUrgente" hidden><div class="n" id="cntUrg">0</div><div class="r">Urgentes</div></div>
+            <div class="contador" id="boxAtraso"><div class="n" id="cntAtraso">0</div><div class="r">Atrasados</div></div>
+            <div class="contador"><div class="n" id="cntServ">0</div><div class="r">Serviços</div></div>
+        </div>
+        <div class="acoes-topo">
+            <button class="btn-topo" id="btnHistorico" type="button">📜 Concluídas<span class="qtd" id="qtdHist">0</span></button>
+            <button class="btn-topo" id="btnAdmin" type="button" hidden>⚙️ Admin</button>
+            <div class="atualizado" id="txtAtualizado">carregando…</div>
+        </div>
+    </header>
+    <div class="busca-barra">
+        <div class="busca">
+            <span class="lupa">🔎</span>
+            <input id="busca" type="search" inputmode="search" autocomplete="off" placeholder="Buscar pelo número do pedido ou nome do cliente">
+            <button class="limpar" id="buscaLimpar" type="button" title="Limpar busca" hidden>×</button>
+        </div>
+    </div>
+    <div class="faixa-aviso" id="faixaOffline">⚠️ Sem conexão com o servidor — mostrando a última lista. Tentando de novo…</div>
+    <div class="faixa-qr" id="faixaQr">⚠️ O QR de liberação ainda não foi gerado — ninguém consegue concluir pedidos. O administrador precisa abrir este menu no CGP.</div>
+    <div class="faixa-visualizar" id="faixaVisualizar">👀 Modo visualização — você pode consultar os pedidos, mas não concluir nem pedir alteração.</div>
+</div>
+
+<main>
+    <div class="info-busca" id="infoBusca" hidden></div>
+    <div class="grade" id="grade"></div>
+    <div class="vazio" id="vazio" hidden><span class="emoji">🪵</span><span id="vazioTexto">Nenhum pedido em produção no momento.</span></div>
+    <div class="aviso-registro">🔒 Por segurança, cada acesso registra o IP e o tipo de aparelho.</div>
+</main>
+
+<!-- ===== Concluir pedido / pedir alteração ===== -->
+<div class="fundo-modal" id="modalAcao">
+    <div class="modal">
+        <div id="vForm">
+            <h2 id="cTitulo">Concluir pedido</h2>
+            <div class="sub" id="cSub"></div>
+
+            <div class="campo">
+                <label class="rot" for="cQuem" id="cQuemRot">Quem está registrando?</label>
+                <select id="cQuem"></select>
+                <input id="cQuemTexto" type="text" maxlength="80" placeholder="Seu nome" autocomplete="name" hidden>
+            </div>
+
+            <div id="fConcluir">
+                <div class="campo">
+                    <label class="rot" for="cVaga">Vaga em que a porta está</label>
+                    <input id="cVaga" type="text" maxlength="40" placeholder="Ex.: Vaga 01, Vaga 05, Vaga rampa" autocomplete="off">
+                    <div class="sugestoes" id="cSugestoes"></div>
+                    <div class="dica">Digite onde a porta ficou na marcenaria.</div>
+                </div>
+            </div>
+
+            <div id="fSolicitar" hidden>
+                <div class="campo" id="sTipoBox">
+                    <label class="rot">O que você quer alterar?</label>
+                    <div class="seg" id="sTipo">
+                        <label data-tipo="vaga"><input type="radio" name="sTipo" value="vaga"> Mudar a vaga</label>
+                        <label data-tipo="reabrir"><input type="radio" name="sTipo" value="reabrir"> Reabrir (voltar para produção)</label>
+                        <label data-tipo="outro"><input type="radio" name="sTipo" value="outro"> Outra alteração</label>
+                    </div>
+                </div>
+                <div class="campo" id="sVagaBox" hidden>
+                    <label class="rot" for="sVaga">Nova vaga</label>
+                    <input id="sVaga" type="text" maxlength="40" placeholder="Ex.: Vaga 07" autocomplete="off">
+                    <div class="dica" id="sVagaAtual"></div>
+                </div>
+                <div class="campo" id="sDetalheBox" hidden>
+                    <label class="rot" for="sDetalhe">O que precisa mudar?</label>
+                    <input id="sDetalhe" type="text" maxlength="300" placeholder="Descreva a alteração" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label class="rot" for="sMotivo">Motivo da alteração</label>
+                    <textarea id="sMotivo" maxlength="500" placeholder="Explique por que precisa alterar"></textarea>
+                    <div class="dica">Alguém do escritório vai receber o pedido e aceitar ou recusar. O motivo fica registrado no histórico do pedido.</div>
+                </div>
+            </div>
+
+            <div class="msg erro" id="cErroForm"></div>
+            <button class="btn-grande verde" id="cBtnEscanear" type="button">📷 Escanear QR de liberação</button>
+            <button class="btn-sec" id="cBtnFechar" type="button">Cancelar</button>
+        </div>
+
+        <div id="vScan" hidden>
+            <h2>Escaneie o QR de liberação</h2>
+            <div class="sub" id="cSubScan"></div>
+            <div class="scanner" id="scanBox">
+                <video id="scanVideo" playsinline muted></video>
+                <div class="moldura"></div>
+                <div class="legenda">Aponte a câmera para o QR fixado na marcenaria</div>
+            </div>
+            <div class="msg erro" id="cErroScan"></div>
+            <div id="boxCodigo" hidden>
+                <div class="campo" style="margin-top:14px">
+                    <label class="rot" for="cCodigo">Código de liberação</label>
+                    <input id="cCodigo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole ou digite o código">
+                </div>
+                <button class="btn-grande" id="cBtnCodigo" type="button">Confirmar código</button>
+            </div>
+            <button class="btn-link" id="cLinkCodigo" type="button">Sem câmera? Digitar o código de liberação</button>
+            <button class="btn-sec" id="cBtnVoltar" type="button">← Voltar</button>
+        </div>
+
+        <div id="vOk" hidden>
+            <div class="sucesso">
+                <div class="grande" id="okIcone">✅</div>
+                <h2 id="okTitulo">Pedido concluído!</h2>
+                <p id="okVaga"></p>
+                <p class="suave" id="okPor"></p>
+            </div>
+            <div id="okTextoBox" hidden>
+                <div class="texto-pronto" id="okTexto"></div>
+                <button class="btn-grande whats" id="okWhats" type="button" style="margin-top:12px">💬 Compartilhar no WhatsApp</button>
+                <button class="btn-sec" id="okCopiar" type="button">📋 Copiar texto</button>
+            </div>
+            <button class="btn-grande verde" id="okFechar" type="button" style="margin-top:12px">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Histórico das concluídas (só consulta) ===== -->
+<div class="fundo-modal" id="modalHist">
+    <div class="modal largo">
+        <h2>📜 Últimas concluídas</h2>
+        <div class="sub">Pedidos concluídos nos últimos 7 dias. Aqui só dá para consultar — para alterar algo é preciso pedir aprovação.</div>
+        <div class="campo">
+            <input id="hBusca" type="search" inputmode="search" autocomplete="off" placeholder="Buscar pelo número do pedido ou cliente" style="width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--card-borda);background:var(--campo);color:var(--texto);font-family:inherit">
+        </div>
+        <ul class="hist-lista" id="hLista"></ul>
+        <div class="vazio" id="hVazio" hidden style="padding:30px 8px;font-size:16px">Nenhum pedido concluído encontrado.</div>
+        <button class="btn-sec" id="hFechar" type="button" style="margin-top:14px">Fechar</button>
+    </div>
+</div>
+
+<!-- ===== Administração (só com login do CGP) ===== -->
+<div class="fundo-modal" id="modalAdmin">
+    <div class="modal largo">
+        <h2>⚙️ Administração da marcenaria</h2>
+        <div class="sub">Só aparece para administradores logados no CGP.</div>
+        <div class="msg erro" id="aErro"></div>
+
+        <div id="aCorpo" hidden>
+            <h3 style="font-size:15px;font-weight:900;margin-bottom:8px">QR de liberação</h3>
+            <div class="qr-box">
+                <div id="qrDesenho"></div>
+                <div class="qr-codigo" id="qrTexto"></div>
+            </div>
+            <div class="dica" style="margin-bottom:8px">Imprima e fixe na marcenaria. Sem escanear este QR, ninguém conclui pedido nem pede alteração pelo link público.</div>
+            <button class="btn-grande" id="aImprimir" type="button">🏷️ Imprimir etiqueta (100x62 mm)</button>
+            <button class="btn-grande" id="aImprimirA4" type="button" style="margin-top:8px">🖨️ Imprimir folha A4</button>
+            <button class="btn-sec" id="aCopiarCodigo" type="button">📋 Copiar código (para quem estiver sem câmera)</button>
+            <button class="btn-sec" id="aRegenerar" type="button" style="color:var(--vermelho);border-color:var(--vermelho)">🔄 Gerar novo QR (invalida o atual)</button>
+            <div class="admin-sec">
+                <h3>QR de cada pedido</h3>
+                <div class="dica">Cada pedido em produção tem um mini QR no card (só você, logado, vê). Imprima e cole junto da porta: ao escanear, o marceneiro cai direto no pedido e finaliza informando o nome e a vaga. Gerar um QR novo de liberação invalida também esses.</div>
+                <button class="btn-grande" id="aImprimirLote" type="button">🖨️ Imprimir QR de todos os pedidos em produção (A4)</button>
+            </div>
+
+            <div class="admin-sec">
+                <h3>Link público da marcenaria</h3>
+                <div class="linha-copiar"><input id="aLink" readonly><button id="aCopiarLink" type="button">Copiar</button></div>
+                <button class="btn-sec" id="aWhats" type="button">💬 Enviar pelo WhatsApp</button>
+            </div>
+
+            <div class="admin-sec">
+                <h3>Quem pode registrar a conclusão</h3>
+                <div class="dica">Esses nomes aparecem na lista "Quem está registrando?". Sem nenhum nome, a pessoa digita o próprio nome.</div>
+                <div class="chips" id="aChips"></div>
+                <div class="linha-copiar"><input id="aNovoNome" maxlength="60" placeholder="Nome do marceneiro"><button id="aAddNome" type="button">Adicionar</button></div>
+                <button class="btn-grande verde" id="aSalvarNomes" type="button">Salvar lista</button>
+            </div>
+
+            <div class="admin-sec">
+                <h3>📱 Aparelhos que acessaram</h3>
+                <div class="dica">Cada celular/computador que abre a marcenaria aparece aqui com o IP e o tipo de aparelho. Dê um nome (ex.: "Celular do João") para reconhecer depois — o nome também aparece na linha do tempo do pedido.</div>
+                <div id="aAparelhos"></div>
+                <button class="btn-sec" id="aAparelhosAtualizar" type="button">🔄 Atualizar lista</button>
+            </div>
+        </div>
+        <button class="btn-sec" id="aFechar" type="button" style="margin-top:18px">Fechar</button>
+    </div>
+</div>
+
+<!-- ===== QR individual do pedido (só admin) ===== -->
+<div class="fundo-modal" id="modalQrPed">
+    <div class="modal">
+        <h2 id="qpTitulo">QR do pedido</h2>
+        <div class="sub" id="qpSub"></div>
+        <div class="qr-box"><div id="qpDesenho"></div></div>
+        <div class="dica" style="margin-bottom:8px">Imprima e cole junto da porta. O marceneiro escaneia com a câmera do celular: a marcenaria abre direto neste pedido e ele só informa o nome e a vaga para finalizar.</div>
+        <button class="btn-grande" id="qpImprimir" type="button">🏷️ Imprimir etiqueta (100x62 mm)</button>
+        <button class="btn-sec" id="qpFechar" type="button">Fechar</button>
+    </div>
+</div>
+
+<style id="estiloPagina"></style>
+<div id="areaImpressao" class="modo-etiqueta">
+    <div class="etq-titulo" id="etqTitulo">QR LIBERAÇÃO MARCENARIA</div>
+    <div id="qrImpressao"></div>
+</div>
+<div id="areaImpressaoLote"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    // A API fica sempre no servidor da Empresa, mesmo que esta página esteja hospedada em outro domínio.
+    var API_URL = 'api/api_expedicao.php';
+    var API_PEDIDOS_URL = 'api/api_pedidos.php';
+    // Link que a marcenaria usa (o wrapper que fica no servidor da Empresa e abre esta tela dentro dele).
+    var LINK_PUBLICO = new URL('marcenaria.html', location.href).href;
+    var INTERVALO_MS = 15000;
+    // Página (wrapper no servidor da Empresa, que repassa p e k ao iframe) que o QR individual do pedido abre (?p=<número do pedido>&k=<token>)
+    var PAGINA_URL = new URL('marcenaria.html', location.href).href;
+    var PREFIXO_PED = 'GAPED:';
+    // Caiu aqui escaneando o QR de um pedido? (guarda e limpa a URL; o pedido é aberto quando a lista carregar)
+    var qrUrl = (function () {
+        var m = /[?&]p=([^&#]+)/.exec(location.search), k = /[?&]k=([^&#]+)/.exec(location.search);
+        if (!m || !k) return null;
+        try { return { p: decodeURIComponent(m[1]), k: decodeURIComponent(k[1]), tratado: false }; } catch (e) { return null; }
+    })();
+
+    // ---------- util ----------
+    function $(id) { return document.getElementById(id); }
+    function el(tag, classe, texto) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (texto !== undefined && texto !== null) e.textContent = texto;
+        return e;
+    }
+    function guardar(chave, valor) { try { localStorage.setItem(chave, valor); } catch (e) { /* sem storage */ } }
+    function lembrar(chave) { try { return localStorage.getItem(chave) || ''; } catch (e) { return ''; } }
+    function sessao(chave) { try { return sessionStorage.getItem(chave) || ''; } catch (e) { return ''; } }
+
+    // "2026-10-03 15:20:11" -> "03/10 15:20" (sem converter fuso: a hora é a do servidor)
+    function fmtDataHora(s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+        return m ? (m[3] + '/' + m[2] + ' ' + m[4] + ':' + m[5]) : '';
+    }
+    function msServidor(s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(s || ''));
+        return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : NaN;
+    }
+    function fmtDuracao(seg) {
+        seg = Math.max(0, Math.floor(seg));
+        var min = Math.floor(seg / 60), h = Math.floor(min / 60), d = Math.floor(h / 24);
+        if (d > 0) return d + 'd ' + (h % 24) + 'h';
+        if (h > 0) return h + 'h ' + (min % 60) + 'min';
+        return Math.max(1, min) + ' min';
+    }
+    // sem acento e em minúsculas, pra busca achar "JOAO" digitando "João"
+    function norm(s) {
+        var t = String(s || '').toLowerCase();
+        try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* navegador antigo */ }
+        return t;
+    }
+    function casaBusca(termo, id, cliente) {
+        var t = norm(termo).replace(/#/g, '').trim();
+        if (!t) return true;
+        var alvo = norm(id) + ' ' + norm(cliente);
+        return t.split(/\s+/).every(function (parte) { return alvo.indexOf(parte) !== -1; });
+    }
+
+    // tema: dentro do CGP acompanha o botão do index; fora dele segue o do aparelho
+    (function temaInicial() {
+        var t = lembrar('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        window.addEventListener('message', function (e) {
+            if (e.data && e.data.type === 'setTheme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
+                document.documentElement.setAttribute('data-theme', e.data.theme);
+            }
+        });
+    })();
+
+    // Login do CGP (só existe quando esta página é aberta de dentro do sistema): vem do sessionStorage
+    // (mesma origem) ou do index.html por postMessage (quando esta página está em outro domínio).
+    var auth = { token: sessao('CGP_TOKEN'), usuario: sessao('USUARIO_ATUAL'), role: sessao('USUARIO_ROLE') };
+
+    // Modo "só visualizar": o index.html abre esta tela com ?readonly=true (e repete no cgpAuth) quando o usuário tem só a
+    // permissão "Visualizar" no menu. Quem usa o link público não passa por aqui, então nunca cai nesse modo.
+    // É só a trava de tela: o que realmente protege concluir/pedir alteração continua sendo o QR de liberação (no servidor).
+    var somenteVisualizar = /[?&]readonly=true(&|$)/.test(location.search);
+    function aplicarModoVisualizar() {
+        document.body.classList.toggle('so-visualizar', somenteVisualizar);
+        if (typeof render === 'function' && estado && estado.carregadoEm) render();
+    }
+    aplicarModoVisualizar();
+
+    window.addEventListener('message', function (e) {
+        if (e.source !== window.parent || !e.data || e.data.type !== 'cgpAuth') return;
+        auth = { token: String(e.data.token || ''), usuario: String(e.data.usuario || ''), role: String(e.data.role || '') };
+        if (e.data.readonly === true && !somenteVisualizar) { somenteVisualizar = true; aplicarModoVisualizar(); }
+        $('btnAdmin').hidden = !souAdminNaTela();
+    });
+
+    // ---------- aparelho (IP é visto pelo servidor; aqui só montamos "quem é este aparelho") ----------
+    // Um navegador NÃO consegue ler o usuário do Windows/Android nem o nome do aparelho (bloqueio de segurança de todos
+    // os navegadores). O que dá pra saber: modelo/sistema/navegador (descrição abaixo) + um código sorteado e guardado neste
+    // aparelho — o admin dá um apelido a esse código ("Celular do João") na administração.
+    var aparelho = { id: '', desc: '' };
+    function guardar(chave, valor) { try { localStorage.setItem(chave, valor); } catch (e) { /* sem storage: o id vale só nesta sessão */ } }
+    function novoIdAparelho() {
+        try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* segue */ }
+        var s = '';
+        for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+        return s;
+    }
+    aparelho.id = lembrar('ga_aparelho_id');
+    if (!/^[A-Za-z0-9-]{8,40}$/.test(aparelho.id)) { aparelho.id = novoIdAparelho(); guardar('ga_aparelho_id', aparelho.id); }
+
+    function descreverAparelho(dicas) {
+        var ua = navigator.userAgent || '', m;
+        var so = (m = /Android ([\d.]+)/.exec(ua)) ? 'Android ' + m[1]
+            : /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad'
+            : /Windows NT/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chrome OS' : /Linux/.test(ua) ? 'Linux' : '';
+        var nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+            : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+        var modelo = '';
+        if (dicas && dicas.model) modelo = dicas.model;
+        else if ((m = /Android [\d.]+; ([^;)]+)/.exec(ua)) && m[1] !== 'K') modelo = m[1].replace(/ Build.*/, '');
+        if (dicas && dicas.platform === 'Windows' && dicas.platformVersion) {
+            so = parseInt(dicas.platformVersion, 10) >= 13 ? 'Windows 11' : 'Windows 10';   // o UA do Windows 11 diz "Windows NT 10.0"
+        }
+        var tela = (screen && screen.width) ? Math.round(screen.width) + 'x' + Math.round(screen.height) : '';
+        return [modelo, so, nav, tela].filter(Boolean).join(' • ');
+    }
+    aparelho.desc = descreverAparelho(null);
+    // O modelo exato (Android) só vem pelas "client hints": pede e atualiza a descrição se o navegador entregar.
+    var aparelhoPronto = (function () {
+        try {
+            if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                var pedido = navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion'])
+                    .then(function (d) { aparelho.desc = descreverAparelho(d); }, function () { /* sem dicas: fica o básico */ });
+                return Promise.race([pedido, new Promise(function (r) { setTimeout(r, 1200); })]);
+            }
+        } catch (e) { /* segue com o básico */ }
+        return Promise.resolve();
+    })();
+
+    async function api(route, opcoes) {
+        opcoes = opcoes || {};
+        await aparelhoPronto;
+        var cab = { 'Accept': 'application/json' };
+        if (opcoes.body) cab['Content-Type'] = 'application/json';
+        // Logado no CGP: manda o login em toda chamada (o servidor registra "CGP: nome" como origem do aparelho).
+        if (opcoes.admin || auth.token) {
+            cab['Authorization'] = 'Bearer ' + auth.token;
+            cab['X-Usuario'] = auth.usuario || 'ADMIN';
+        }
+        var r = await fetch(API_URL + '?route=' + route + '&ap=' + encodeURIComponent(aparelho.id) + '&ad=' + encodeURIComponent(aparelho.desc), {
+            method: opcoes.body ? 'POST' : 'GET',
+            headers: cab,
+            body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
+            cache: 'no-store'
+        });
+        var dados = null;
+        try { dados = await r.json(); } catch (e) { /* resposta sem JSON */ }
+        if (!r.ok) {
+            var erro = new Error((dados && dados.error) || ('Erro ' + r.status));
+            erro.status = r.status;
+            throw erro;
+        }
+        return dados;
+    }
+
+    // ---------- texto pronto ----------
+    function rotuloVaga(v) {
+        v = String(v || '').trim();
+        return /^\d+$/.test(v) ? 'Vaga ' + v : v;
+    }
+    function textoConclusao(c) {
+        return 'Pedido #' + c.id_pedido + ' (' + c.cliente + ') concluído na marcenaria e está na ' + rotuloVaga(c.vaga) + '.';
+    }
+    function enviarWhats(texto) { window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank'); }
+    async function copiar(texto) {
+        try { await navigator.clipboard.writeText(texto); return true; } catch (e) { /* tenta o método antigo */ }
+        var ta = document.createElement('textarea');
+        ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { /* sem suporte */ }
+        ta.remove();
+        return ok;
+    }
+    function feedbackBotao(btn, textoOk) {
+        var antigo = btn.textContent;
+        btn.textContent = textoOk;
+        setTimeout(function () { btn.textContent = antigo; }, 1800);
+    }
+
+    // ---------- estado e lista ----------
+    var estado = { pedidos: [], concluidos: [], solicitacoes: [], responsaveis: [], carregadoEm: 0, primeira: true, servidorAgoraMs: NaN };
+    var vistos = {};      // id -> true (pra marcar "NOVO" só o que chegou depois)
+    var novos = {};       // id -> até quando mostra o selo NOVO
+
+    // "2026-10-06" -> { texto: "ter 06/10", dias: 1 } (dias = quantos dias faltam; negativo = já passou).
+    // Usa a data do aparelho (celular da marcenaria), que é a do Brasil.
+    function infoPrazo(prazo) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(prazo || ''));
+        if (!m) return null;
+        var alvo = new Date(+m[1], m[2] - 1, +m[3]);
+        var agora = new Date();
+        var hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+        var dias = Math.round((alvo - hoje) / 86400000);
+        var sem = alvo.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+        return { texto: sem + ' ' + m[3] + '/' + m[2], dias: dias };
+    }
+
+    function legendaPrazo(dias) {
+        if (dias < 0) return dias === -1 ? 'venceu ontem' : 'venceu há ' + (-dias) + ' dias';
+        if (dias === 0) return 'É HOJE';
+        if (dias === 1) return 'amanhã';
+        return 'em ' + dias + ' dias';
+    }
+
+    // Atrasado = passou do dia previsto para terminar (data do pedido no calendário). Dentro do prazo, não.
+    function estaAtrasado(p) {
+        var ip = infoPrazo(p.prazo);
+        return !!ip && ip.dias < 0;
+    }
+
+    function segundosAgora(p) {
+        return p.segundos_em_producao + (Date.now() - estado.carregadoEm) / 1000;
+    }
+
+    // Pedido de alteração mais relevante: o pendente, ou o decidido há menos de 24h.
+    function solicitacaoDoPedido(producaoId) {
+        var lista = estado.solicitacoes.filter(function (s) { return s.producao_id === producaoId; });
+        var pend = lista.filter(function (s) { return s.status === 'pendente'; })[0];
+        if (pend) return pend;
+        return lista.filter(function (s) {
+            if (s.status !== 'aceita' && s.status !== 'recusada') return false;
+            var idade = estado.servidorAgoraMs - msServidor(s.decidido_em);
+            return isNaN(idade) || idade < 24 * 3600 * 1000;
+        })[0] || null;
+    }
+
+    function descreverSolicitacao(s) {
+        var oQue = s.tipo === 'vaga' ? 'mudar a vaga para ' + s.vaga_nova : s.tipo === 'reabrir' ? 'reabrir o pedido' : (s.detalhe || 'alteração');
+        if (s.status === 'pendente') return '⏳ Aguardando aprovação: ' + oQue;
+        if (s.status === 'aceita') return '✅ Alteração aceita por ' + (s.decidido_por || 'alguém do escritório') + ': ' + oQue;
+        return '❌ Alteração recusada por ' + (s.decidido_por || 'alguém do escritório') + (s.observacao ? ' — ' + s.observacao : '');
+    }
+
+    function chipSolicitacao(producaoId) {
+        var s = solicitacaoDoPedido(producaoId);
+        if (!s) return null;
+        return el('div', 'chip-sol ' + s.status, descreverSolicitacao(s));
+    }
+
+    function desenharCard(p) {
+        var seg = segundosAgora(p);
+        var ip = infoPrazo(p.prazo);
+        var atrasado = estaAtrasado(p);
+        var urgente = !!p.urgente;
+        var card = el('div', 'pedido' + (atrasado || urgente ? ' vermelho' : '') + (atrasado ? ' atrasado' : '') + (urgente ? ' urgente' : '') + (novos[p.id] > Date.now() ? ' novo' : ''));
+        card.setAttribute('data-id', p.id);
+
+        if (urgente) card.appendChild(el('div', 'faixa-urgente', '🔥 Urgente — fazer na frente dos outros'));
+        if (novos[p.id] > Date.now()) card.appendChild(el('div', 'tag-novo', 'NOVO'));
+
+        var topo = el('div', 'linha-topo');
+        topo.appendChild(el('div', 'p-id', '#' + p.id_pedido));
+        topo.appendChild(el('div', 'selo', urgente && atrasado ? '🔥 URGENTE • ATRASADO' : urgente ? '🔥 URGENTE' : atrasado ? '🚨 ATRASADO' : '🔨 EM PRODUÇÃO'));
+        if (tokensQr[p.id_pedido]) {
+            var mini = el('div', 'mini-qr');
+            mini.title = 'QR deste pedido: toque para ampliar e imprimir';
+            desenharQr(mini, urlQrPedido(p), 128);
+            mini.addEventListener('click', function () { abrirQrPedido(p); });
+            topo.appendChild(mini);
+        }
+        card.appendChild(topo);
+
+        card.appendChild(el('div', 'p-cliente', p.cliente));
+        if (p.vendedor) card.appendChild(el('div', 'p-vendedor', '👤 Vendedor: ' + p.vendedor));
+        var chip = chipSolicitacao(p.id);
+        if (chip) card.appendChild(chip);
+
+        if (ip) {
+            var pz = el('div', 'prazo' + (ip.dias < 0 ? ' vencido' : ip.dias === 0 ? ' hoje' : ''));
+            pz.appendChild(el('span', 'rot', '📅 Terminar até'));
+            pz.appendChild(el('span', null, ip.texto));
+            pz.appendChild(el('span', 'quando', legendaPrazo(ip.dias)));
+            card.appendChild(pz);
+        }
+
+        var serv = el('div', 'servicos');
+        [['m', 'Montagem', p.montagem], ['u', 'Usinagem', p.usinagem], ['c', 'Corte', p.corte]].forEach(function (s) {
+            var b = el('div', 'servico ' + s[0] + (s[2] ? '' : ' zero'));
+            b.appendChild(el('div', 'q', String(s[2])));
+            b.appendChild(el('div', 't', s[1]));
+            serv.appendChild(b);
+        });
+        card.appendChild(serv);
+        card.appendChild(el('div', 'total-servicos', p.total_servicos + (p.total_servicos === 1 ? ' serviço' : ' serviços') + ' neste pedido'));
+
+        var tempos = el('div', 'tempos');
+        var l1 = el('div'); l1.appendChild(document.createTextNode('Foi para produção: ')); l1.appendChild(el('strong', null, fmtDataHora(p.produzindo_desde) || '—'));
+        var l2 = el('div', 'espera'); l2.appendChild(document.createTextNode('Há ')); l2.appendChild(el('strong', null, fmtDuracao(seg)));
+        if (atrasado) l2.appendChild(document.createTextNode(' — prazo vencido'));
+        tempos.appendChild(l1); tempos.appendChild(l2);
+        card.appendChild(tempos);
+
+        var btn = el('button', 'btn-concluir', '✅ CONCLUIR');
+        btn.type = 'button';
+        btn.addEventListener('click', function () { abrirAcao('concluir', p); });
+        card.appendChild(btn);
+
+        var alt = el('button', 'btn-alterar', '✏️ Solicitar alteração');
+        alt.type = 'button';
+        alt.addEventListener('click', function () { abrirAcao('solicitar', p, false); });
+        card.appendChild(alt);
+        return card;
+    }
+
+    function render() {
+        var termo = $('busca').value;
+        var grade = $('grade');
+        grade.textContent = '';
+        var atrasados = 0, servicos = 0, mostrados = 0;
+        estado.pedidos.forEach(function (p) {
+            if (estaAtrasado(p)) atrasados++;
+            servicos += p.total_servicos;
+            if (!casaBusca(termo, p.id_pedido, p.cliente)) return;
+            mostrados++;
+            grade.appendChild(desenharCard(p));
+        });
+
+        var filtrando = norm(termo).replace(/#/g, '').trim() !== '';
+        $('vazio').hidden = mostrados > 0;
+        $('vazioTexto').textContent = filtrando ? 'Nenhum pedido em produção com "' + termo.trim() + '".' : 'Nenhum pedido em produção no momento.';
+        var info = $('infoBusca');
+        info.hidden = !filtrando;
+        if (filtrando) {
+            var achadosHist = estado.concluidos.filter(function (c) { return casaBusca(termo, c.id_pedido, c.cliente); }).length;
+            info.textContent = 'Mostrando ' + mostrados + ' de ' + estado.pedidos.length + ' em produção' +
+                (achadosHist ? ' • ' + achadosHist + ' nas concluídas (toque em 📜 Concluídas)' : '');
+        }
+        $('buscaLimpar').hidden = !termo;
+
+        $('cntProd').textContent = estado.pedidos.length;
+        $('cntAtraso').textContent = atrasados;
+        $('cntServ').textContent = servicos;
+        $('boxAtraso').classList.toggle('alerta', atrasados > 0);
+        var urgentes = estado.pedidos.filter(function (p) { return p.urgente; }).length;
+        $('cntUrg').textContent = urgentes;
+        $('boxUrgente').hidden = urgentes === 0;
+        $('boxUrgente').classList.toggle('alerta', urgentes > 0);
+        $('qtdHist').textContent = estado.concluidos.length;
+        if ($('modalHist').classList.contains('on')) renderHistorico();
+    }
+
+    async function carregar() {
+        try {
+            var d = await api('marcenaria_lista');
+            var agora = Date.now();
+            var vistosAgora = {};
+            (d.pedidos || []).forEach(function (p) {
+                vistosAgora[p.id] = true;
+                if (!estado.primeira && !vistos[p.id]) novos[p.id] = agora + 90000;
+            });
+            vistos = vistosAgora;
+            estado.pedidos = d.pedidos || [];
+            estado.concluidos = d.concluidos || [];
+            estado.solicitacoes = d.solicitacoes || [];
+            estado.responsaveis = d.responsaveis || [];
+            estado.servidorAgoraMs = msServidor(d.servidor_agora);
+            estado.carregadoEm = agora;
+            estado.primeira = false;
+            $('faixaOffline').classList.remove('on');
+            $('faixaQr').classList.toggle('on', d.qr_configurado === false);
+            $('txtAtualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR');
+            render();
+            tratarQrUrl();
+            carregarTokensQr();
+        } catch (e) {
+            $('faixaOffline').classList.add('on');
+        }
+    }
+
+    // ---------- QR individual do pedido ----------
+    function urlQrPedido(p) { return PAGINA_URL + '?p=' + encodeURIComponent(p.id_pedido) + '&k=' + encodeURIComponent(tokensQr[p.id_pedido] || ''); }
+
+    var carregandoTokens = false;
+    async function carregarTokensQr() {
+        if (carregandoTokens || !souAdminNaTela() || !estado.pedidos.some(function (p) { return !tokensQr[p.id_pedido]; })) return;
+        carregandoTokens = true;
+        try {
+            var d = await api('marcenaria_qr_pedidos', { admin: true });
+            (d.itens || []).forEach(function (i) { tokensQr[i.id_pedido] = i.token; });
+            render();
+        } catch (e) { /* sem login de admin: o mini QR simplesmente não aparece */ }
+        carregandoTokens = false;
+    }
+
+    function avisoQr(icone, titulo, texto) {
+        pararCamera();
+        acao = null;
+        $('okIcone').textContent = icone;
+        $('okTitulo').textContent = titulo;
+        $('okVaga').textContent = texto || '';
+        $('okPor').textContent = '';
+        $('okTextoBox').hidden = true;
+        mostrarVista('ok');
+        $('modalAcao').classList.add('on');
+    }
+
+    // Abre o pedido escaneado: já cai no formulário de concluir (nome + vaga) e o QR individual dispensa o QR fixo.
+    function tratarQrUrl() {
+        if (!qrUrl || qrUrl.tratado) return;
+        qrUrl.tratado = true;
+        try { history.replaceState(null, '', location.pathname); } catch (e) { /* sem history */ }
+        var num = String(qrUrl.p).trim();
+        var p = estado.pedidos.filter(function (x) { return String(x.id_pedido).trim() === num; })[0];
+        if (!p) {
+            var c = estado.concluidos.filter(function (x) { return String(x.id_pedido).trim() === num; })[0];
+            if (c) avisoQr('ℹ️', 'Pedido #' + num + ' já foi concluído', rotuloVaga(c.vaga) + (c.registrado_por ? ' • por ' + c.registrado_por : ''));
+            else avisoQr('⚠️', 'Pedido #' + num + ' não está em produção', 'Ele ainda não foi separado pela expedição ou já saiu da marcenaria. Fale com o escritório.');
+            return;
+        }
+        if (somenteVisualizar) return;
+        qrDireto = { id: p.id, k: qrUrl.k };
+        abrirAcao('concluir', p);
+    }
+
+    function abrirQrPedido(p) {
+        if (!tokensQr[p.id_pedido]) return;
+        $('qpTitulo').textContent = 'QR do pedido #' + p.id_pedido;
+        $('qpSub').textContent = p.cliente;
+        desenharQr($('qpDesenho'), urlQrPedido(p), 240);
+        $('qpImprimir').onclick = function () { imprimirQrPedido(p); };
+        $('modalQrPed').classList.add('on');
+    }
+    $('qpFechar').addEventListener('click', function () { $('modalQrPed').classList.remove('on'); });
+    $('modalQrPed').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('on'); });
+
+    function imprimirQrPedido(p) {
+        $('areaImpressaoLote').className = '';
+        $('areaImpressao').className = 'modo-etiqueta';
+        $('etqTitulo').textContent = 'PEDIDO #' + p.id_pedido;
+        desenharQr($('qrImpressao'), urlQrPedido(p), 480);
+        $('estiloPagina').textContent = '@page { size: 100mm 62mm; margin: 3mm; }';
+        setTimeout(function () { window.print(); }, 250);
+    }
+
+    async function imprimirLoteQr() {
+        try { await carregarTokensQr(); } catch (e) { /* segue com o que tem */ }
+        var lista = estado.pedidos.filter(function (p) { return tokensQr[p.id_pedido]; });
+        if (!lista.length) { msg('aErro', 'erro', 'Nenhum pedido em produção para imprimir.'); return; }
+        var box = $('areaImpressaoLote');
+        box.textContent = '';
+        lista.forEach(function (p) {
+            var it = el('div', 'lote-item');
+            it.appendChild(el('div', 't', '#' + p.id_pedido));
+            it.appendChild(el('div', 'c', p.cliente));
+            var q = el('div');
+            desenharQr(q, urlQrPedido(p), 300);
+            it.appendChild(q);
+            box.appendChild(it);
+        });
+        $('areaImpressao').className = '';
+        box.className = 'on';
+        $('estiloPagina').textContent = '@page { size: A4 portrait; margin: 10mm; }';
+        setTimeout(function () { window.print(); }, 700);
+    }
+    $('aImprimirLote').addEventListener('click', imprimirLoteQr);
+
+    // ---------- busca ----------
+    $('busca').addEventListener('input', render);
+    $('buscaLimpar').addEventListener('click', function () { $('busca').value = ''; render(); $('busca').focus(); });
+
+    // ---------- histórico (só consulta) ----------
+    function renderHistorico() {
+        var lista = $('hLista');
+        lista.textContent = '';
+        var termo = $('hBusca').value;
+        var itens = estado.concluidos.filter(function (c) { return casaBusca(termo, c.id_pedido, c.cliente); });
+        itens.forEach(function (c) {
+            var li = el('li', 'hist-item');
+            var l1 = el('div', 'hist-linha');
+            l1.appendChild(el('span', 'l-id', '#' + c.id_pedido));
+            l1.appendChild(el('span', 'l-cli', c.cliente));
+            l1.appendChild(el('span', 'l-vaga', '📍 ' + rotuloVaga(c.vaga)));
+            li.appendChild(l1);
+            li.appendChild(el('div', 'hist-meta', 'Concluído em ' + fmtDataHora(c.concluido_em) + (c.registrado_por ? ' • por ' + c.registrado_por : '')));
+            var chip = chipSolicitacao(c.id);
+            if (chip) li.appendChild(chip);
+
+            var acoes = el('div', 'hist-acoes');
+            var w = el('button', 'whats', '💬 WhatsApp'); w.type = 'button';
+            w.addEventListener('click', function () { enviarWhats(textoConclusao(c)); });
+            var cp = el('button', null, '📋 Copiar texto'); cp.type = 'button';
+            cp.addEventListener('click', async function () { feedbackBotao(cp, (await copiar(textoConclusao(c))) ? '✅ Copiado!' : 'Erro'); });
+            acoes.appendChild(w); acoes.appendChild(cp);
+            var pend = estado.solicitacoes.some(function (s) { return s.producao_id === c.id && s.status === 'pendente'; });
+            if (!pend && !somenteVisualizar) {
+                var alt = el('button', null, '✏️ Solicitar alteração'); alt.type = 'button';
+                alt.addEventListener('click', function () { $('modalHist').classList.remove('on'); abrirAcao('solicitar', c, true); });
+                acoes.appendChild(alt);
+            }
+            li.appendChild(acoes);
+            lista.appendChild(li);
+        });
+        $('hVazio').hidden = itens.length > 0;
+    }
+    $('btnHistorico').addEventListener('click', function () { $('hBusca').value = $('busca').value; renderHistorico(); $('modalHist').classList.add('on'); });
+    $('hBusca').addEventListener('input', renderHistorico);
+    $('hFechar').addEventListener('click', function () { $('modalHist').classList.remove('on'); });
+    $('modalHist').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('on'); });
+
+    // ---------- concluir pedido / solicitar alteração (mesma janela, mesmo QR) ----------
+    var acao = null;           // { modo: 'concluir'|'solicitar', pedido, concluido, viaQr }
+    var qrDireto = null;       // { id, k }: pedido aberto pelo QR individual (finaliza sem escanear o QR fixo)
+    var tokensQr = {};         // número do pedido -> token (só admin)
+    var enviando = false;
+    var scanner = { stream: null, ativo: false, ultimoLido: '', ultimoEm: 0 };
+
+    function mostrarVista(qual) {
+        $('vForm').hidden = qual !== 'form';
+        $('vScan').hidden = qual !== 'scan';
+        $('vOk').hidden = qual !== 'ok';
+    }
+    function msg(id, tipo, texto) {
+        var m = $(id);
+        m.className = 'msg ' + tipo + (texto ? ' on' : '');
+        m.textContent = texto || '';
+    }
+
+    function preencherQuem(rotulo) {
+        $('cQuemRot').textContent = rotulo;
+        var sel = $('cQuem');
+        sel.textContent = '';
+        var lembrado = lembrar('marc_responsavel');
+        if (estado.responsaveis.length) {
+            sel.hidden = false;
+            $('cQuemTexto').hidden = true;
+            var o0 = el('option', null, 'Selecione…'); o0.value = '';
+            sel.appendChild(o0);
+            estado.responsaveis.forEach(function (n) {
+                var o = el('option', null, n); o.value = n;
+                if (n === lembrado) o.selected = true;
+                sel.appendChild(o);
+            });
+        } else {
+            sel.hidden = true;
+            $('cQuemTexto').hidden = false;
+            $('cQuemTexto').value = lembrado;
+        }
+    }
+
+    // vagas usadas por último, pra tocar em vez de digitar
+    function sugerirVagas() {
+        var box = $('cSugestoes');
+        box.textContent = '';
+        var vistas = {}, lista = [];
+        estado.concluidos.forEach(function (c) {
+            var k = norm(c.vaga);
+            if (!vistas[k] && lista.length < 6) { vistas[k] = true; lista.push(c.vaga); }
+        });
+        if (!vistas[norm('Rampa')]) lista.push('Rampa');
+        lista.forEach(function (v) {
+            var b = el('button', null, v); b.type = 'button';
+            b.addEventListener('click', function () { $('cVaga').value = v; });
+            box.appendChild(b);
+        });
+    }
+
+    function marcarTipoSolicitacao() {
+        var sel = document.querySelector('input[name="sTipo"]:checked');
+        var tipo = sel ? sel.value : '';
+        document.querySelectorAll('#sTipo label').forEach(function (l) { l.classList.toggle('on', l.getAttribute('data-tipo') === tipo); });
+        $('sVagaBox').hidden = tipo !== 'vaga';
+        $('sDetalheBox').hidden = tipo !== 'outro';
+    }
+    document.querySelectorAll('input[name="sTipo"]').forEach(function (r) { r.addEventListener('change', marcarTipoSolicitacao); });
+
+    function abrirAcao(modo, pedido, concluido) {
+        if (somenteVisualizar) return;   // modo visualização: nada de concluir nem pedir alteração
+        acao ={ modo: modo, pedido: pedido, concluido: !!concluido, viaQr: (modo === 'concluir' && qrDireto && qrDireto.id === pedido.id) ? qrDireto.k : '' };
+        $('cBtnEscanear').textContent = acao.viaQr ? '✅ Finalizar pedido' : '📷 Escanear QR de liberação';
+        $('cSub').textContent = '#' + pedido.id_pedido + ' — ' + pedido.cliente;
+        $('cSubScan').textContent = '#' + pedido.id_pedido + ' — ' + pedido.cliente;
+        $('cCodigo').value = '';
+        $('boxCodigo').hidden = true;
+        $('cLinkCodigo').hidden = false;
+        msg('cErroForm', 'erro', ''); msg('cErroScan', 'erro', '');
+
+        if (modo === 'concluir') {
+            $('cTitulo').textContent = 'Concluir pedido #' + pedido.id_pedido;
+            preencherQuem('Quem está registrando?');
+            $('fConcluir').hidden = false;
+            $('fSolicitar').hidden = true;
+            $('cVaga').value = '';
+            sugerirVagas();
+        } else {
+            $('cTitulo').textContent = 'Solicitar alteração — #' + pedido.id_pedido;
+            preencherQuem('Quem está pedindo a alteração?');
+            $('fConcluir').hidden = true;
+            $('fSolicitar').hidden = false;
+            $('sMotivo').value = ''; $('sVaga').value = ''; $('sDetalhe').value = '';
+            document.querySelectorAll('input[name="sTipo"]').forEach(function (r) { r.checked = false; });
+            // Pedido ainda em produção: só "outra alteração". Concluído: as 3 opções.
+            document.querySelector('#sTipo label[data-tipo="vaga"]').hidden = !acao.concluido;
+            document.querySelector('#sTipo label[data-tipo="reabrir"]').hidden = !acao.concluido;
+            var outro = document.querySelector('input[name="sTipo"][value="outro"]');
+            if (!acao.concluido) outro.checked = true;
+            $('sTipoBox').hidden = !acao.concluido;
+            $('sVagaAtual').textContent = acao.concluido ? 'Vaga atual: ' + pedido.vaga : '';
+            marcarTipoSolicitacao();
+        }
+        mostrarVista('form');
+        if (acao.viaQr) msg('cErroForm', 'info', 'Pedido lido pelo QR. Escolha quem finalizou e a vaga, depois toque em Finalizar pedido.');
+        $('modalAcao').classList.add('on');
+    }
+
+    function fecharAcao() {
+        qrDireto = null;
+        pararCamera();
+        $('modalAcao').classList.remove('on');
+        acao = null;
+        enviando = false;
+    }
+
+    function quemRegistra() {
+        return ($('cQuem').hidden ? $('cQuemTexto').value : $('cQuem').value).trim();
+    }
+
+    // Confere o formulário e devolve os dados que vão pra API (sem a chave do QR), ou null com a mensagem na tela.
+    function lerFormulario() {
+        var quem = quemRegistra();
+        if (acao.modo === 'concluir') {
+            var vaga = $('cVaga').value.trim();
+            if (!quem) { msg('cErroForm', 'erro', 'Escolha quem está registrando a conclusão.'); return null; }
+            if (!vaga) { msg('cErroForm', 'erro', 'Digite a vaga em que a porta está.'); return null; }
+            return { registrado_por: quem, vaga: vaga };
+        }
+        var sel = document.querySelector('input[name="sTipo"]:checked');
+        var tipo = sel ? sel.value : '';
+        var motivo = $('sMotivo').value.trim();
+        if (!quem) { msg('cErroForm', 'erro', 'Escolha quem está pedindo a alteração.'); return null; }
+        if (!tipo) { msg('cErroForm', 'erro', 'Escolha o que você quer alterar.'); return null; }
+        var dados = { tipo: tipo, solicitante: quem, motivo: motivo };
+        if (tipo === 'vaga') {
+            dados.vaga_nova = $('sVaga').value.trim();
+            if (!dados.vaga_nova) { msg('cErroForm', 'erro', 'Digite a nova vaga.'); return null; }
+        }
+        if (tipo === 'outro') {
+            dados.detalhe = $('sDetalhe').value.trim();
+            if (dados.detalhe.length < 3) { msg('cErroForm', 'erro', 'Descreva o que precisa mudar.'); return null; }
+        }
+        if (motivo.length < 5) { msg('cErroForm', 'erro', 'Escreva o motivo da alteração.'); return null; }
+        return dados;
+    }
+
+    function irParaScanner() {
+        var dados = lerFormulario();
+        if (!dados) return;
+        msg('cErroForm', 'erro', '');
+        guardar('marc_responsavel', quemRegistra());
+        prepararAudio();
+        acao.dados = dados;
+        if (acao.viaQr) { enviarComChave(PREFIXO_PED + acao.viaQr); return; }   // QR do pedido: já finaliza, sem escanear o QR fixo
+        mostrarVista('scan');
+        msg('cErroScan', 'erro', '');
+        iniciarCamera();
+    }
+
+    async function iniciarCamera() {
+        pararCamera();
+        var video = $('scanVideo');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            msg('cErroScan', 'erro', 'Este navegador não liberou a câmera (precisa abrir o link com https). Use "Digitar o código de liberação".');
+            $('scanBox').hidden = true;
+            return;
+        }
+        $('scanBox').hidden = false;
+        try {
+            scanner.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        } catch (e) {
+            $('scanBox').hidden = true;
+            msg('cErroScan', 'erro', 'Não consegui usar a câmera. Libere a permissão no navegador ou use "Digitar o código de liberação".');
+            return;
+        }
+        if (!detectorNativo && typeof jsQR !== 'function') {
+            pararCamera();
+            $('scanBox').hidden = true;
+            msg('cErroScan', 'erro', 'Não consegui carregar o leitor de QR (sem internet?). Use "Digitar o código de liberação".');
+            return;
+        }
+        video.srcObject = scanner.stream;
+        try { await video.play(); } catch (e) { /* autoplay bloqueado: o loop espera o vídeo começar */ }
+        scanner.ativo = true;
+        lerQuadro();
+    }
+
+    function pararCamera() {
+        scanner.ativo = false;
+        if (scanner.stream) {
+            scanner.stream.getTracks().forEach(function (t) { t.stop(); });
+            scanner.stream = null;
+        }
+        var v = $('scanVideo');
+        if (v) v.srcObject = null;
+    }
+
+    // ---------- bipe de scanner (leitor de estoque) ----------
+    // O navegador só libera som depois de um toque do usuário: o contexto é criado/acordado no clique que abre o leitor.
+    var audioCtx = null;
+    function prepararAudio() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) { audioCtx = null; }
+    }
+    function tom(freq, inicio, duracao, tipo, volume) {
+        if (!audioCtx) return;
+        try {
+            var t0 = audioCtx.currentTime + inicio;
+            var osc = audioCtx.createOscillator();
+            var ganho = audioCtx.createGain();
+            osc.type = tipo;
+            osc.frequency.value = freq;
+            ganho.gain.setValueAtTime(0.0001, t0);
+            ganho.gain.exponentialRampToValueAtTime(volume, t0 + 0.005);
+            ganho.gain.setValueAtTime(volume, t0 + duracao - 0.02);
+            ganho.gain.exponentialRampToValueAtTime(0.0001, t0 + duracao);
+            osc.connect(ganho); ganho.connect(audioCtx.destination);
+            osc.start(t0); osc.stop(t0 + duracao + 0.02);
+        } catch (e) { /* sem áudio */ }
+    }
+    function vibrar(padrao) { try { if (navigator.vibrate) navigator.vibrate(padrao); } catch (e) { /* sem vibração */ } }
+    // "pip!" curto e agudo, igual ao leitor de código de barras ao ler uma etiqueta
+    function bipScanner() { tom(2600, 0, 0.12, 'square', 0.16); vibrar(60); }
+    // zumbido grave de leitura recusada
+    function bipErro() { tom(190, 0, 0.28, 'sawtooth', 0.2); tom(140, 0.3, 0.32, 'sawtooth', 0.2); vibrar([120, 60, 120]); }
+    // liberação aceita: dois bips subindo
+    function bipConfirmado() { tom(1900, 0, 0.09, 'square', 0.14); tom(2800, 0.12, 0.16, 'square', 0.14); vibrar([60, 40, 90]); }
+    function piscarMoldura() {
+        var m = document.querySelector('.scanner .moldura');
+        if (!m) return;
+        m.classList.add('lido');
+        setTimeout(function () { m.classList.remove('lido'); }, 450);
+    }
+
+    // Leitor: o nativo do navegador (BarcodeDetector) quando existe; senão a biblioteca jsQR.
+    var canvasLeitura = document.createElement('canvas');
+    var detectorNativo = null;
+    try { if ('BarcodeDetector' in window) detectorNativo = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detectorNativo = null; }
+
+    async function decodificarQuadro(v) {
+        if (detectorNativo) {
+            try {
+                var achados = await detectorNativo.detect(v);
+                if (achados && achados.length) return achados[0].rawValue;
+                return null;
+            } catch (e) { /* cai pro jsQR */ }
+        }
+        if (typeof jsQR !== 'function') return null;
+        var esc = Math.min(1, 720 / v.videoWidth);
+        var w = Math.floor(v.videoWidth * esc), h = Math.floor(v.videoHeight * esc);
+        canvasLeitura.width = w; canvasLeitura.height = h;
+        var ctx = canvasLeitura.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(v, 0, 0, w, h);
+        var achou = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+        return achou && achou.data ? achou.data : null;
+    }
+
+    async function lerQuadro() {
+        if (!scanner.ativo) return;
+        var v = $('scanVideo');
+        if (v.readyState >= 2 && v.videoWidth) {
+            var lido = await decodificarQuadro(v);
+            if (!scanner.ativo) return;
+            if (lido) {
+                var agora = Date.now();
+                // o mesmo QR errado não é reenviado em loop
+                if (lido !== scanner.ultimoLido || agora - scanner.ultimoEm > 4000) {
+                    scanner.ultimoLido = lido;
+                    scanner.ultimoEm = agora;
+                    bipScanner();
+                    piscarMoldura();
+                    enviarComChave(lido);
+                }
+            }
+        }
+        setTimeout(lerQuadro, 120);
+    }
+
+    async function enviarComChave(chave) {
+        if (enviando || !acao || !acao.dados) return;
+        enviando = true;
+        var a = acao;
+        var alvoMsg = a.viaQr ? 'cErroForm' : 'cErroScan';
+        msg(alvoMsg, 'info', a.viaQr ? 'Finalizando…' : 'Conferindo o QR…');
+        try {
+            var corpo = Object.assign({ id: a.pedido.id, chave: chave }, a.dados);
+            var r = await api(a.modo === 'concluir' ? 'marcenaria_concluir' : 'marcenaria_solicitar', { body: corpo });
+            pararCamera();
+            bipConfirmado();
+            if (a.modo === 'concluir') mostrarSucessoConclusao(r);
+            else mostrarSucessoSolicitacao(a);
+            carregar();
+        } catch (e) {
+            if (e.status === 403) {
+                bipErro();
+                msg(alvoMsg, 'erro', e.message);       // QR errado: segue escaneando
+            } else if (e.status === 409 || e.status === 404 || e.status === 400 || e.status === 503) {
+                pararCamera();
+                msg('cErroForm', 'erro', e.message);
+                mostrarVista('form');
+                if (e.status === 409 || e.status === 404) carregar();
+            } else {
+                msg(alvoMsg, 'erro', 'Sem conexão. Tente de novo.');
+            }
+        }
+        enviando = false;
+    }
+
+    function mostrarSucessoConclusao(r) {
+        var texto = textoConclusao({ id_pedido: r.id_pedido, cliente: r.cliente, vaga: r.vaga });
+        $('okIcone').textContent = '✅';
+        $('okTitulo').textContent = 'Pedido #' + r.id_pedido + ' concluído!';
+        $('okVaga').textContent = '📍 ' + r.vaga;
+        $('okPor').textContent = 'Registrado por ' + r.registrado_por + ' • ' + fmtDataHora(r.concluido_em);
+        $('okTexto').textContent = texto;
+        $('okTextoBox').hidden = false;
+        $('okWhats').onclick = function () { enviarWhats(texto); };
+        $('okCopiar').onclick = async function () { feedbackBotao(this, (await copiar(texto)) ? '✅ Texto copiado!' : 'Não consegui copiar'); };
+        mostrarVista('ok');
+        avancarFilaRastreio(r.id_pedido, 'Marcenaria (' + r.registrado_por + ')');
+    }
+
+    function mostrarSucessoSolicitacao(a) {
+        $('okIcone').textContent = '📨';
+        $('okTitulo').textContent = 'Pedido de alteração enviado!';
+        $('okVaga').textContent = '#' + a.pedido.id_pedido + ' — ' + a.pedido.cliente;
+        $('okPor').textContent = 'Agora é só aguardar: alguém do escritório vai aceitar ou recusar. Você acompanha pelo próprio pedido.';
+        $('okTextoBox').hidden = true;
+        mostrarVista('ok');
+    }
+
+    // Mesma regra da conclusão manual no producao.html: se o pedido está no rastreio na etapa
+    // "Produção" (cliente_id = ID do pedido), avança pra Expedição. Se falhar, não atrapalha.
+    async function avancarFilaRastreio(idPedido, usuario) {
+        try {
+            var resp = await fetch(API_PEDIDOS_URL + '?route=pedidos');
+            if (!resp.ok) return;
+            var lista = await resp.json();
+            if (!Array.isArray(lista)) return;
+            var alvo = lista.find(function (p) { return String(p.cliente_id || '').trim() === String(idPedido).trim(); });
+            if (!alvo || alvo.status !== 'producao') return;
+            await fetch(API_PEDIDOS_URL + '?route=pedidos/' + alvo.id + '/avancar', { method: 'POST', headers: { 'X-Usuario': usuario } });
+        } catch (e) { /* o rastreio é secundário */ }
+    }
+
+    $('cBtnEscanear').addEventListener('click', irParaScanner);
+    $('cBtnFechar').addEventListener('click', fecharAcao);
+    $('okFechar').addEventListener('click', fecharAcao);
+    $('cBtnVoltar').addEventListener('click', function () { pararCamera(); mostrarVista('form'); });
+    $('cLinkCodigo').addEventListener('click', function () {
+        $('boxCodigo').hidden = false;
+        $('cLinkCodigo').hidden = true;
+        $('cCodigo').focus();
+    });
+    $('cBtnCodigo').addEventListener('click', function () {
+        var c = $('cCodigo').value.trim();
+        if (!c) { msg('cErroScan', 'erro', 'Digite o código de liberação.'); return; }
+        prepararAudio();
+        bipScanner();
+        enviarComChave(c);
+    });
+
+    // ---------- administração ----------
+    var admin = { payload: '', nomes: [], link: '' };
+
+    function souAdminNaTela() {
+        var nome = String(auth.usuario || '').trim().toUpperCase();
+        return !!auth.token && (auth.role === 'admin' || nome === 'ADMIN');
+    }
+
+    function desenharQr(alvo, texto, tamanho) {
+        alvo.textContent = '';
+        if (typeof QRCode === 'function') {
+            new QRCode(alvo, { text: texto, width: tamanho, height: tamanho, correctLevel: QRCode.CorrectLevel.M });
+        } else {
+            alvo.appendChild(el('div', 'dica', 'Não consegui carregar o gerador de QR (sem internet?).'));
+        }
+    }
+
+    function desenharChips() {
+        var box = $('aChips');
+        box.textContent = '';
+        admin.nomes.forEach(function (n, i) {
+            var c = el('span', 'chip');
+            c.appendChild(el('span', null, n));
+            var x = el('button', null, '×');
+            x.type = 'button';
+            x.title = 'Remover';
+            x.addEventListener('click', function () { admin.nomes.splice(i, 1); desenharChips(); });
+            c.appendChild(x);
+            box.appendChild(c);
+        });
+        if (!admin.nomes.length) box.appendChild(el('span', 'dica', 'Nenhum nome cadastrado.'));
+    }
+
+    function mostrarQrAdmin() {
+        desenharQr($('qrDesenho'), admin.payload, 240);
+        $('qrTexto').textContent = admin.payload.replace(/^GAMARC:/, '');
+    }
+
+    async function abrirAdmin() {
+        $('modalAdmin').classList.add('on');
+        $('aCorpo').hidden = true;
+        msg('aErro', 'erro', '');
+        try {
+            var d = await api('marcenaria_admin', { admin: true });
+            admin.payload = d.qr_payload;
+            admin.nomes = (d.responsaveis || []).slice();
+            admin.link = LINK_PUBLICO;
+            $('aLink').value = LINK_PUBLICO;
+            mostrarQrAdmin();
+            desenharChips();
+            $('aCorpo').hidden = false;
+            carregar();
+            carregarAparelhos();
+        } catch (e) {
+            msg('aErro', 'erro', e.status === 401 || e.status === 403 ? e.message : 'Não consegui abrir a administração: ' + e.message);
+        }
+    }
+
+    $('btnAdmin').hidden = !souAdminNaTela();
+    $('btnAdmin').addEventListener('click', abrirAdmin);
+    $('aFechar').addEventListener('click', function () { $('modalAdmin').classList.remove('on'); });
+    $('modalAdmin').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('on'); });
+
+    // modo: 'etiqueta' (100x62mm) ou 'a4'. O tamanho da página é colocado na hora, porque o @page não troca sozinho.
+    function imprimirQr(modo) {
+        var a4 = modo === 'a4';
+        $('areaImpressao').className = a4 ? 'modo-a4' : 'modo-etiqueta';
+        desenharQr($('qrImpressao'), admin.payload, a4 ? 900 : 480);   // desenha grande e o CSS reduz: sai nítido
+        $('estiloPagina').textContent = a4 ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: 100mm 62mm; margin: 3mm; }';
+        setTimeout(function () { window.print(); }, 250);
+    }
+    window.addEventListener('afterprint', function () { $('estiloPagina').textContent = ''; $('areaImpressaoLote').className = ''; $('etqTitulo').textContent = 'QR LIBERAÇÃO MARCENARIA'; });
+    $('aImprimir').addEventListener('click', function () { imprimirQr('etiqueta'); });
+    $('aImprimirA4').addEventListener('click', function () { imprimirQr('a4'); });
+    $('aCopiarCodigo').addEventListener('click', async function () {
+        var ok = await copiar(admin.payload.replace(/^GAMARC:/, ''));
+        feedbackBotao(this, ok ? '✅ Código copiado!' : 'Não consegui copiar');
+    });
+    $('aCopiarLink').addEventListener('click', async function () {
+        var ok = await copiar(admin.link);
+        feedbackBotao(this, ok ? '✅ Copiado' : 'Erro');
+    });
+    $('aWhats').addEventListener('click', function () {
+        enviarWhats('🔨 Pedidos da marcenaria:\n' + admin.link);
+    });
+    $('aRegenerar').addEventListener('click', async function () {
+        if (!confirm('Gerar um QR novo? O QR impresso atual deixa de funcionar e precisa ser trocado na marcenaria.')) return;
+        try {
+            var d = await api('marcenaria_qr_regenerar', { admin: true, body: {} });
+            admin.payload = d.qr_payload;
+            mostrarQrAdmin();
+            msg('aErro', 'ok', 'QR novo gerado. Imprima e troque o da marcenaria.');
+            carregar();
+        } catch (e) { msg('aErro', 'erro', e.message); }
+    });
+    $('aAddNome').addEventListener('click', function () {
+        var n = $('aNovoNome').value.trim();
+        if (n.length < 2) return;
+        if (!admin.nomes.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) admin.nomes.push(n);
+        $('aNovoNome').value = '';
+        desenharChips();
+    });
+    $('aNovoNome').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('aAddNome').click(); } });
+    $('aSalvarNomes').addEventListener('click', async function () {
+        try {
+            var d = await api('marcenaria_responsaveis', { admin: true, body: { lista: admin.nomes } });
+            admin.nomes = d.responsaveis || [];
+            desenharChips();
+            msg('aErro', 'ok', 'Lista salva.');
+            carregar();
+        } catch (e) { msg('aErro', 'erro', e.message); }
+    });
+
+    // ---------- aparelhos que acessaram (admin) ----------
+    async function carregarAparelhos() {
+        var box = $('aAparelhos');
+        try {
+            var d = await api('marcenaria_aparelhos', { admin: true });
+            box.textContent = '';
+            var agoraMs = msServidor(d.agora);
+            (d.itens || []).forEach(function (i) {
+                var cx = el('div', 'aparelho');
+                var sou = i.aparelho_id === aparelho.id;
+                cx.appendChild(el('div', 'ap-desc', (i.apelido ? i.apelido + ' — ' : '') + (i.descricao || 'Aparelho sem descrição') + (sou ? '  (este aparelho)' : '')));
+                var seg = (agoraMs - msServidor(i.ultimo_acesso)) / 1000;
+                cx.appendChild(el('div', 'ap-meta',
+                    'IP ' + (i.ip || '—') + ' • ' + (i.origem || 'Link público') +
+                    (i.ultimo_responsavel ? ' • último registro por ' + i.ultimo_responsavel : '') +
+                    ' • último acesso ' + fmtDataHora(i.ultimo_acesso) + (isFinite(seg) && seg >= 0 ? ' (há ' + fmtDuracao(seg) + ')' : '') +
+                    ' • ' + i.acessos + (i.acessos === 1 ? ' acesso' : ' acessos')));
+                var linha = el('div', 'linha-copiar');
+                var campo = document.createElement('input');
+                campo.maxLength = 60; campo.placeholder = 'Nome do aparelho (ex.: Celular do João)'; campo.value = i.apelido || '';
+                var salvar = el('button', null, 'Salvar nome'); salvar.type = 'button';
+                salvar.addEventListener('click', async function () {
+                    try {
+                        await api('marcenaria_aparelho_nome', { admin: true, body: { aparelho_id: i.aparelho_id, apelido: campo.value.trim() } });
+                        feedbackBotao(salvar, '✅ Salvo');
+                        carregarAparelhos();
+                    } catch (e) { msg('aErro', 'erro', e.message); }
+                });
+                linha.appendChild(campo); linha.appendChild(salvar);
+                cx.appendChild(linha);
+                box.appendChild(cx);
+            });
+            if (!(d.itens || []).length) box.appendChild(el('div', 'dica', 'Nenhum aparelho registrado ainda.'));
+        } catch (e) {
+            box.textContent = '';
+            box.appendChild(el('div', 'dica', 'Não consegui carregar a lista de aparelhos: ' + e.message));
+        }
+    }
+    $('aAparelhosAtualizar').addEventListener('click', carregarAparelhos);
+
+    // ---------- partida ----------
+    carregar();
+    setInterval(carregar, INTERVALO_MS);
+    setInterval(function () { if (estado.carregadoEm) render(); }, 30000);   // mantém "há 3h 10min" e o atraso em dia
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) carregar(); });
+})();
+</script>
+</body>
+</html>

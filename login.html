@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - CONTROLE CGP</title>
+    
+    <!-- Fontes e Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Scripts Originais de Proteção -->
+    <script src="protecao.js"></script>   
+    
+    <style> 
+        /* ===== RESET E VARIÁVEIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0F3B5C; /* Azul Escuro Corporativo Padrão */
+            --primary-button: #5A8DEE; /* Azul mais claro para o botão (Contraste) */
+            --bg-page: #E8F0F8; /* Fundo suave ao redor do card */
+            --text-dark: #1B254B;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            /* 🔥 IMAGEM DE FUNDO */
+            background-image: linear-gradient(135deg, #0b2a4a, #1d5c8f);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* 🔥 OVERLAY ESCURO PARA DESTACAR O CARD */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 0;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ===== CONTAINER PRINCIPAL (SPLIT SCREEN) ===== */
+        .login-wrapper {
+            width: 100%;
+            max-width: 900px;
+            background: var(--primary);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+            animation: fadeInUp 0.6s ease;
+            z-index: 1;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== LADO ESQUERDO (BRANCO COM CORTE DIAGONAL) ===== */
+        .left-panel {
+            flex: 0 0 55%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(2px);
+            clip-path: polygon(0 0, 100% 0, 75% 100%, 0 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 60px 40px 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== LOGO ===== */
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-area img {
+            max-width: 120px;
+            height: auto;
+            display: block;
+            margin: 0 auto 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-area h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .logo-area .subtitle {
+            font-size: 11px;
+            color: #64748B;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== RODAPÉ ===== */
+        .login-footer {
+            position: absolute;
+            bottom: 24px;
+            text-align: center;
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .login-footer span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .login-footer .versao {
+            display: block;
+            margin-top: 4px;
+            font-size: 10px;
+            color: #CBD5E1;
+        }
+
+        /* ===== LADO DIREITO (FORMULÁRIO AZUL) ===== */
+        .right-panel {
+            flex: 1;
+            padding: 50px 50px 50px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        /* ===== FORMULÁRIO ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            background: #ffffff;
+            color: var(--text-dark);
+            transition: all 0.2s;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #94A3B8;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+        }
+
+        .senha-wrapper .toggle-senha {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94A3B8;
+            cursor: pointer;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        .senha-wrapper .toggle-senha:hover {
+            color: var(--primary);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .form-options input[type="checkbox"] {
+            accent-color: var(--primary-button);
+        }
+
+        .form-options a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .form-options a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-button);
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            background: #4B78DB;
+            transform: translateY(-1px);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-login .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message, .success-message {
+            padding: 12px 16px;
+            border-radius: 4px;
+            display: none;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .error-message {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border-left: 4px solid #EF4444;
+        }
+
+        .success-message {
+            background: #D1FAE5;
+            color: #047857;
+            border-left: 4px solid #10B981;
+        }
+
+        .error-message.show, .success-message.show {
+            display: flex;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+
+        /* ===== RESPONSIVO (MOBILES) ===== */
+        @media (max-width: 768px) {
+            .login-wrapper {
+                flex-direction: column;
+                max-width: 450px;
+            }
+
+            .left-panel {
+                flex: none;
+                width: 100%;
+                clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+                padding: 40px 20px 60px;
+            }
+
+            .right-panel {
+                flex: none;
+                width: 100%;
+                padding: 30px 30px 40px;
+            }
+
+            .login-footer {
+                position: relative;
+                bottom: 0;
+                margin-top: 20px;
+            }
+
+            body {
+                background-size: cover;
+                background-attachment: scroll;
+            }
+        }
+
+        /* ===== RESPONSIVO PARA TELAS MUITO PEQUENAS ===== */
+        @media (max-width: 480px) {
+            .left-panel {
+                padding: 20px 16px 40px;
+            }
+
+            .left-panel .logo-area h1 {
+                font-size: 20px;
+            }
+
+            .right-panel {
+                padding: 20px 16px 30px;
+            }
+
+            .form-options {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .btn-login {
+                font-size: 12px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-wrapper">
+        
+        <!-- LADO ESQUERDO: BRANCO + LOGO -->
+        <div class="left-panel">
+            <div class="logo-area">
+                <img src="logo_empresa.png" alt="Controle CGP" onerror="this.style.display='none'" />
+                <h1>Controle CGP</h1>
+                <p class="subtitle">SISTEMA INTEGRADO DE GESTÃO</p>
+            </div>
+            
+            <div class="login-footer">
+                <span>Controle CGP</span> • Gestão Integrada<br>
+                <span class="versao">v2.0 • 2026</span>
+            </div>
+        </div>
+
+        <!-- LADO DIREITO: AZUL ESCURO + FORMULÁRIO -->
+        <div class="right-panel">
+            
+            <!-- MENSAGEM DE ERRO -->
+            <div id="errorMessage" class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Credenciais inválidas</span>
+            </div>
+
+            <!-- MENSAGEM DE SUCESSO -->
+            <div id="successMessage" class="success-message">
+                <i class="fas fa-check-circle"></i>
+                <span id="successText">Login realizado com sucesso!</span>
+            </div>
+
+            <form id="loginForm" autocomplete="off" novalidate>
+                
+                <!-- USUÁRIO -->
+                <div class="form-group">
+                    <label for="usuario">Usuário</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="usuario" placeholder="Digite seu usuário" required autofocus autocomplete="username" />
+                    </div>
+                </div>
+
+                <!-- SENHA -->
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <div class="input-wrapper senha-wrapper">
+                        <input type="password" id="senha" placeholder="Digite sua senha" required autocomplete="current-password" />
+                        <button type="button" class="toggle-senha" id="toggleSenhaBtn" aria-label="Mostrar senha">
+                            <i class="fas fa-eye" id="senhaIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OPÇÕES EXTRAS COPIANDO O DESIGNER -->
+                <div class="form-options">
+                    <label>
+                        <input type="checkbox"> Lembrar de mim
+                    </label>
+                    <a href="#">Recuperar senha</a>
+                </div>
+
+                <!-- BOTÃO -->
+                <button type="submit" class="btn-login" id="btnLogin">
+                    <span id="btnText">ENTRAR</span>
+                    <span class="spinner" id="btnSpinner"></span>
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- CRYPTO-JS PARA MD5                                     -->
+    <!-- ====================================================== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+    <script>
+        // ============================================================
+        // CONFIGURAÇÃO DA API (MySQL)
+        // ============================================================
+
+        const API_URL = 'api/api.php';
+        
+        // ================= 🔇 SILENCIAR TODOS OS CONSOLE.LOG =================
+        const SILENCIAR_LOG = true; // Mude para false se precisar debug
+
+        if (SILENCIAR_LOG) {
+            console.log = function() {};
+            console.info = function() {};
+        }
+
+        console.log('🔇 Logs silenciados. Mude SILENCIAR_LOG para false para reativar.');
+
+        // ============================================================
+        // ELEMENTOS DOM
+        // ============================================================
+        const form = document.getElementById('loginForm');
+        const usuarioInput = document.getElementById('usuario');
+        const senhaInput = document.getElementById('senha');
+        const btnLogin = document.getElementById('btnLogin');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const successMessage = document.getElementById('successMessage');
+        const successText = document.getElementById('successText');
+        const toggleSenhaBtn = document.getElementById('toggleSenhaBtn');
+        const senhaIcon = document.getElementById('senhaIcon');
+
+        // ============================================================
+        // FUNÇÕES DE UI
+        // ============================================================
+
+        function mostrarErro(msg) {
+            errorText.textContent = msg;
+            errorMessage.classList.add('show');
+            successMessage.classList.remove('show');
+            clearTimeout(window._errorTimeout);
+            window._errorTimeout = setTimeout(() => {
+                errorMessage.classList.remove('show');
+            }, 5000);
+            console.error('❌ Erro:', msg);
+        }
+
+        function mostrarSucesso(msg) {
+            successText.textContent = msg;
+            successMessage.classList.add('show');
+            errorMessage.classList.remove('show');
+            console.log('✅', msg);
+        }
+
+        function esconderMensagens() {
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+            clearTimeout(window._errorTimeout);
+        }
+
+        function toggleSenha() {
+            const isPassword = senhaInput.type === 'password';
+            senhaInput.type = isPassword ? 'text' : 'password';
+            senhaIcon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+        }
+
+        function setLoading(loading) {
+            btnLogin.disabled = loading;
+            if (loading) {
+                btnText.textContent = 'ENTRANDO...';
+                btnSpinner.style.display = 'block';
+            } else {
+                btnText.textContent = 'ENTRAR';
+                btnSpinner.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        // VERIFICA SE JÁ ESTÁ LOGADO
+        // ============================================================
+        function verificarSessao() {
+            try {
+                const logado = sessionStorage.getItem('USUARIO_LOGADO');
+                if (logado === 'true') {
+                    const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+                    if (usuario) {
+                        console.log('✅ Sessão ativa para:', usuario);
+                        window.location.href = 'index.html?v=20260921';
+                        return true;
+                    }
+                }
+            } catch (err) {
+                console.warn('Erro ao verificar sessão:', err);
+            }
+            return false;
+        }
+
+        // ============================================================
+        // FUNÇÃO PRINCIPAL DE LOGIN (VIA API MYSQL)
+        // ============================================================
+        async function fazerLogin(e) {
+            e.preventDefault();
+            esconderMensagens();
+
+            const usuario = usuarioInput.value.trim().toUpperCase();
+            const senha = senhaInput.value.trim();
+
+            if (!usuario || !senha) {
+                mostrarErro('⚠️ Preencha todos os campos');
+                return;
+            }
+
+            console.log('🔍 Tentando login para:', usuario);
+
+            setLoading(true);
+
+            try {
+                // 🔐 LOGIN VIA SERVIDOR (CORRIGIDO)
+                // Antes: buscava o hash da senha e comparava MD5 aqui no
+                // navegador — expunha o hash de todo mundo e não sabia lidar
+                // com senha já migrada pra bcrypt (foi o que travou o login
+                // do ADMIN). Agora quem valida é o servidor, dos dois jeitos.
+                console.log('📡 Validando login no servidor...');
+
+                const LOGIN_API_URL = 'api/api_proxy.php';
+                const response = await fetch(`${LOGIN_API_URL}?rota=login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario, senha })
+                });
+
+                const user = await response.json();
+
+                if (!response.ok || !user || !user.id) {
+                    console.warn('❌ Login recusado:', user && user.error);
+                    mostrarErro(user && user.error ? `❌ ${user.error}` : '❌ Usuário ou senha incorretos');
+                    setLoading(false);
+                    return;
+                }
+
+                console.log('✅ Senha correta!');
+
+                mostrarSucesso(`✅ Login realizado com sucesso! Bem-vindo, ${user.nome}!`);
+
+                if (user.token) {
+                    sessionStorage.setItem('CGP_TOKEN', user.token);
+                } else {
+                    console.warn('⚠️ Servidor não retornou token de sessão.');
+                }
+
+                // 🔥 SALVAR EM SESSION STORAGE
+                sessionStorage.setItem('USUARIO_ATUAL', user.nome);
+                sessionStorage.setItem('USUARIO_EMAIL', user.email || user.nome + '@exemplo.com');
+                sessionStorage.setItem('USUARIO_ROLE', user.role || 'user');
+                sessionStorage.setItem('USUARIO_ID', String(user.id));
+                sessionStorage.setItem('USUARIO_LOGADO', 'true');
+
+                console.log('💾 Dados salvos no sessionStorage');
+
+                // 🛡️ Monitoramento — registra o login (usado no painel de
+                // Monitoramento, restrito a administradores). Fogo-e-esquece:
+                // se falhar não deve travar nem atrasar o login em si.
+                try {
+                    fetch('api/api_monitoramento.php?route=eventos', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            usuario_id: user.id,
+                            usuario_nome: user.nome,
+                            tipo_evento: 'login'
+                        })
+                    }).catch(() => {});
+                } catch (e) {}
+
+                setTimeout(() => {
+                    window.location.href = 'index.html?v=20260921';
+                }, 1000);
+
+            } catch (err) {
+                console.error('❌ Erro inesperado:', err);
+                mostrarErro(`⚠️ Erro inesperado: ${err.message || 'Tente novamente'}`);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ============================================================
+        // INICIALIZAÇÃO
+        // ============================================================
+
+        // Verificar sessão (redireciona se já estiver logado)
+        verificarSessao();
+
+        // Eventos
+        form.addEventListener('submit', fazerLogin);
+        toggleSenhaBtn.addEventListener('click', toggleSenha);
+
+        // Enter para login
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.repeat) {
+                if (document.activeElement === usuarioInput ||
+                    document.activeElement === senhaInput) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // ESC para limpar mensagens
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                esconderMensagens();
+            }
+        });
+
+        // Auto-focus no campo usuário
+        usuarioInput.focus();
+
+        console.log('🐦 CONTROLE CGP');
+        console.log('🔐 Sistema de autenticação pronto (MySQL).');
+        console.log('📋 Usuários disponíveis: ADMIN, USUARIO1, USUARIO2, USUARIO3, USUARIO4');
+    </script>
+
+</body>
+</html>

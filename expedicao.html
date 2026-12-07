@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Expedição - Separação de Pedido</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --bg: #eef2f7;
+        --card: #ffffff;
+        --texto: #1a202c;
+        --texto-suave: #5b6778;
+        --borda: #d9e0ea;
+        --primaria: #1a3a5c;
+        --verde: #1e9e55;
+        --verde-escuro: #167a42;
+        --amarelo: #f5b700;
+        --vermelho: #d23b3b;
+        --m: #2f7fb8;
+        --u: #8a55b0;
+        --c: #d98a2b;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #0f1a2e;
+            --card: #1a2a44;
+            --texto: #f0f4f8;
+            --texto-suave: #9fb0c6;
+            --borda: #2a3a5a;
+            --primaria: #6aafd4;
+        }
+    }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--texto);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .wrap { width: 100%; max-width: 520px; }
+
+    .topo { text-align: center; padding: 10px 0 18px; }
+    .topo .marca { font-size: 13px; font-weight: 800; letter-spacing: 3px; color: var(--primaria); }
+    .topo .titulo { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    .card {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 18px;
+        padding: 22px 20px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .rotulo {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--texto-suave);
+        margin-bottom: 4px;
+    }
+    .bloco { margin-bottom: 18px; }
+    .cliente { font-size: 26px; font-weight: 800; line-height: 1.15; word-break: break-word; }
+    .pedido { font-size: 34px; font-weight: 900; color: var(--primaria); }
+
+    .servicos {
+        background: var(--bg);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 16px;
+        text-align: center;
+    }
+    .servicos .total { font-size: 64px; font-weight: 900; line-height: 1; color: var(--texto); }
+    .servicos .total-leg { font-size: 14px; font-weight: 700; color: var(--texto-suave); margin-top: 4px; }
+    .chips { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+    .chip {
+        font-size: 14px;
+        font-weight: 800;
+        padding: 6px 14px;
+        border-radius: 999px;
+        color: #fff;
+    }
+    .chip.m { background: var(--m); }
+    .chip.u { background: var(--u); }
+    .chip.c { background: var(--c); }
+    .chip.zero { opacity: 0.35; }
+
+    .btn-separado {
+        width: 100%;
+        margin-top: 22px;
+        padding: 22px 12px;
+        border: none;
+        border-radius: 16px;
+        background: var(--verde);
+        color: #fff;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        cursor: pointer;
+        box-shadow: 0 6px 0 var(--verde-escuro);
+        transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn-separado:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--verde-escuro); }
+    .btn-separado:disabled { opacity: 0.6; cursor: wait; }
+
+    .confirma {
+        margin-top: 22px;
+        border: 2px solid var(--amarelo);
+        border-radius: 16px;
+        padding: 16px;
+        text-align: center;
+        background: rgba(245, 183, 0, 0.12);
+    }
+    .confirma .pergunta { font-size: 19px; font-weight: 800; margin-bottom: 14px; }
+    .confirma .acoes { display: flex; gap: 10px; }
+    .confirma button {
+        flex: 1;
+        padding: 16px 8px;
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .confirma .sim { background: var(--verde); color: #fff; }
+    .confirma .nao { background: var(--borda); color: var(--texto); }
+    .confirma button:disabled { opacity: 0.6; cursor: wait; }
+
+    .aviso { text-align: center; padding: 8px 4px; }
+    .aviso .icone { font-size: 64px; line-height: 1; }
+    .aviso .titulo-aviso { font-size: 24px; font-weight: 800; margin-top: 10px; }
+    .aviso .texto-aviso { font-size: 16px; color: var(--texto-suave); margin-top: 8px; line-height: 1.4; }
+    .aviso.ok .titulo-aviso { color: var(--verde); }
+    .aviso.erro .titulo-aviso { color: var(--vermelho); }
+    .resumo-mini { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--borda); text-align: left; }
+
+    .acoes-resultado { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .btn-acao {
+        width: 100%;
+        padding: 16px 12px;
+        border: none;
+        border-radius: 14px;
+        font-size: 17px;
+        font-weight: 800;
+        cursor: pointer;
+        color: #fff;
+    }
+    .btn-acao.whats { background: #25d366; }
+    .btn-acao.imagem { background: #2f7fb8; }
+    .btn-acao.copiar { background: #5b6778; }
+    .btn-acao:active { filter: brightness(0.9); }
+
+    /* justificativa de atraso (falta de material etc.) */
+    .btn-justificar {
+        width: 100%;
+        margin-top: 16px;
+        padding: 14px 12px;
+        border: 2px dashed var(--amarelo);
+        background: transparent;
+        color: var(--texto);
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .btn-justificar:active { background: rgba(245, 183, 0, 0.15); }
+    .just-box {
+        margin-top: 16px;
+        border: 2px solid var(--amarelo);
+        border-radius: 16px;
+        padding: 16px;
+        background: rgba(245, 183, 0, 0.12);
+    }
+    .just-box.recusada { border-color: var(--vermelho); background: rgba(210, 59, 59, 0.1); }
+    .just-box .just-titulo { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .just-box .just-dica { font-size: 14px; color: var(--texto-suave); margin-bottom: 10px; line-height: 1.4; }
+    .just-box .just-motivo { font-size: 17px; font-weight: 700; line-height: 1.35; word-break: break-word; }
+    .just-box .just-meta { font-size: 13px; color: var(--texto-suave); margin-top: 6px; }
+    .just-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .just-chips button {
+        padding: 9px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--borda);
+        background: var(--card);
+        color: var(--texto);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .just-box textarea, .just-box input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--borda);
+        background: var(--card);
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+    .just-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+    .just-acoes button {
+        flex: 1;
+        min-width: 120px;
+        padding: 14px 8px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .just-acoes .salvar { background: var(--amarelo); color: #3b2a00; }
+    .just-acoes .sec { background: var(--borda); color: var(--texto); }
+    .just-acoes .remover { background: transparent; color: var(--vermelho); border: 2px solid var(--vermelho); }
+    .just-acoes button:disabled { opacity: 0.6; cursor: wait; }
+
+    .erro-inline { margin-top: 12px; color: var(--vermelho); font-weight: 700; text-align: center; font-size: 15px; }
+    .rodape { text-align: center; font-size: 12px; color: var(--texto-suave); margin-top: 18px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+    <header class="topo">
+        <div class="marca">MINHA EMPRESA</div>
+        <div class="titulo">📦 Expedição</div>
+    </header>
+
+    <section class="card" id="conteudo">
+        <div class="aviso"><div class="icone">⏳</div><div class="titulo-aviso">Carregando...</div></div>
+    </section>
+
+    <div class="rodape">Separação de pedido • Minha Empresa e Madeiras</div>
+</main>
+
+<script>
+(function () {
+    var API_URL = 'api/api_expedicao.php';
+    var TOKEN = new URLSearchParams(window.location.search).get('t') || '';
+    var conteudo = document.getElementById('conteudo');
+
+    function el(tag, classe, texto) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (texto !== undefined) e.textContent = texto;
+        return e;
+    }
+
+    function limpar() { while (conteudo.firstChild) conteudo.removeChild(conteudo.firstChild); }
+
+    function formatarDataHora(str) {
+        if (!str) return '';
+        var d = new Date(String(str).replace(' ', 'T'));
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function mostrarAviso(icone, titulo, texto, tipo) {
+        limpar();
+        var box = el('div', 'aviso' + (tipo ? ' ' + tipo : ''));
+        box.appendChild(el('div', 'icone', icone));
+        box.appendChild(el('div', 'titulo-aviso', titulo));
+        if (texto) box.appendChild(el('div', 'texto-aviso', texto));
+        conteudo.appendChild(box);
+        return box;
+    }
+
+    function blocoPedido(p) {
+        var frag = document.createDocumentFragment();
+
+        var b1 = el('div', 'bloco');
+        b1.appendChild(el('div', 'rotulo', 'Cliente'));
+        b1.appendChild(el('div', 'cliente', p.cliente));
+        frag.appendChild(b1);
+
+        var b2 = el('div', 'bloco');
+        b2.appendChild(el('div', 'rotulo', 'ID do pedido'));
+        b2.appendChild(el('div', 'pedido', '#' + p.id_pedido));
+        frag.appendChild(b2);
+
+        var s = el('div', 'servicos');
+        s.appendChild(el('div', 'rotulo', 'Quantidade de serviços'));
+        s.appendChild(el('div', 'total', String(p.total_servicos)));
+        s.appendChild(el('div', 'total-leg', p.total_servicos === 1 ? 'serviço neste pedido' : 'serviços neste pedido'));
+        var chips = el('div', 'chips');
+        [['m', 'Montagem', p.montagem], ['u', 'Usinagem', p.usinagem], ['c', 'Corte', p.corte]].forEach(function (i) {
+            chips.appendChild(el('span', 'chip ' + i[0] + (i[2] ? '' : ' zero'), i[1] + ': ' + i[2]));
+        });
+        s.appendChild(chips);
+        frag.appendChild(s);
+
+        return frag;
+    }
+
+    function renderAguardando(p) {
+        limpar();
+        conteudo.appendChild(blocoPedido(p));
+
+        var area = el('div');
+        conteudo.appendChild(area);
+
+        function mostrarBotao() {
+            area.innerHTML = '';
+            var btn = el('button', 'btn-separado', '✅ SEPARADO');
+            btn.type = 'button';
+            btn.addEventListener('click', mostrarConfirmacao);
+            area.appendChild(btn);
+        }
+
+        function mostrarConfirmacao() {
+            area.innerHTML = '';
+            var box = el('div', 'confirma');
+            box.appendChild(el('div', 'pergunta', 'Confirmar que o pedido #' + p.id_pedido + ' foi separado?'));
+            var acoes = el('div', 'acoes');
+            var nao = el('button', 'nao', 'Voltar');
+            nao.type = 'button';
+            nao.addEventListener('click', mostrarBotao);
+            var sim = el('button', 'sim', 'Sim, separado');
+            sim.type = 'button';
+            sim.addEventListener('click', function () { enviar(sim, nao, box); });
+            acoes.appendChild(nao);
+            acoes.appendChild(sim);
+            box.appendChild(acoes);
+            area.appendChild(box);
+        }
+
+        mostrarBotao();
+
+        // ---- justificativa de atraso: o pedido segue na fila, mas o atraso fica marcado como justificado ----
+        var justArea = el('div');
+        conteudo.appendChild(justArea);
+        desenharJustificativa(p, justArea);
+    }
+
+    function lerNome() { try { return localStorage.getItem('exp_nome') || ''; } catch (e) { return ''; } }
+    function guardarNome(n) { try { localStorage.setItem('exp_nome', n); } catch (e) { /* sem storage */ } }
+
+    function enviarJustificativa(corpo, botoes, box) {
+        botoes.forEach(function (b) { b.disabled = true; });
+        var antigo = box.querySelector('.erro-inline');
+        if (antigo) antigo.remove();
+        corpo.t = TOKEN;
+        return fetch(API_URL + '?route=expedicao_justificar_link', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(corpo)
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, dados: d }; }); })
+        .then(function (res) {
+            if (res.ok && res.dados.success) return res.dados;
+            throw new Error((res.dados && res.dados.error) || 'Não foi possível enviar.');
+        })
+        .catch(function (e) {
+            botoes.forEach(function (b) { b.disabled = false; });
+            box.appendChild(el('div', 'erro-inline', e.message === 'Failed to fetch' ? 'Sem conexão. Tente de novo.' : e.message));
+            throw e;
+        });
+    }
+
+    // Enquanto o pedido de justificativa espera o escritório, confere a cada 8s (sem mexer no resto da tela)
+    var timerJust = null;
+    function vigiarJustificativa(p, area) {
+        clearTimeout(timerJust);
+        if (!(p.solicitacao && p.solicitacao.status === 'pendente')) return;
+        timerJust = setTimeout(function () {
+            if (!document.body.contains(area)) return;
+            fetch(API_URL + '?route=expedicao_publico&t=' + encodeURIComponent(TOKEN))
+                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, dados: d }; }); })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('falha');
+                    if (res.dados.situacao !== 'aguardando') { carregar(); return; }   // foi separado por outra pessoa
+                    p.justificativa = res.dados.justificativa;
+                    p.solicitacao = res.dados.solicitacao;
+                    desenharJustificativa(p, area);
+                })
+                .catch(function () { vigiarJustificativa(p, area); });
+        }, 8000);
+    }
+
+    function desenharJustificativa(p, area) {
+        area.innerHTML = '';
+        var pendente = p.solicitacao && p.solicitacao.status === 'pendente';
+        var recusada = p.solicitacao && p.solicitacao.status === 'recusada';
+
+        if (p.justificativa) {
+            var box = el('div', 'just-box');
+            box.appendChild(el('div', 'just-titulo', '🟡 Atraso justificado'));
+            box.appendChild(el('div', 'just-motivo', p.justificativa.motivo));
+            var meta = [p.justificativa.usuario, p.justificativa.aprovado_por ? 'aceito por ' + p.justificativa.aprovado_por : '', formatarDataHora(p.justificativa.data_hora)].filter(Boolean).join(' • ');
+            if (meta) box.appendChild(el('div', 'just-meta', meta));
+            box.appendChild(el('div', 'just-dica', 'Este atraso não conta na média de separação. Quando separar, é só tocar em "SEPARADO".'));
+            area.appendChild(box);
+        }
+
+        if (pendente) {
+            var esp = el('div', 'just-box');
+            esp.appendChild(el('div', 'just-titulo', '⏳ Aguardando o escritório aceitar'));
+            esp.appendChild(el('div', 'just-motivo', p.solicitacao.motivo));
+            esp.appendChild(el('div', 'just-dica', 'O CGP já foi avisado. Esta tela se atualiza sozinha quando eles responderem.'));
+            area.appendChild(esp);
+            vigiarJustificativa(p, area);
+            return;
+        }
+
+        if (recusada) {
+            var rec = el('div', 'just-box recusada');
+            rec.appendChild(el('div', 'just-titulo', '❌ Justificativa recusada'));
+            rec.appendChild(el('div', 'just-motivo', p.solicitacao.motivo));
+            rec.appendChild(el('div', 'just-meta', (p.solicitacao.decidido_por ? 'Por ' + p.solicitacao.decidido_por : '') + (p.solicitacao.observacao ? ' — ' + p.solicitacao.observacao : '')));
+            rec.appendChild(el('div', 'just-dica', 'Você pode enviar outra justificativa, se precisar.'));
+            area.appendChild(rec);
+        }
+
+        var btn = el('button', 'btn-justificar', p.justificativa ? '✏️ Pedir para alterar o motivo' : '📝 Vai atrasar? Justificar o atraso');
+        btn.type = 'button';
+        btn.addEventListener('click', function () { desenharFormulario(p, area); });
+        area.appendChild(btn);
+    }
+
+    function desenharFormulario(p, area) {
+        area.innerHTML = '';
+        var box = el('div', 'just-box');
+        box.appendChild(el('div', 'just-titulo', '📝 Justificar atraso'));
+        box.appendChild(el('div', 'just-dica', 'Faltou material ou algum item? Escolha ou escreva o motivo. O escritório recebe um aviso e precisa aceitar. Enquanto isso o pedido continua na fila.'));
+
+        var chips = el('div', 'just-chips');
+        var campo = document.createElement('textarea');
+        campo.rows = 3;
+        campo.maxLength = 300;
+        campo.placeholder = 'Ex.: faltou dobradiça, previsão de chegada na quinta';
+        ['Falta de material', 'Aguardando fornecedor', 'Aguardando cliente', 'Item faltando'].forEach(function (t) {
+            var c = el('button', null, t);
+            c.type = 'button';
+            c.addEventListener('click', function () {
+                var atual = campo.value.trim();
+                campo.value = atual ? atual + '. ' + t : t;
+                campo.focus();
+            });
+            chips.appendChild(c);
+        });
+        box.appendChild(chips);
+        box.appendChild(campo);
+
+        var nome = document.createElement('input');
+        nome.type = 'text';
+        nome.maxLength = 60;
+        nome.placeholder = 'Seu nome (opcional)';
+        nome.value = lerNome();
+        box.appendChild(nome);
+
+        var acoes = el('div', 'just-acoes');
+        var cancelar = el('button', 'sec', 'Cancelar');
+        cancelar.type = 'button';
+        cancelar.addEventListener('click', function () { desenharJustificativa(p, area); });
+        var salvar = el('button', 'salvar', 'Enviar para aprovação');
+        salvar.type = 'button';
+        salvar.addEventListener('click', function () {
+            var motivo = campo.value.trim();
+            var antigo = box.querySelector('.erro-inline');
+            if (antigo) antigo.remove();
+            if (motivo.length < 5) { box.appendChild(el('div', 'erro-inline', 'Explique o motivo (pelo menos algumas palavras).')); return; }
+            var n = nome.value.trim();
+            guardarNome(n);
+            enviarJustificativa({ motivo: motivo, nome: n }, [salvar, cancelar], box)
+                .then(function (d) {
+                    p.solicitacao = { status: 'pendente', motivo: motivo, solicitante: d.solicitante || 'Expedição (link)' };
+                    desenharJustificativa(p, area);
+                })
+                .catch(function () { /* erro já mostrado */ });
+        });
+        acoes.appendChild(cancelar);
+        acoes.appendChild(salvar);
+        box.appendChild(acoes);
+        area.appendChild(box);
+        campo.focus();
+    }
+
+    function enviar(botaoSim, botaoNao, box) {
+        botaoSim.disabled = true;
+        botaoNao.disabled = true;
+        botaoSim.textContent = 'Enviando...';
+
+        var antigo = box.querySelector('.erro-inline');
+        if (antigo) antigo.remove();
+
+        fetch(API_URL + '?route=expedicao_separar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ t: TOKEN })
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, dados: d }; }); })
+        .then(function (res) {
+            if (res.ok && res.dados.success) {
+                carregar(function () {
+                    mostrarAviso('✅', 'Pedido separado!', 'Ele já foi enviado para a produção.', 'ok');
+                });
+                return;
+            }
+            throw new Error((res.dados && res.dados.error) || 'Não foi possível confirmar.');
+        })
+        .catch(function (e) {
+            botaoSim.disabled = false;
+            botaoNao.disabled = false;
+            botaoSim.textContent = 'Sim, separado';
+            box.appendChild(el('div', 'erro-inline', e.message === 'Failed to fetch' ? 'Sem conexão. Tente de novo.' : e.message));
+        });
+    }
+
+    function textoResultado(p) {
+        return 'Pedido #' + p.id_pedido + ' Separado e em produção';
+    }
+
+    function copiarFallback(texto) {
+        var ta = document.createElement('textarea');
+        ta.value = texto;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* sem suporte */ }
+        ta.remove();
+    }
+
+    function copiarTexto(texto, botao) {
+        function feedback() {
+            var original = botao.textContent;
+            botao.textContent = '✅ Texto copiado!';
+            setTimeout(function () { botao.textContent = original; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(feedback, function () { copiarFallback(texto); feedback(); });
+        } else {
+            copiarFallback(texto);
+            feedback();
+        }
+    }
+
+    function ajustarFonte(ctx, texto, larguraMax, tamanho, minimo, peso) {
+        while (tamanho > minimo) {
+            ctx.font = peso + ' ' + tamanho + 'px "Segoe UI", system-ui, sans-serif';
+            if (ctx.measureText(texto).width <= larguraMax) return tamanho;
+            tamanho -= 2;
+        }
+        ctx.font = peso + ' ' + minimo + 'px "Segoe UI", system-ui, sans-serif';
+        return minimo;
+    }
+
+    // Imagem 1080x1080 pronta pra mandar no grupo: pedido, cliente e "separado".
+    function baixarImagem(p) {
+        var W = 1080, H = 1080;
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        var fonte = '"Segoe UI", system-ui, sans-serif';
+
+        ctx.fillStyle = '#0f1a2e';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#1a2a44';
+        ctx.strokeStyle = '#2a3a5a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(100, 60);
+        ctx.arcTo(W - 60, 60, W - 60, H - 60, 40);
+        ctx.arcTo(W - 60, H - 60, 60, H - 60, 40);
+        ctx.arcTo(60, H - 60, 60, 60, 40);
+        ctx.arcTo(60, 60, W - 60, 60, 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+
+        ctx.fillStyle = '#6aafd4';
+        ctx.font = '800 38px ' + fonte;
+        ctx.fillText('MINHA EMPRESA  •  EXPEDIÇÃO', W / 2, 150);
+
+        ctx.fillStyle = '#1e9e55';
+        ctx.beginPath();
+        ctx.arc(W / 2, 300, 95, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 48, 302);
+        ctx.lineTo(W / 2 - 12, 338);
+        ctx.lineTo(W / 2 + 52, 262);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 84px ' + fonte;
+        ctx.fillText('PEDIDO SEPARADO', W / 2, 520);
+
+        ctx.fillStyle = '#6aafd4';
+        ajustarFonte(ctx, '#' + p.id_pedido, 880, 170, 70, 900);
+        ctx.fillText('#' + p.id_pedido, W / 2, 690);
+
+        ctx.fillStyle = '#f0f4f8';
+        ajustarFonte(ctx, p.cliente, 880, 62, 30, 800);
+        ctx.fillText(p.cliente, W / 2, 785);
+
+        ctx.fillStyle = '#3ddc84';
+        ctx.font = '800 54px ' + fonte;
+        ctx.fillText('Separado e em produção', W / 2, 890);
+
+        var quando = formatarDataHora(p.separado_em);
+        if (quando) {
+            ctx.fillStyle = '#9fb0c6';
+            ctx.font = '600 38px ' + fonte;
+            ctx.fillText(quando, W / 2, 960);
+        }
+
+        canvas.toBlob(function (blob) {
+            if (!blob) return;
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'pedido-' + String(p.id_pedido).replace(/[^\w-]+/g, '_') + '-separado.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        }, 'image/png');
+    }
+
+    function renderSeparado(p) {
+        var box = mostrarAviso('✅', 'Pedido separado!', p.separado_em ? 'Separado em ' + formatarDataHora(p.separado_em) + '. Ele já está na produção.' : 'Ele já está na produção.', 'ok');
+
+        var mini = el('div', 'resumo-mini');
+        var b1 = el('div', 'bloco');
+        b1.appendChild(el('div', 'rotulo', 'Cliente'));
+        b1.appendChild(el('div', 'cliente', p.cliente));
+        mini.appendChild(b1);
+        var b2 = el('div');
+        b2.appendChild(el('div', 'rotulo', 'ID do pedido'));
+        b2.appendChild(el('div', 'pedido', '#' + p.id_pedido));
+        mini.appendChild(b2);
+        box.appendChild(mini);
+
+        var acoes = el('div', 'acoes-resultado');
+
+        var whats = el('button', 'btn-acao whats', '💬 Compartilhar no WhatsApp');
+        whats.type = 'button';
+        whats.addEventListener('click', function () {
+            window.open('https://wa.me/?text=' + encodeURIComponent(textoResultado(p)), '_blank');
+        });
+
+        var imagem = el('button', 'btn-acao imagem', '🖼️ Baixar imagem');
+        imagem.type = 'button';
+        imagem.addEventListener('click', function () { baixarImagem(p); });
+
+        var copiar = el('button', 'btn-acao copiar', '📋 Copiar texto');
+        copiar.type = 'button';
+        copiar.addEventListener('click', function () { copiarTexto(textoResultado(p), copiar); });
+
+        acoes.appendChild(whats);
+        acoes.appendChild(imagem);
+        acoes.appendChild(copiar);
+        box.appendChild(acoes);
+    }
+
+    function renderIndisponivel(p) {
+        var box = mostrarAviso('ℹ️', 'Pedido fora da fila de separação', 'Este pedido não está aguardando separação no momento. Se achar que é um engano, fale com quem enviou o link.');
+        var mini = el('div', 'resumo-mini');
+        mini.appendChild(blocoPedido(p));
+        box.appendChild(mini);
+    }
+
+    function carregar(aoFalhar) {
+        return fetch(API_URL + '?route=expedicao_publico&t=' + encodeURIComponent(TOKEN))
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, dados: d }; }); })
+            .then(function (res) {
+                if (!res.ok) throw new Error((res.dados && res.dados.error) || 'Link inválido.');
+                var p = res.dados;
+                if (p.situacao === 'aguardando') renderAguardando(p);
+                else if (p.situacao === 'separado') renderSeparado(p);
+                else renderIndisponivel(p);
+            })
+            .catch(function (e) {
+                if (aoFalhar) { aoFalhar(); return; }
+                mostrarAviso('⚠️', 'Não foi possível abrir', e.message === 'Failed to fetch' ? 'Sem conexão. Tente de novo em instantes.' : e.message, 'erro');
+            });
+    }
+
+    if (!TOKEN) {
+        mostrarAviso('⚠️', 'Link incompleto', 'Peça um novo link para quem enviou.', 'erro');
+        return;
+    }
+
+    carregar();
+})();
+</script>
+</body>
+</html>

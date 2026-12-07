@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fretes - Minha Empresa</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#F5F7FA;--card:#fff;--line:#E3E8EF;--tx:#1B2A3A;--mut:#6B7A8C;--blue:#145079;--blue-soft:rgba(20,80,121,.09);--ok:#1FA55B;--bad:#E74C3C;--shadow:0 6px 18px -12px rgba(15,59,92,.35)}
+:root[data-theme="dark"]{--bg:#0F172A;--card:#18233A;--line:#2A3855;--tx:#E6EDF7;--mut:#93A3BA;--blue:#6FB3E6;--blue-soft:rgba(111,179,230,.13);--shadow:0 6px 18px -12px rgba(0,0,0,.7)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--tx);padding:22px;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.top{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.top h1{font-size:1.1rem;display:flex;align-items:center;gap:10px}
+.top h1 i{width:34px;height:34px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:.95rem}
+.top p{font-size:.8rem;color:var(--mut)}
+.busca{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+textarea{flex:1;min-width:260px;min-height:46px;max-height:140px;resize:vertical;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:12px;padding:12px 14px;font:inherit;font-size:.9rem;outline:0}
+textarea:focus{border-color:var(--blue)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:0 16px;min-height:46px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--blue);transform:translateY(-1px)}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+:root[data-theme="dark"] .btn.pri{color:#0F172A}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.opt{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.kpi small{font-size:.66rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.kpi b{font-size:1.35rem}
+.tools{padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input{flex:1;min-width:200px;height:40px;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:10px;padding:0 12px;font:inherit;font-size:.84rem;outline:0}
+.tools input:focus{border-color:var(--blue)}
+.tools .btn{min-height:40px;padding:0 12px}
+.tools .btn.dir{background:var(--blue);color:#fff;border-color:var(--blue)}
+:root[data-theme="dark"] .tools .btn.dir{color:#0F172A}
+.tools .res{font-size:.78rem;color:var(--mut);margin-left:auto}
+.erros{padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-size:.82rem}
+.erros .e{display:flex;align-items:center;gap:10px}
+.erros b{color:var(--blue)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:800;background:rgba(231,76,60,.14);color:var(--bad)}
+
+/* mês > dia > pedidos */
+.mes{border-top:1px solid var(--line)}
+.mes:first-child{border-top:0}
+.ano{border-top:2px solid var(--line)}
+.ano:first-child{border-top:0}
+.ano-h{display:flex;align-items:center;gap:12px;width:100%;color:var(--tx);cursor:pointer;user-select:none;padding:16px 18px;font-size:1.08rem;font-weight:800;background:var(--blue-soft)}
+.ano-h:hover{filter:brightness(.97)}
+.ano-h .cv{color:var(--blue)}
+.aberto > .ano-h .cv{transform:rotate(90deg)}
+.ano-b{display:none}
+.aberto > .ano-b{display:block}
+.ano-b .mes-h{padding-left:30px}
+.erro-mes{padding:14px;color:var(--bad);font-size:.84rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mes-h,.dia-h{display:flex;align-items:center;gap:12px;width:100%;color:var(--tx);cursor:pointer;user-select:none}
+.mes-h{padding:14px 18px;font-size:.98rem;font-weight:800}
+.mes-h:hover{background:var(--blue-soft)}
+.cv{width:18px;color:var(--mut);transition:transform .2s;flex:none;text-align:center}
+.aberto > .mes-h .cv,.aberto > .dia-h .cv{transform:rotate(90deg)}
+.nome{flex:1}
+.res2{font-size:.76rem;font-weight:600;color:var(--mut);display:flex;gap:16px;align-items:center}
+.res2 b{color:var(--tx);font-weight:800}
+.mes-b,.dia-b{display:none}
+.aberto > .dia-b{display:block}
+.aberto > .mes-b{display:flex;flex-direction:column;gap:8px;padding:0 18px 14px 44px}
+.dia{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.dia-h{padding:11px 14px;font-size:.88rem;font-weight:700}
+.dia-h:hover{background:var(--blue-soft)}
+.dia .sem{font-weight:500;color:var(--mut);font-size:.76rem}
+.carregando{padding:14px;color:var(--mut);font-size:.84rem}
+.tbl{overflow-x:auto;background:var(--card);border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:10px 14px;text-align:left}
+th{font-size:.66rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);white-space:nowrap}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--blue-soft)}
+.ped{font-weight:800;color:var(--blue);white-space:nowrap}
+.frete{font-weight:800}
+.frete.zero{color:var(--mut);font-weight:600}
+.mini{border:0;background:none;color:var(--mut);cursor:pointer;padding:6px 8px;border-radius:8px;font-size:.8rem}
+.mini:hover{background:var(--blue-soft);color:var(--blue)}
+.vazio{padding:40px 20px;text-align:center;color:var(--mut);font-size:.86rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#082337;color:#fff;padding:11px 18px;border-radius:12px;font-size:.82rem;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);z-index:80;max-width:90vw}
+
+/* relatórios para a diretoria (sempre claros, para imprimir bem) */
+.rel{position:fixed;inset:0;z-index:60;background:#DDE3EA;overflow:auto;color:#1B2A3A;font-family:'Inter','Segoe UI',sans-serif}
+.rel-bar{position:sticky;top:0;z-index:2;background:#082337;color:#fff;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rel-bar button,.rel-bar select{height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.8rem;font-weight:700;padding:0 14px;cursor:pointer}
+.rel-bar select option{color:#1B2A3A}
+.rel-bar button.on{background:#E67E22;border-color:#E67E22}
+.rel-bar .esp{flex:1}
+.rel-pag{max-width:920px;margin:20px auto;background:#fff;padding:34px 38px;box-shadow:0 10px 30px -12px rgba(0,0,0,.4);border-radius:6px}
+.rel-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #145079;padding-bottom:14px;margin-bottom:18px}
+.rel-cab h2{font-size:1.35rem;color:#145079;line-height:1.2}
+.rel-cab p{font-size:.8rem;color:#6B7A8C;margin-top:4px}
+.rel-cab .marca{font-weight:800;color:#145079;font-size:.9rem;text-align:right;white-space:nowrap}
+.rel-cab .marca small{display:block;font-weight:500;color:#6B7A8C;font-size:.7rem}
+.rel-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.rk{border:1px solid #E3E8EF;border-radius:10px;padding:11px 13px;background:#F8FAFC}
+.rk small{display:block;font-size:.6rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#6B7A8C}
+.rk b{display:block;font-size:1.2rem;margin:3px 0 2px;color:#082337}
+.rk span{font-size:.7rem;color:#6B7A8C}
+.rk .up{color:#1FA55B;font-weight:800}
+.rk .dn{color:#E74C3C;font-weight:800}
+.rel-bloco{margin-bottom:20px}
+.rel-bloco h3{font-size:.9rem;color:#145079;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.rel-bloco h3::before{content:"";width:4px;height:16px;border-radius:2px;background:#E67E22}
+.rel-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rel-pag table{font-size:.78rem}
+.rel-pag th{background:#F1F5F9;color:#475569;border-bottom:1px solid #CBD5E1;padding:7px 9px}
+.rel-pag td{border-bottom:1px solid #E8EDF3;padding:6px 9px;color:#1B2A3A}
+.rel-pag tr:hover td{background:none}
+.rel-pag tr.tot td{font-weight:800;background:#F1F5F9;border-top:2px solid #94A3B8}
+.rel-nota{font-size:.7rem;color:#6B7A8C;border-top:1px solid #E3E8EF;padding-top:10px;line-height:1.5}
+.rel-vazio{padding:40px;text-align:center;color:#6B7A8C}
+@media(max-width:700px){body{padding:12px}.mes-b{padding-left:12px}.aberto > .mes-b{padding-left:12px}.res2 span:first-child{display:none}th,td{padding:9px 10px}.rel-pag{padding:18px 14px;margin:8px}.rel-kpis{grid-template-columns:1fr 1fr}.rel-2{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important;padding:0!important}
+  .wrap,.toast,.rel-bar{display:none!important}
+  .rel{position:static!important;overflow:visible!important;background:#fff!important}
+  .rel-pag{box-shadow:none!important;margin:0!important;max-width:none!important;padding:0!important}
+  .rel-bloco,.rk{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <section class="card top">
+        <h1><i class="fas fa-truck-fast"></i> Fretes dos pedidos</h1>
+        <p>Digite um ou mais números de pedido (separe por espaço, vírgula ou linha). O valor vem do SENSIO e fica guardado aqui, organizado por mês e por dia da venda. É o frete que a empresa cobrou do cliente para entregar o pedido.</p>
+        <div class="busca">
+            <textarea id="pedidos" rows="1" placeholder="Ex.: 33747 33748, 33750"></textarea>
+            <button class="btn pri" id="btnConsultar"><i class="fas fa-magnifying-glass-dollar"></i> Consultar frete</button>
+        </div>
+        <label class="opt"><input type="checkbox" id="chkAtualizar"> Buscar de novo no SENSIO, mesmo que a consulta seja recente</label>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card" id="erros" style="display:none"></section>
+
+    <section class="card">
+        <div class="tools">
+            <input type="text" id="filtro" placeholder="Buscar em todo o histórico por pedido, cliente ou vendedor...">
+            <button class="btn dir" id="btnRelMensal" title="Relatório para a diretoria, mês a mês, com gráficos"><i class="fas fa-chart-column"></i> Relatório mês a mês</button>
+            <button class="btn dir" id="btnRelMes" title="Relatório para a diretoria de um mês, dia a dia"><i class="fas fa-chart-line"></i> Relatório de um mês</button>
+            <button class="btn" id="btnTudo" title="Fecha todos os meses e dias"><i class="fas fa-angles-up"></i> <span>Recolher</span></button>
+            <button class="btn" id="btnCopiar" title="Copia todos os pedidos para colar no Excel / Google Sheets"><i class="fas fa-copy"></i> Copiar</button>
+            <button class="btn" id="btnCsv"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn" id="btnRecarregar" title="Recarrega os números do banco"><i class="fas fa-rotate"></i></button>
+            <span class="res" id="resumo"></span>
+        </div>
+        <div id="lista"></div>
+    </section>
+</div>
+
+<div class="rel" id="rel" style="display:none">
+    <div class="rel-bar">
+        <button id="rtMensal">Mês a mês</button>
+        <button id="rtMes">Um mês</button>
+        <select id="relMes" title="Mês do relatório"></select>
+        <span class="esp"></span>
+        <button id="relImprimir"><i class="fas fa-print"></i> Imprimir / salvar em PDF</button>
+        <button id="relFechar"><i class="fas fa-xmark"></i> Fechar</button>
+    </div>
+    <div class="rel-pag" id="relConteudo"></div>
+</div>
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+var API = 'api/api_sensio.php';
+var USUARIO = sessionStorage.getItem('USUARIO_ATUAL') || '';
+var LOTE = 25;
+var resumo = { meses: [], total_pedidos: 0 };   // números por mês e por dia (leve)
+var rowsMes = {};          // mês -> pedidos (só dos meses abertos)
+var carregandoMes = {};    // mês -> true enquanto busca
+var busca = { q: '', rows: [], limitado: false };
+var erros = {};            // pedido -> mensagem (não encontrados / falhas)
+var abertos = {};          // "y:2026" / "m:2026-11" / "d:2026-11-10"
+var abertosBusca = {};     // o mesmo, para a lista de resultados da busca (começa tudo aberto)
+var erroMes = {};          // mês -> true se a última tentativa de carregar falhou
+var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+var MES_CURTO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+var DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+function brl(v) { return v == null ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.style.display = ''; clearTimeout(toast.t); toast.t = setTimeout(function() { el.style.display = 'none'; }, 4200); }
+
+function api(rota, metodo, corpo) {
+    return fetch(API + '?route=' + rota, {
+        method: metodo || 'GET',
+        headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO, 'Authorization': 'Bearer ' + (sessionStorage.getItem('CGP_TOKEN') || '') },
+        body: corpo ? JSON.stringify(corpo) : undefined
+    }).then(function(r) { return r.json().catch(function() { return {}; }).then(function(j) { if (!r.ok) { throw new Error(j.error || ('Erro ' + r.status)); } return j; }); });
+}
+
+function brData(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; }
+function numPedido(p) { var n = parseInt(p, 10); return isNaN(n) ? 0 : n; }
+function mesDe(dia) { return dia ? dia.slice(0, 7) : 'sem-data'; }
+function nomeMes(chave) { if (chave === 'sem-data') { return 'Sem data da venda'; } var p = chave.split('-'); return MESES[parseInt(p[1], 10) - 1] + ' de ' + p[0]; }
+function nomeMesCurto(chave) { var p = chave.split('-'); return MES_CURTO[parseInt(p[1], 10) - 1] + '/' + p[0].slice(2); }
+function nomeDia(chave) {
+    if (chave === 'sem-data') { return 'Sem data <span class="sem">(consulte de novo para preencher)</span>'; }
+    var p = chave.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return p[2] + '/' + p[1] + '/' + p[0] + ' <span class="sem">· ' + DIAS[d.getDay()] + '</span>';
+}
+function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+
+// ---------- carregamento ----------
+function carregarResumo() {
+    return api('resumo').then(function(j) {
+        j.meses.sort(function(a, b) { return a.mes === 'sem-data' ? 1 : (b.mes === 'sem-data' ? -1 : (a.mes < b.mes ? 1 : -1)); });
+        resumo = j;
+    });
+}
+function carregarMes(mes, forcar) {
+    if (rowsMes[mes] && !forcar) { return Promise.resolve(rowsMes[mes]); }
+    if (carregandoMes[mes]) { return carregandoMes[mes]; }
+    delete erroMes[mes];
+    var p = api('mes&mes=' + encodeURIComponent(mes)).then(function(j) {
+        rowsMes[mes] = j.resultados || [];
+        delete carregandoMes[mes];
+        render();
+        return rowsMes[mes];
+    }).catch(function(e) { delete carregandoMes[mes]; erroMes[mes] = true; toast('⚠️ ' + e.message); render(); return []; });
+    carregandoMes[mes] = p;
+    render();
+    return p;
+}
+
+// ---------- agrupamento ----------
+function diasDe(rows) {
+    var dias = {};
+    rows.forEach(function(r) { var k = r.data_venda || 'sem-data'; var D = dias[k] || (dias[k] = { chave: k, itens: [], frete: 0 }); D.itens.push(r); D.frete += r.frete || 0; });
+    return Object.keys(dias).sort().reverse().map(function(k) { var D = dias[k]; D.itens.sort(function(a, b) { return numPedido(a.pedido) - numPedido(b.pedido); }); return D; });
+}
+function mesesDe(rows) {   // só para a busca (pedidos soltos de vários meses)
+    var m = {};
+    rows.forEach(function(r) { var k = mesDe(r.data_venda); (m[k] || (m[k] = [])).push(r); });
+    return Object.keys(m).sort().reverse().map(function(k) { var l = m[k]; return { mes: k, pedidos: l.length, frete: l.reduce(function(s, r) { return s + (r.frete || 0); }, 0), com_frete: l.filter(function(r) { return r.frete > 0; }).length, rows: l }; });
+}
+
+function linhaPedido(r) {
+    return '<tr><td class="ped">' + esc(r.pedido) + '</td><td>' + esc(r.cliente || '—') + '</td><td>' + brData(r.data_venda) + '</td><td>' + esc(r.vendedores || '—') + '</td>' +
+        '<td class="num frete' + (!r.frete ? ' zero' : '') + '">' + brl(r.frete) + '</td>' +
+        '<td><button class="mini" data-r="' + esc(r.pedido) + '" title="Buscar de novo no SENSIO"><i class="fas fa-rotate"></i></button></td></tr>';
+}
+function aberto(est, k, padrao) { return est[k] === undefined ? !!padrao : !!est[k]; }
+function diaHTML(D, ab) {
+    var kD = 'd:' + D.chave;
+    return '<div class="dia' + (ab ? ' aberto' : '') + '"><div class="dia-h" data-t="' + kD + '"><i class="fas fa-chevron-right cv"></i><span class="nome">' + nomeDia(D.chave) + '</span>' +
+        '<span class="res2"><span><b>' + D.itens.length + '</b> pedido' + (D.itens.length === 1 ? '' : 's') + '</span><span>Frete <b>' + brl(D.frete) + '</b></span></span></div>' +
+        '<div class="dia-b"><div class="tbl"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Data da venda</th><th>Vendedores</th><th class="num">Frete</th><th></th></tr></thead><tbody>' +
+        D.itens.map(linhaPedido).join('') + '</tbody></table></div></div></div>';
+}
+// est = objeto com o que está aberto (abertos ou abertosBusca); padrao = como começa (busca: tudo aberto)
+function mesHTML(M, rows, est, padrao) {
+    var kM = 'm:' + M.mes, ab = aberto(est, kM, padrao), corpo = '';
+    if (ab) {
+        if (rows) { corpo = diasDe(rows).map(function(D) { return diaHTML(D, aberto(est, 'd:' + D.chave, padrao)); }).join(''); }
+        else if (erroMes[M.mes]) { corpo = '<div class="erro-mes"><i class="fas fa-triangle-exclamation"></i> Não consegui carregar os pedidos deste mês. <button class="btn" style="min-height:34px" data-retry="' + M.mes + '"><i class="fas fa-rotate"></i> Tentar de novo</button></div>'; }
+        else { corpo = '<div class="carregando"><i class="fas fa-spinner fa-spin"></i> Carregando os pedidos de ' + esc(nomeMes(M.mes)) + '…</div>'; }
+    }
+    var rel = M.mes !== 'sem-data' ? '<button class="mini" data-rel="' + M.mes + '" title="Relatório deste mês para a diretoria"><i class="fas fa-chart-line"></i></button>' : '';
+    return '<div class="mes' + (ab ? ' aberto' : '') + '"><div class="mes-h" data-t="' + kM + '"><i class="fas fa-chevron-right cv"></i><span class="nome">' + (M.mes === 'sem-data' ? nomeMes(M.mes) : MESES[parseInt(M.mes.split('-')[1], 10) - 1]) + '</span>' +
+        '<span class="res2"><span><b>' + M.pedidos + '</b> pedido' + (M.pedidos === 1 ? '' : 's') + '</span><span>Frete <b>' + brl(M.frete) + '</b></span>' + rel + '</span></div><div class="mes-b">' + corpo + '</div></div>';
+}
+// Ano > Mês > Dia. "Sem data da venda" fica de fora, no fim.
+function anosHTML(meses, rowsDe, est, padrao) {
+    var anos = {}, sem = null;
+    meses.forEach(function(M) {
+        if (M.mes === 'sem-data') { sem = M; return; }
+        var a = M.mes.slice(0, 4), Y = anos[a] || (anos[a] = { ano: a, pedidos: 0, frete: 0, meses: [] });
+        Y.pedidos += M.pedidos; Y.frete += M.frete; Y.meses.push(M);
+    });
+    var h = Object.keys(anos).sort().reverse().map(function(a) {
+        var Y = anos[a], kY = 'y:' + a, ab = aberto(est, kY, padrao);
+        return '<div class="ano' + (ab ? ' aberto' : '') + '"><div class="ano-h" data-t="' + kY + '"><i class="fas fa-chevron-right cv"></i><span class="nome">' + a + '</span>' +
+            '<span class="res2"><span><b>' + plural(Y.meses.length, 'mês', 'meses') + '</b></span><span><b>' + Y.pedidos + '</b> pedido' + (Y.pedidos === 1 ? '' : 's') + '</span><span>Frete <b>' + brl(Y.frete) + '</b></span></span></div>' +
+            '<div class="ano-b">' + (ab ? Y.meses.map(function(M) { return mesHTML(M, rowsDe(M), est, padrao); }).join('') : '') + '</div></div>';
+    }).join('');
+    if (sem) { h += mesHTML(sem, rowsDe(sem), est, padrao); }
+    return h;
+}
+
+function render() {
+    var h = '', total = 0, soma = 0, n = 0;
+    if (busca.q) {
+        var gs = mesesDe(busca.rows);
+        h = anosHTML(gs, function(M) { return M.rows; }, abertosBusca, true);
+        busca.rows.forEach(function(r) { soma += r.frete || 0; });
+        total = busca.rows.length; n = gs.length;
+        if (!h) { h = '<div class="vazio">Nenhum pedido encontrado para “' + esc(busca.q) + '”.</div>'; }
+        document.getElementById('resumo').textContent = busca.rows.length + ' resultado(s)' + (busca.limitado ? ' (mostrando os 500 primeiros)' : '');
+    } else {
+        h = anosHTML(resumo.meses, function(M) { return rowsMes[M.mes]; }, abertos, false);
+        resumo.meses.forEach(function(M) { total += M.pedidos; soma += M.frete; n++; });
+        if (!h) { h = '<div class="vazio"><i class="fas fa-truck-fast"></i><br>Nenhum pedido consultado ainda. Digite os números acima e clique em <b>Consultar frete</b>.</div>'; }
+        document.getElementById('resumo').textContent = plural(n, 'mês', 'meses') + ' · ' + plural(total, 'pedido', 'pedidos');
+    }
+    document.getElementById('lista').innerHTML = h;
+    document.getElementById('kpis').innerHTML = kpi(busca.q ? 'Pedidos encontrados' : 'Pedidos registrados', total) + kpi(busca.q ? 'Frete dos encontrados' : 'Frete total registrado', brl(soma)) + kpi('Meses com pedidos', n);
+
+    var ek = Object.keys(erros), box = document.getElementById('erros');
+    box.style.display = ek.length ? '' : 'none';
+    box.className = 'card' + (ek.length ? ' erros' : '');
+    box.innerHTML = ek.map(function(p) { return '<div class="e"><b>' + esc(p) + '</b><span class="pill">' + esc(erros[p]) + '</span><button class="mini" data-x="' + esc(p) + '" title="Dispensar"><i class="fas fa-xmark"></i></button></div>'; }).join('');
+}
+function kpi(t, v) { return '<div class="card kpi"><small>' + t + '</small><b>' + v + '</b></div>'; }
+
+// ---------- consulta ----------
+function numerosDigitados() {
+    var v = document.getElementById('pedidos').value.split(/[\s,;]+/).map(function(x) { return x.replace(/^#/, '').trim(); }).filter(Boolean);
+    return v.filter(function(x, i) { return v.indexOf(x) === i; });
+}
+async function consultar(lista, atualizar) {
+    var btn = document.getElementById('btnConsultar');
+    btn.disabled = true;
+    var tocados = {};
+    try {
+        for (var i = 0; i < lista.length; i += LOTE) {
+            var parte = lista.slice(i, i + LOTE);
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Consultando ' + Math.min(i + LOTE, lista.length) + '/' + lista.length + '…';
+            var j = await api('fretes', 'POST', { pedidos: parte, atualizar: !!atualizar });
+            (j.resultados || []).forEach(function(r) {
+                if (!r.encontrado) { erros[r.pedido] = r.erro || 'Não encontrado'; return; }
+                delete erros[r.pedido];
+                tocados[mesDe(r.data_venda)] = r.data_venda || 'sem-data';
+            });
+        }
+        // atualiza os números e recarrega só os meses que mudaram (e os que já estavam abertos)
+        await carregarResumo();
+        Object.keys(tocados).forEach(function(m) { abertos['m:' + m] = true; abertos['d:' + tocados[m]] = true; abertos['y:' + m.slice(0, 4)] = true; delete rowsMes[m]; });
+        delete rowsMes['sem-data'];
+        if (busca.q) { busca = { q: '', rows: [], limitado: false }; document.getElementById('filtro').value = ''; }
+        render();
+        await Promise.all(Object.keys(abertos).filter(function(k) { return /^m:/.test(k) && abertos[k]; }).map(function(k) { return rowsMes[k.slice(2)] ? null : carregarMes(k.slice(2)); }));
+        var falhas = lista.filter(function(p) { return erros[p]; }).length;
+        toast(falhas ? ('Consulta concluída: ' + falhas + ' pedido(s) com problema (veja o aviso acima da lista).') : 'Consulta concluída.');
+    } catch (e) {
+        toast('⚠️ ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-magnifying-glass-dollar"></i> Consultar frete';
+    }
+}
+
+// ---------- exportação (carrega os meses que faltam, um por vez) ----------
+async function todosOsPedidos() {
+    if (busca.q) { return busca.rows; }
+    var tudo = [];
+    for (var i = 0; i < resumo.meses.length; i++) {
+        var m = resumo.meses[i].mes;
+        if (!rowsMes[m]) { toast('Carregando ' + nomeMes(m) + ' (' + (i + 1) + '/' + resumo.meses.length + ')…'); await carregarMes(m); }
+        tudo = tudo.concat(rowsMes[m] || []);
+    }
+    return tudo;
+}
+async function tabela() {
+    var linhas = [['Pedido', 'Cliente', 'Data da venda', 'Vendedores', 'Frete']];
+    var rows = await todosOsPedidos();
+    rows.slice().sort(function(a, b) { return (b.data_venda || '') < (a.data_venda || '') ? -1 : ((b.data_venda || '') > (a.data_venda || '') ? 1 : numPedido(a.pedido) - numPedido(b.pedido)); }).forEach(function(r) {
+        linhas.push([r.pedido, r.cliente || '', r.data_venda ? brData(r.data_venda) : '', r.vendedores || '', r.frete == null ? '' : r.frete.toFixed(2).replace('.', ',')]);
+    });
+    return linhas;
+}
+
+// ============================================================
+// RELATÓRIOS PARA A DIRETORIA
+// O frete é o valor que a empresa recebeu do cliente para entregar o pedido em casa. Gráficos em SVG (imprimem nítidos).
+// ============================================================
+function fmtK(v) {
+    if (v >= 1e6) { return 'R$ ' + (v / 1e6).toFixed(1).replace('.', ',') + ' mi'; }
+    if (v >= 1000) { return 'R$ ' + (Math.round(v / 100) / 10).toString().replace('.', ',') + ' mil'; }
+    return 'R$ ' + Math.round(v);
+}
+function eixo(max) {
+    if (max <= 0) { return { max: 1, passo: 0.25 }; }
+    var bruto = max / 4, pot = Math.pow(10, Math.floor(Math.log10(bruto))), f = bruto / pot;
+    var n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10, passo = n * pot;
+    return { max: passo * Math.ceil(max / passo - 1e-9), passo: passo };
+}
+// items: [{l:'rótulo', v:número}]; o: {tipo:'barra'|'linha', cor, fmt, w, h, rot}
+function grafico(items, o) {
+    o = o || {};
+    var W = o.w || 820, H = o.h || 240, L = 66, R = 14, T = 24, B = o.rot ? 50 : 30, fmt = o.fmt || fmtK, cor = o.cor || '#145079';
+    var e = eixo(Math.max.apply(null, items.map(function(x) { return x.v; }).concat([0])));
+    var iw = W - L - R, ih = H - T - B, n = Math.max(items.length, 1), bw = iw / n;
+    var y = function(v) { return T + ih - (v / e.max) * ih; };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,sans-serif">';
+    for (var g = 0; g <= Math.round(e.max / e.passo); g++) {
+        var gv = g * e.passo, gy = y(gv);
+        s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="#E3E8EF"/><text x="' + (L - 8) + '" y="' + (gy + 3.5) + '" text-anchor="end" font-size="10" fill="#6B7A8C">' + fmt(gv) + '</text>';
+    }
+    var pts = [];
+    items.forEach(function(it, i) {
+        var cx = L + bw * (i + 0.5);
+        if (o.tipo === 'linha') { pts.push([cx, y(it.v)]); }
+        else {
+            var w = Math.min(bw * 0.68, 56), yy = y(it.v);
+            s += '<rect x="' + (cx - w / 2) + '" y="' + yy + '" width="' + w + '" height="' + Math.max(0, T + ih - yy) + '" rx="3" fill="' + cor + '"/>';
+            if (items.length <= 14 && it.v > 0) { s += '<text x="' + cx + '" y="' + (yy - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#1B2A3A">' + fmt(it.v) + '</text>'; }
+        }
+        var rot = o.rot ? ' transform="rotate(-40 ' + cx + ' ' + (H - B + 14) + ')" text-anchor="end"' : ' text-anchor="middle"';
+        s += '<text x="' + cx + '" y="' + (H - B + 15) + '" font-size="' + (items.length > 20 ? 9 : 10) + '" fill="#6B7A8C"' + rot + '>' + esc(it.l) + '</text>';
+    });
+    if (o.tipo === 'linha' && pts.length) {
+        var d = pts.map(function(p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+        s += '<path d="' + d + ' L' + pts[pts.length - 1][0] + ' ' + (T + ih) + ' L' + pts[0][0] + ' ' + (T + ih) + ' Z" fill="' + cor + '" opacity=".12"/><path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="2.4" stroke-linejoin="round"/>';
+        if (pts.length <= 31) { pts.forEach(function(p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="' + cor + '"/>'; }); }
+        var u = pts[pts.length - 1];
+        s += '<text x="' + u[0] + '" y="' + (u[1] - 8) + '" text-anchor="end" font-size="11" font-weight="800" fill="#1B2A3A">' + fmt(items[items.length - 1].v) + '</text>';
+    }
+    return s + '</svg>';
+}
+
+function variacao(atual, anterior, sufixo) {
+    if (anterior == null || !anterior) { return '<span>' + (sufixo || '') + '</span>'; }
+    var p = (atual - anterior) / anterior * 100;
+    return '<span class="' + (p >= 0 ? 'up' : 'dn') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(1).replace('.', ',') + '%</span> <span>' + (sufixo || 'vs mês anterior') + '</span>';
+}
+function rk(t, v, sub) { return '<div class="rk"><small>' + t + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; }
+function pct(a, b) { return b ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '—'; }
+function agora() { return new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function cabecalho(titulo, sub) {
+    return '<div class="rel-cab"><div><h2>' + titulo + '</h2><p>' + sub + '</p></div><div class="marca">MINHA EMPRESA<small>Gerado em ' + agora() + '</small></div></div>';
+}
+var NOTA_BASE = 'Frete = valor que a empresa recebeu do cliente para entregar o pedido em casa (campo de frete do SENSIO). Considera os pedidos consultados no SENSIO e registrados no CGP; pedidos que ainda não foram consultados não entram nos números.';
+
+function mesesCronologicos() { return resumo.meses.filter(function(m) { return m.mes !== 'sem-data'; }).slice().sort(function(a, b) { return a.mes < b.mes ? -1 : 1; }); }
+
+function relMensal() {
+    var ms = mesesCronologicos();
+    if (!ms.length) { return '<div class="rel-vazio">Ainda não há pedidos com data da venda para montar o relatório.</div>'; }
+    var totFrete = 0, totPed = 0, totCom = 0, melhor = ms[0];
+    ms.forEach(function(m) { totFrete += m.frete; totPed += m.pedidos; totCom += m.com_frete; if (m.frete > melhor.frete) { melhor = m; } });
+    var ult = ms[ms.length - 1], pen = ms.length > 1 ? ms[ms.length - 2] : null;
+    var semData = resumo.meses.filter(function(m) { return m.mes === 'sem-data'; })[0];
+    var h = cabecalho('Fretes cobrados dos clientes — mês a mês', nomeMes(ms[0].mes) + (ms.length > 1 ? ' a ' + nomeMes(ult.mes) : '') + ' · ' + plural(ms.length, 'mês', 'meses'));
+    h += '<div class="rel-kpis">' +
+        rk('Frete total no período', brl(totFrete), plural(totPed, 'pedido', 'pedidos')) +
+        rk('Média mensal de frete', brl(totFrete / ms.length), 'por mês com pedidos') +
+        rk('Melhor mês', brl(melhor.frete), nomeMes(melhor.mes)) +
+        rk('Último mês (' + nomeMesCurto(ult.mes) + ')', brl(ult.frete), pen ? variacao(ult.frete, pen.frete) : plural(ult.pedidos, 'pedido', 'pedidos')) +
+        rk('Frete médio por pedido com frete', brl(totCom ? totFrete / totCom : 0), 'em ' + plural(totCom, 'pedido', 'pedidos')) +
+        rk('Pedidos com frete cobrado', pct(totCom, totPed), totCom + ' de ' + totPed) + '</div>';
+    h += '<div class="rel-bloco"><h3>Frete cobrado por mês</h3>' + grafico(ms.map(function(m) { return { l: nomeMesCurto(m.mes), v: m.frete }; }), { rot: ms.length > 8 }) + '</div>';
+    h += '<div class="rel-2"><div class="rel-bloco"><h3>Pedidos por mês</h3>' + grafico(ms.map(function(m) { return { l: nomeMesCurto(m.mes), v: m.pedidos }; }), { w: 400, h: 220, cor: '#E67E22', fmt: function(v) { return String(Math.round(v)); }, rot: ms.length > 5 }) + '</div>' +
+        '<div class="rel-bloco"><h3>Frete médio por pedido com frete</h3>' + grafico(ms.map(function(m) { return { l: nomeMesCurto(m.mes), v: m.com_frete ? m.frete / m.com_frete : 0 }; }), { w: 400, h: 220, tipo: 'linha', cor: '#1FA55B', rot: ms.length > 5 }) + '</div></div>';
+    h += '<div class="rel-bloco"><h3>Quadro mensal</h3><table><thead><tr><th>Mês</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Com frete</th><th style="text-align:right">Frete total</th><th style="text-align:right">Frete médio*</th><th style="text-align:right">Variação do frete</th><th style="text-align:right">% do total</th></tr></thead><tbody>';
+    ms.forEach(function(m, i) {
+        var ant = i ? ms[i - 1] : null, v = ant && ant.frete ? (m.frete - ant.frete) / ant.frete * 100 : null;
+        h += '<tr><td>' + nomeMes(m.mes) + '</td><td style="text-align:right">' + m.pedidos + '</td><td style="text-align:right">' + m.com_frete + '</td><td style="text-align:right"><b>' + brl(m.frete) + '</b></td><td style="text-align:right">' + brl(m.com_frete ? m.frete / m.com_frete : 0) + '</td>' +
+            '<td style="text-align:right;color:' + (v == null ? '#6B7A8C' : (v >= 0 ? '#1FA55B' : '#E74C3C')) + '">' + (v == null ? '—' : (v >= 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(1).replace('.', ',') + '%') + '</td><td style="text-align:right">' + pct(m.frete, totFrete) + '</td></tr>';
+    });
+    h += '<tr class="tot"><td>Total</td><td style="text-align:right">' + totPed + '</td><td style="text-align:right">' + totCom + '</td><td style="text-align:right">' + brl(totFrete) + '</td><td style="text-align:right">' + brl(totCom ? totFrete / totCom : 0) + '</td><td></td><td style="text-align:right">100%</td></tr></tbody></table></div>';
+    h += '<div class="rel-nota">* Frete médio considera só os pedidos em que houve cobrança de frete. ' + (semData ? plural(semData.pedidos, 'pedido ainda não tem', 'pedidos ainda não têm') + ' data da venda (consulte-os de novo) e ' + (semData.pedidos === 1 ? 'não entra' : 'não entram') + ' neste relatório. ' : '') + NOTA_BASE + '</div>';
+    return h;
+}
+
+async function relUmMes(mes) {
+    var M = resumo.meses.filter(function(m) { return m.mes === mes; })[0];
+    if (!M) { return '<div class="rel-vazio">Escolha um mês com pedidos.</div>'; }
+    var rows = await carregarMes(mes);
+    var p = mes.split('-'), ano = +p[0], mm = +p[1], nDias = new Date(ano, mm, 0).getDate();
+    var hoje = new Date(), atual = hoje.getFullYear() === ano && hoje.getMonth() + 1 === mm;
+    var porDia = {}; M.dias.forEach(function(d) { porDia[d.dia] = d; });
+    var serie = [], acum = [], ac = 0, dias = [], melhor = null, semanaFrete = [0, 0, 0, 0, 0, 0, 0], semanaPed = [0, 0, 0, 0, 0, 0, 0], diasVenda = 0;
+    for (var d = 1; d <= nDias; d++) {
+        var k = mes + '-' + (d < 10 ? '0' : '') + d, x = porDia[k] || { pedidos: 0, frete: 0, com_frete: 0 };
+        var dow = new Date(ano, mm - 1, d).getDay();
+        ac += x.frete; serie.push({ l: String(d), v: x.frete }); acum.push({ l: String(d), v: ac });
+        dias.push({ k: k, d: d, dow: dow, pedidos: x.pedidos, com: x.com_frete, frete: x.frete, acum: ac });
+        semanaFrete[dow] += x.frete; semanaPed[dow] += x.pedidos;
+        if (x.pedidos) { diasVenda++; }
+        if (x.pedidos && (!melhor || x.frete > melhor.frete)) { melhor = dias[dias.length - 1]; }
+    }
+    var ant = new Date(ano, mm - 2, 1), kAnt = ant.getFullYear() + '-' + (ant.getMonth() + 1 < 10 ? '0' : '') + (ant.getMonth() + 1);
+    var A = resumo.meses.filter(function(m) { return m.mes === kAnt; })[0];
+    var h = cabecalho('Fretes cobrados dos clientes — ' + nomeMes(mes), 'Evolução dia a dia' + (atual ? ' · mês em andamento (até ' + hoje.toLocaleDateString('pt-BR') + ')' : ''));
+    h += '<div class="rel-kpis">' +
+        rk('Frete cobrado no mês', brl(M.frete), A ? variacao(M.frete, A.frete) : '') +
+        rk('Pedidos no mês', M.pedidos, A ? variacao(M.pedidos, A.pedidos) : '') +
+        rk('Pedidos com frete cobrado', pct(M.com_frete, M.pedidos), M.com_frete + ' de ' + M.pedidos) +
+        rk('Frete médio por pedido com frete', brl(M.com_frete ? M.frete / M.com_frete : 0), A && A.com_frete ? variacao(M.frete / M.com_frete, A.frete / A.com_frete) : '') +
+        rk('Dias com vendas', diasVenda + ' de ' + nDias, 'média de ' + brl(diasVenda ? M.frete / diasVenda : 0) + ' por dia com venda') +
+        rk('Melhor dia', melhor ? brl(melhor.frete) : '—', melhor ? brData(melhor.k) + ' · ' + plural(melhor.pedidos, 'pedido', 'pedidos') : '') + '</div>';
+    h += '<div class="rel-bloco"><h3>Frete cobrado por dia</h3>' + grafico(serie, {}) + '</div>';
+    h += '<div class="rel-bloco"><h3>Evolução acumulada do frete no mês</h3>' + grafico(acum, { tipo: 'linha', cor: '#E67E22' }) + '</div>';
+    h += '<div class="rel-2"><div class="rel-bloco"><h3>Frete por dia da semana</h3>' + grafico(semanaFrete.map(function(v, i) { return { l: DIAS[i].slice(0, 3), v: v }; }), { w: 400, h: 210, cor: '#145079' }) + '</div>' +
+        '<div class="rel-bloco"><h3>Pedidos por dia da semana</h3>' + grafico(semanaPed.map(function(v, i) { return { l: DIAS[i].slice(0, 3), v: v }; }), { w: 400, h: 210, cor: '#1FA55B', fmt: function(v) { return String(Math.round(v)); } }) + '</div></div>';
+
+    // vendedores (pedido com mais de um vendedor: o frete é dividido igualmente entre eles)
+    var vend = {};
+    rows.forEach(function(r) {
+        var nomes = String(r.vendedores || 'Sem vendedor').split(/,\s*/).filter(Boolean); if (!nomes.length) { nomes = ['Sem vendedor']; }
+        nomes.forEach(function(nm) { var V = vend[nm] || (vend[nm] = { nome: nm, pedidos: 0, frete: 0 }); V.pedidos += 1 / nomes.length; V.frete += (r.frete || 0) / nomes.length; });
+    });
+    var vl = Object.keys(vend).map(function(k) { return vend[k]; }).sort(function(a, b) { return b.frete - a.frete; });
+    h += '<div class="rel-2"><div class="rel-bloco"><h3>Frete por vendedor</h3><table><thead><tr><th>Vendedor</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Frete</th><th style="text-align:right">%</th></tr></thead><tbody>' +
+        vl.slice(0, 12).map(function(v) { return '<tr><td>' + esc(v.nome) + '</td><td style="text-align:right">' + (Math.round(v.pedidos * 10) / 10).toString().replace('.', ',') + '</td><td style="text-align:right"><b>' + brl(v.frete) + '</b></td><td style="text-align:right">' + pct(v.frete, M.frete) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+    var top = rows.filter(function(r) { return r.frete > 0; }).slice().sort(function(a, b) { return b.frete - a.frete; }).slice(0, 10);
+    h += '<div class="rel-bloco"><h3>10 maiores fretes do mês</h3><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th style="text-align:right">Frete</th></tr></thead><tbody>' +
+        top.map(function(r) { return '<tr><td><b>' + esc(r.pedido) + '</b></td><td>' + esc((r.cliente || '—').slice(0, 26)) + '</td><td>' + brData(r.data_venda) + '</td><td style="text-align:right"><b>' + brl(r.frete) + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
+
+    h += '<div class="rel-bloco"><h3>Quadro diário</h3><table><thead><tr><th>Data</th><th>Dia</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Com frete</th><th style="text-align:right">Frete do dia</th><th style="text-align:right">Acumulado</th><th style="text-align:right">% do mês</th></tr></thead><tbody>' +
+        dias.filter(function(x) { return x.pedidos; }).map(function(x) { return '<tr><td>' + brData(x.k) + '</td><td>' + DIAS[x.dow] + '</td><td style="text-align:right">' + x.pedidos + '</td><td style="text-align:right">' + x.com + '</td><td style="text-align:right"><b>' + brl(x.frete) + '</b></td><td style="text-align:right">' + brl(x.acum) + '</td><td style="text-align:right">' + pct(x.frete, M.frete) + '</td></tr>'; }).join('') +
+        '<tr class="tot"><td colspan="2">Total do mês</td><td style="text-align:right">' + M.pedidos + '</td><td style="text-align:right">' + M.com_frete + '</td><td style="text-align:right">' + brl(M.frete) + '</td><td></td><td style="text-align:right">100%</td></tr></tbody></table></div>';
+    h += '<div class="rel-nota">Dias sem pedidos não aparecem no quadro, mas contam no gráfico como zero. Pedidos com mais de um vendedor têm o frete dividido igualmente entre eles. ' + NOTA_BASE + '</div>';
+    return h;
+}
+
+var relTipo = 'mensal', relSeq = 0;
+async function abrirRelatorio(tipo, mes) {
+    if (tipo) { relTipo = tipo; }
+    var sel = document.getElementById('relMes'), ms = mesesCronologicos().reverse();
+    if (!ms.length) { toast('Ainda não há pedidos com data da venda para montar o relatório.'); return; }
+    sel.innerHTML = ms.map(function(m) { return '<option value="' + m.mes + '">' + nomeMes(m.mes) + '</option>'; }).join('');
+    if (mes && ms.some(function(m) { return m.mes === mes; })) { sel.value = mes; }
+    else if (!sel.value) { sel.value = ms[0].mes; }
+    document.getElementById('rel').style.display = '';
+    document.body.style.overflow = 'hidden';
+    await desenharRelatorio();
+}
+async function desenharRelatorio() {
+    var seq = ++relSeq, box = document.getElementById('relConteudo');
+    document.getElementById('rtMensal').classList.toggle('on', relTipo === 'mensal');
+    document.getElementById('rtMes').classList.toggle('on', relTipo === 'mes');
+    document.getElementById('relMes').style.display = relTipo === 'mes' ? '' : 'none';
+    box.innerHTML = '<div class="rel-vazio"><i class="fas fa-spinner fa-spin"></i> Montando o relatório…</div>';
+    var h = relTipo === 'mensal' ? relMensal() : await relUmMes(document.getElementById('relMes').value);
+    if (seq === relSeq) { box.innerHTML = h; document.getElementById('rel').scrollTop = 0; }
+}
+function fecharRelatorio() { document.getElementById('rel').style.display = 'none'; document.body.style.overflow = ''; }
+
+// ---------- eventos ----------
+document.getElementById('btnConsultar').addEventListener('click', function() {
+    var l = numerosDigitados();
+    if (!l.length) { toast('Digite ao menos um número de pedido.'); return; }
+    consultar(l, document.getElementById('chkAtualizar').checked);
+});
+document.getElementById('pedidos').addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('btnConsultar').click(); } });
+var buscaTimer = null;
+document.getElementById('filtro').addEventListener('input', function() {
+    var q = this.value.trim();
+    clearTimeout(buscaTimer);
+    buscaTimer = setTimeout(function() {
+        if (q.length < 2) { busca = { q: '', rows: [], limitado: false }; render(); return; }
+        api('busca&q=' + encodeURIComponent(q)).then(function(j) {
+            if (document.getElementById('filtro').value.trim() !== q) { return; }
+            busca = { q: q, rows: j.resultados || [], limitado: !!j.limitado }; abertosBusca = {}; render();
+        }).catch(function(e) { toast('⚠️ ' + e.message); });
+    }, 350);
+});
+document.getElementById('btnRecarregar').addEventListener('click', async function() {
+    var abertosM = Object.keys(abertos).filter(function(k) { return /^m:/.test(k) && abertos[k]; }).map(function(k) { return k.slice(2); });
+    rowsMes = {};
+    await carregarResumo(); render();
+    abertosM.forEach(function(m) { carregarMes(m); });
+});
+document.getElementById('btnTudo').addEventListener('click', function() { abertos = {}; render(); });
+document.getElementById('btnCopiar').addEventListener('click', async function() {
+    var t = await tabela(); var txt = t.map(function(l) { return l.join('\t'); }).join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function() { toast('Lista copiada (' + (t.length - 1) + ' pedidos). Cole no Excel ou no Google Sheets.'); }, function() { toast('Não consegui copiar. Use o botão CSV.'); });
+});
+document.getElementById('btnCsv').addEventListener('click', async function() {
+    var t = await tabela();
+    var csv = t.map(function(l) { return l.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'fretes_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    toast('CSV gerado com ' + (t.length - 1) + ' pedidos.');
+});
+document.getElementById('btnRelMensal').addEventListener('click', function() { abrirRelatorio('mensal'); });
+document.getElementById('btnRelMes').addEventListener('click', function() {
+    var aberto = Object.keys(abertos).filter(function(k) { return /^m:/.test(k) && abertos[k] && k !== 'm:sem-data'; })[0];
+    abrirRelatorio('mes', aberto ? aberto.slice(2) : null);
+});
+document.getElementById('rtMensal').addEventListener('click', function() { relTipo = 'mensal'; desenharRelatorio(); });
+document.getElementById('rtMes').addEventListener('click', function() { relTipo = 'mes'; desenharRelatorio(); });
+document.getElementById('relMes').addEventListener('change', desenharRelatorio);
+document.getElementById('relFechar').addEventListener('click', fecharRelatorio);
+document.getElementById('relImprimir').addEventListener('click', function() { window.print(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && document.getElementById('rel').style.display !== 'none') { fecharRelatorio(); } });
+
+document.getElementById('lista').addEventListener('click', function(e) {
+    var rel = e.target.closest('[data-rel]'); if (rel) { e.stopPropagation(); abrirRelatorio('mes', rel.getAttribute('data-rel')); return; }
+    var r = e.target.closest('[data-r]'); if (r) { consultar([r.getAttribute('data-r')], true); return; }
+    var re = e.target.closest('[data-retry]'); if (re) { carregarMes(re.getAttribute('data-retry'), true); return; }
+    var t = e.target.closest('[data-t]'); if (!t) { return; }
+    var k = t.getAttribute('data-t'), est = busca.q ? abertosBusca : abertos;
+    var abre = !t.parentNode.classList.contains('aberto');
+    est[k] = abre;
+    render();   // sempre redesenha a partir do estado: o corpo de um mês fechado não existe no HTML
+    // o mês só busca os pedidos no banco quando é aberto (e ainda não foi carregado)
+    if (abre && /^m:/.test(k) && !busca.q && !rowsMes[k.slice(2)]) { carregarMes(k.slice(2)); }
+});
+document.getElementById('erros').addEventListener('click', function(e) {
+    var x = e.target.closest('[data-x]'); if (x) { delete erros[x.getAttribute('data-x')]; render(); }
+});
+
+// tema do sistema (o index.html manda "setTheme")
+function aplicarTema(t) { document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); }
+try { aplicarTema(localStorage.getItem('theme') || 'light'); } catch (e) {}
+window.addEventListener('message', function(ev) { if (ev.data && ev.data.type === 'setTheme') { aplicarTema(ev.data.theme); } if (ev.data && ev.data.type === 'setUser') { USUARIO = ev.data.user || USUARIO; } });
+
+if (sessionStorage.getItem('USUARIO_LOGADO') !== 'true') { location.href = 'login.html'; }
+render();
+carregarResumo().then(function() {
+    // abre só o mês mais recente (uma chamada pequena); os outros só quando você clicar
+    var primeiro = resumo.meses.filter(function(m) { return m.mes !== 'sem-data'; })[0] || resumo.meses[0];
+    if (primeiro) { abertos['y:' + primeiro.mes.slice(0, 4)] = true; abertos['m:' + primeiro.mes] = true; carregarMes(primeiro.mes); } else { render(); }
+}).catch(function(e) { toast('⚠️ ' + e.message); render(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoramento - Minha Empresa</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f1f5f9;
+        padding: 20px 20px 60px;
+        color: #1a202c;
+    }
+
+    .wrap { max-width: 1300px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+    .topo {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .topo h1 { font-size: 19px; color: #1a5a8a; display: flex; align-items: center; gap: 8px; }
+    .topo .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .btn-atualizar {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 16px; border-radius: 10px; border: 1.5px solid #1a5a8a;
+        background: #fff; color: #1a5a8a; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-atualizar:hover { background: #eaf3fa; }
+    .btn-atualizar.girando i { animation: girar 0.8s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    .cards {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+    }
+    .card {
+        background: #fff; border-radius: 14px; padding: 16px 18px;
+        box-shadow: 0 4px 16px -6px rgba(0,0,0,0.12);
+        display: flex; align-items: center; gap: 14px;
+    }
+    .card .icone {
+        width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
+    }
+    .card .num { font-size: 22px; font-weight: 900; line-height: 1; }
+    .card .rotulo { font-size: 11px; color: #64748b; margin-top: 4px; text-transform: uppercase; font-weight: 700; letter-spacing: .02em; }
+    .icone.azul { background: #1a5a8a; }
+    .icone.verde { background: #16a34a; }
+    .icone.laranja { background: #d97706; }
+    .icone.vermelho { background: #dc2626; }
+    .icone.verde-pulsante { background: #16a34a; position: relative; }
+    .icone.verde-pulsante::after {
+        content: ''; position: absolute; inset: -4px; border-radius: 14px;
+        border: 2px solid #16a34a; animation: pulsarOnline 1.6s ease-out infinite;
+    }
+    @keyframes pulsarOnline { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+
+    .lista-online { display: flex; flex-wrap: wrap; gap: 10px; }
+    .lista-online .vazio { padding: 6px 0; }
+    .pessoa-online {
+        display: flex; align-items: center; gap: 8px;
+        background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 20px;
+        padding: 6px 12px 6px 8px; font-size: 12px;
+    }
+    .pessoa-online .ponto-verde {
+        width: 9px; height: 9px; border-radius: 50%; background: #16a34a; flex-shrink: 0;
+        box-shadow: 0 0 0 rgba(22,163,74,0.5); animation: pulsarPonto 1.6s infinite;
+    }
+    @keyframes pulsarPonto { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); } 70% { box-shadow: 0 0 0 6px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
+    .pessoa-online .nome { font-weight: 800; }
+    .pessoa-online .pagina { color: #15803d; }
+
+    .status-ponto { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .status-ponto .bola { width: 8px; height: 8px; border-radius: 50%; }
+    .status-ponto.online { color: #16a34a; }
+    .status-ponto.online .bola { background: #16a34a; animation: pulsarPonto 1.6s infinite; }
+    .status-ponto.offline { color: #94a3b8; }
+    .status-ponto.offline .bola { background: #cbd5e1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .painel {
+        background: #fff; border-radius: 14px; padding: 18px 20px;
+        box-shadow: 0 4px 16px -6px rgba(0,0,0,0.12);
+    }
+    .painel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 10px; text-transform: uppercase; color: #94a3b8; font-weight: 700; padding: 6px 8px; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+    td { padding: 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .nome-usuario { font-weight: 700; }
+    .muted { color: #94a3b8; }
+    .mono { font-family: 'Courier New', monospace; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+    .badge.login { background: #dbeafe; color: #1e40af; }
+    .badge.pagina { background: #f1f5f9; color: #475569; }
+    .badge.clique_direito { background: #fee2e2; color: #b91c1c; }
+    .badge.devtools { background: #fef3c7; color: #92400e; }
+
+    .filtros { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filtros select {
+        padding: 7px 10px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;
+    }
+
+    .tabela-scroll { max-height: 460px; overflow-y: auto; }
+    .vazio { text-align: center; color: #94a3b8; padding: 30px 0; font-size: 13px; }
+
+    #toasts { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+    .toast-msg {
+        background: #16a34a; color: #fff; padding: 12px 18px; border-radius: 10px;
+        font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px -6px rgba(0,0,0,.35);
+        display: flex; align-items: center; gap: 10px; max-width: 340px;
+    }
+    .toast-msg.error { background: #dc2626; }
+
+    .barra-mini { height: 6px; border-radius: 4px; background: #e2e8f0; overflow: hidden; margin-top: 4px; }
+    .barra-mini > div { height: 100%; background: #1a5a8a; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="paginaMonitoramento" style="display:none;">
+    <div class="topo">
+        <div>
+            <h1><i class="fas fa-shield-halved"></i> Monitoramento</h1>
+            <div class="sub">Login, páginas acessadas, tentativas de botão direito e de inspecionar elemento — visível apenas para administradores.</div>
+        </div>
+        <button class="btn-atualizar" id="btnAtualizar" onclick="carregarTudo(true)"><i class="fas fa-rotate"></i> Atualizar</button>
+    </div>
+
+    <div class="cards">
+        <div class="card"><div class="icone verde-pulsante"><i class="fas fa-tower-broadcast"></i></div><div><div class="num" id="numOnlineAgora">—</div><div class="rotulo">Online agora</div></div></div>
+        <div class="card"><div class="icone azul"><i class="fas fa-users"></i></div><div><div class="num" id="numUsuariosHoje">—</div><div class="rotulo">Usuários ativos hoje</div></div></div>
+        <div class="card"><div class="icone verde"><i class="fas fa-right-to-bracket"></i></div><div><div class="num" id="numLoginsHoje">—</div><div class="rotulo">Logins hoje</div></div></div>
+        <div class="card"><div class="icone laranja"><i class="fas fa-computer-mouse"></i></div><div><div class="num" id="numCliqueHoje">—</div><div class="rotulo">Botão direito bloqueado hoje</div></div></div>
+        <div class="card"><div class="icone vermelho"><i class="fas fa-bug"></i></div><div><div class="num" id="numDevtoolsHoje">—</div><div class="rotulo">Tentativas de inspecionar hoje</div></div></div>
+    </div>
+
+    <div class="painel">
+        <h3><i class="fas fa-satellite-dish"></i> Online agora</h3>
+        <div id="listaOnlineAgora" class="lista-online"></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="painel">
+            <h3><i class="fas fa-user-clock"></i> Resumo por usuário</h3>
+            <div class="tabela-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Usuário</th>
+                            <th>Última atividade</th>
+                            <th>Logins</th>
+                            <th>Último IP</th>
+                            <th>Página mais acessada</th>
+                            <th>Botão dir.</th>
+                            <th>Devtools</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoUsuarios"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="painel">
+            <h3><i class="fas fa-ranking-star"></i> Páginas mais acessadas</h3>
+            <table>
+                <tbody id="corpoPaginasTop"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="painel">
+        <h3><i class="fas fa-list-check"></i> Eventos recentes</h3>
+        <div class="filtros">
+            <select id="filtroUsuario" onchange="renderizarEventos()"><option value="">Todos os usuários</option></select>
+            <select id="filtroTipo" onchange="renderizarEventos()">
+                <option value="">Todos os eventos</option>
+                <option value="login">Login</option>
+                <option value="pagina">Página vista</option>
+                <option value="clique_direito">Botão direito bloqueado</option>
+                <option value="devtools">Tentativa de inspecionar</option>
+            </select>
+        </div>
+        <div class="tabela-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quando</th>
+                        <th>Usuário</th>
+                        <th>Evento</th>
+                        <th>Página</th>
+                        <th>Detalhe</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoEventos"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+    // ============================================================
+    // 🔐 ACESSO — restrito a administradores (role, não permissão por
+    // módulo: mesmo critério que libera o "Painel Admin" no hub).
+    // ============================================================
+    const USUARIO_ATUAL = sessionStorage.getItem('USUARIO_ATUAL') || '';
+    const USUARIO_ROLE = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+    const EH_SUPER = USUARIO_ATUAL.trim().toUpperCase() === 'ADMIN';
+    const EH_ADMIN = USUARIO_ROLE === 'admin' || EH_SUPER;
+
+    // declaradas aqui (antes do IIFE de acesso logo abaixo, que pode chamar
+    // iniciar() -> carregarTudo() de forma síncrona) para não cair em erro de
+    // TDZ tentando usar essas variáveis antes da própria declaração rodar.
+    let intervaloAtualizacao = null;
+    const API_MONITOR = 'api/api_monitoramento.php';
+
+    (function verificarAcesso() {
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        if (!logado || logado !== 'true' || !USUARIO_ATUAL) {
+            window.location.href = 'login.html';
+            return;
+        }
+        if (!EH_ADMIN) {
+            document.body.innerHTML = '<div style="max-width:420px;margin:80px auto;text-align:center;font-family:Arial,sans-serif;padding:30px;background:#fff;border-radius:14px;box-shadow:0 4px 16px -6px rgba(0,0,0,.15);"><div style="font-size:36px;color:#dc2626;margin-bottom:12px;">🔒</div><div style="font-weight:800;margin-bottom:6px;">Acesso restrito</div><div style="font-size:13px;color:#64748b;">Esta página é exclusiva para administradores. Redirecionando...</div></div>';
+            setTimeout(() => { window.location.href = 'index.html'; }, 1800);
+            return;
+        }
+        document.getElementById('paginaMonitoramento').style.display = 'flex';
+        iniciar();
+    })();
+
+    function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function toast(msg, tipo) {
+        const cont = document.getElementById('toasts');
+        const t = document.createElement('div');
+        t.className = 'toast-msg' + (tipo ? ' ' + tipo : '');
+        t.innerHTML = `<i class="fas ${tipo === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}"></i> <span>${esc(msg)}</span>`;
+        cont.appendChild(t);
+        setTimeout(() => t.remove(), 4000);
+    }
+
+    const BADGES = {
+        login: { label: 'Login', icon: 'fa-right-to-bracket' },
+        pagina: { label: 'Página vista', icon: 'fa-file' },
+        clique_direito: { label: 'Botão direito', icon: 'fa-computer-mouse' },
+        devtools: { label: 'Inspecionar', icon: 'fa-bug' }
+    };
+
+    function fmtDataHora(sqlDatetime) {
+        if (!sqlDatetime) return '—';
+        const d = new Date(String(sqlDatetime).replace(' ', 'T'));
+        if (isNaN(d.getTime())) return sqlDatetime;
+        return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    let eventosCache = [];
+
+    async function carregarTudo(manual) {
+        const btn = document.getElementById('btnAtualizar');
+        btn.classList.add('girando');
+        try {
+            const r = await fetch(API_MONITOR + '?route=resumo');
+            const data = await r.json();
+
+            const hoje = data.hoje || {};
+            document.getElementById('numUsuariosHoje').textContent = hoje.usuarios_ativos_hoje || 0;
+            document.getElementById('numLoginsHoje').textContent = hoje.logins_hoje || 0;
+            document.getElementById('numCliqueHoje').textContent = hoje.clique_direito_hoje || 0;
+            document.getElementById('numDevtoolsHoje').textContent = hoje.devtools_hoje || 0;
+
+            const onlineAgora = data.online_agora || [];
+            const nomesOnline = new Set(onlineAgora.map(o => o.usuario_nome));
+            document.getElementById('numOnlineAgora').textContent = onlineAgora.length;
+            document.getElementById('listaOnlineAgora').innerHTML = onlineAgora.length ? onlineAgora.map(o => `
+                <div class="pessoa-online">
+                    <span class="ponto-verde"></span>
+                    <span class="nome">${esc(o.usuario_nome)}</span>
+                    <span class="pagina">${esc(o.pagina_titulo || '—')}</span>
+                </div>`).join('') : '<div class="vazio">Ninguém online no momento.</div>';
+
+            const usuarios = data.usuarios || [];
+            document.getElementById('corpoUsuarios').innerHTML = usuarios.length ? usuarios.map(u => {
+                const online = nomesOnline.has(u.usuario_nome);
+                const status = online
+                    ? '<span class="status-ponto online"><span class="bola"></span> Online</span>'
+                    : '<span class="status-ponto offline"><span class="bola"></span> Offline</span>';
+                return `
+                <tr>
+                    <td>${status}</td>
+                    <td class="nome-usuario">${esc(u.usuario_nome)}</td>
+                    <td>${fmtDataHora(u.ultima_atividade)}</td>
+                    <td>${u.total_logins || 0}</td>
+                    <td class="mono">${esc(u.ultimo_ip || '—')}</td>
+                    <td>${esc(u.pagina_mais_acessada || '—')}</td>
+                    <td>${u.total_clique_direito > 0 ? '<span class="badge clique_direito">' + u.total_clique_direito + '</span>' : '<span class="muted">0</span>'}</td>
+                    <td>${u.total_devtools > 0 ? '<span class="badge devtools">' + u.total_devtools + '</span>' : '<span class="muted">0</span>'}</td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="8" class="vazio">Nenhum evento registrado ainda.</td></tr>';
+
+            const paginasTop = data.paginas_top || [];
+            const maiorTotal = paginasTop.length ? paginasTop[0].total : 1;
+            document.getElementById('corpoPaginasTop').innerHTML = paginasTop.length ? paginasTop.map(p => `
+                <tr>
+                    <td style="width:100%;">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;">
+                            <span>${esc(p.pagina_titulo)}</span>
+                            <strong>${p.total}</strong>
+                        </div>
+                        <div class="barra-mini"><div style="width:${Math.max(4, (p.total / maiorTotal) * 100)}%"></div></div>
+                    </td>
+                </tr>`).join('') : '<tr><td class="vazio">Nenhuma página registrada ainda.</td></tr>';
+
+            eventosCache = data.eventos_recentes || [];
+
+            const selUsuario = document.getElementById('filtroUsuario');
+            const atualSel = selUsuario.value;
+            const nomesUnicos = [...new Set(usuarios.map(u => u.usuario_nome))];
+            selUsuario.innerHTML = '<option value="">Todos os usuários</option>' + nomesUnicos.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+            selUsuario.value = atualSel;
+
+            renderizarEventos();
+
+            if (manual) toast('Dados atualizados!');
+        } catch (e) {
+            toast('Erro ao carregar monitoramento: ' + e.message, 'error');
+        } finally {
+            btn.classList.remove('girando');
+        }
+    }
+
+    function renderizarEventos() {
+        const filtroUsuario = document.getElementById('filtroUsuario').value;
+        const filtroTipo = document.getElementById('filtroTipo').value;
+
+        const filtrados = eventosCache.filter(ev =>
+            (!filtroUsuario || ev.usuario_nome === filtroUsuario) &&
+            (!filtroTipo || ev.tipo_evento === filtroTipo)
+        );
+
+        document.getElementById('corpoEventos').innerHTML = filtrados.length ? filtrados.map(ev => {
+            const b = BADGES[ev.tipo_evento] || { label: ev.tipo_evento, icon: 'fa-circle' };
+            return `
+                <tr>
+                    <td>${fmtDataHora(ev.criado_em)}</td>
+                    <td class="nome-usuario">${esc(ev.usuario_nome)}</td>
+                    <td><span class="badge ${esc(ev.tipo_evento)}"><i class="fas ${b.icon}"></i> ${b.label}</span></td>
+                    <td>${esc(ev.pagina_titulo || ev.pagina || '—')}</td>
+                    <td class="muted">${esc(ev.detalhe || '—')}</td>
+                    <td class="mono">${esc(ev.ip || '—')}</td>
+                </tr>`;
+        }).join('') : '<tr><td colspan="6" class="vazio">Nenhum evento para esse filtro.</td></tr>';
+    }
+
+    function iniciar() {
+        carregarTudo(false);
+        intervaloAtualizacao = setInterval(() => carregarTudo(false), 15000);
+    }
+</script>
+</body>
+</html>

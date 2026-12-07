@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Painel de Produção - TV</title>
+    <!-- Fonte e ícones vêm de CDN: em aparelho novo/rede lenta eles NÃO podem travar a tela (antes eram CSS bloqueante).
+         preconnect abre a conexão antes; media=print + onload carrega sem bloquear; a página já aparece com a fonte do sistema. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </noscript>
+    <style>
+        /* ============================================================
+           RESET E VARIÁVEIS
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===== TEMA ESCURO (padrão) ===== */
+        [data-theme="dark"] {
+            --primary: #1A3A5C;
+            --primary-dark: #0F2A44;
+            --primary-light: #2A5A7C;
+            --secondary: #1A293B;
+            --accent: #4A8BB7;
+            --accent-light: #6AAFD4;
+            --success: #38A169;
+            --success-light: #48BB78;
+            --warning: #D69E2E;
+            --danger: #E53E3E;
+            --gold: #D4AF37;
+            --gold-light: #F0D060;
+            --gray-100: #F7FAFC;
+            --gray-200: #EDF2F7;
+            --gray-300: #E2E8F0;
+            --gray-400: #CBD5E0;
+            --gray-500: #A0AEC0;
+            --gray-600: #718096;
+            --gray-700: #4A5568;
+            --gray-800: #2D3748;
+            --gray-900: #1A202C;
+            --bg-body: #0F1A2E;
+            --bg-card: #1A2A44;
+            --bg-card-hover: #223A5A;
+            --text-primary: #F0F4F8;
+            --text-secondary: #94A3B8;
+            --border-color: #2A3A5A;
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.3);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        /* ===== TEMA CLARO ===== */
+        [data-theme="light"] {
+            --primary: #1A3A5C;
+            --primary-dark: #0F2A44;
+            --primary-light: #E8F0F8;
+            --secondary: #F0F4F8;
+            --accent: #2A6A8C;
+            --accent-light: #4A8AB0;
+            --success: #38A169;
+            --success-light: #48BB78;
+            --warning: #D69E2E;
+            --danger: #E53E3E;
+            --gold: #B8960F;
+            --gold-light: #D4AF37;
+            --gray-100: #F7FAFC;
+            --gray-200: #EDF2F7;
+            --gray-300: #E2E8F0;
+            --gray-400: #CBD5E0;
+            --gray-500: #A0AEC0;
+            --gray-600: #718096;
+            --gray-700: #4A5568;
+            --gray-800: #2D3748;
+            --gray-900: #1A202C;
+            --bg-body: #F0F4F8;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #F7FAFC;
+            --text-primary: #1A202C;
+            --text-secondary: #4A5568;
+            --border-color: #E2E8F0;
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.12);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-body);
+            padding: 24px;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .tv-container {
+            width: 100%;
+            max-width: 1920px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 28px 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================================
+           SCROLLBAR PERSONALIZADA
+           ============================================================ */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-light); }
+
+        /* ============================================================
+           BOTÃO TELA CHEIA
+           ============================================================ */
+        .fullscreen-btn {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        .fullscreen-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        .fullscreen-btn.is-fullscreen {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .tv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tv-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .tv-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .tv-title h1 span {
+            color: var(--accent);
+            font-weight: 300;
+        }
+
+        .tv-title .badge-tv {
+            background: var(--accent);
+            color: white;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tv-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .tv-datetime {
+            text-align: right;
+        }
+
+        .tv-datetime .date {
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .tv-datetime .time {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 1px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ============================================================
+           DASHBOARD CARDS - 4 CARDS (TOTAL, CONCLUÍDOS, EXPEDIÇÃO/SEPARAÇÃO, MARCENARIA/PRODUZINDO)
+           ============================================================ */
+        .tv-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .tv-card {
+            background: var(--bg-body);
+            border-radius: var(--radius);
+            padding: 28px 22px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tv-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+
+        .tv-card .card-label {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .tv-card .card-number {
+            font-size: 96px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        .tv-card .card-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 72px;
+            opacity: 0.15;
+            color: var(--text-primary);
+        }
+
+        .tv-card.total .card-number { color: var(--accent); }
+        .tv-card.total { border-left: 3px solid var(--accent); }
+
+        .tv-card.concluido .card-number { color: var(--success); }
+        .tv-card.concluido { border-left: 3px solid var(--success); }
+
+        .tv-card.produzindo .card-number { color: var(--warning); }
+        .tv-card.produzindo { border-left: 3px solid var(--warning); }
+
+        .tv-card.expedicao .card-number { color: #3182ce; }
+        .tv-card.expedicao { border-left: 3px solid #3182ce; }
+
+        /* ============================================================
+           LAYOUT PRINCIPAL - SIDEBARS ENCOSTAM NO CALENDÁRIO
+           ============================================================ */
+        .tv-main-layout {
+            display: grid;
+            grid-template-columns: 0.5fr 2.5fr 0.5fr;
+            gap: 0px;
+            margin-bottom: 16px;
+            align-items: stretch;
+            background: var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        /* ============================================================
+           SIDEBARS - SEM BORDAS EXTERNAS, ENCOSTAM NO CALENDÁRIO
+           ============================================================ */
+        .tv-sidebar-left,
+        .tv-sidebar-right {
+            background: var(--bg-body);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            min-height: 380px;
+            overflow: hidden;
+        }
+
+        .tv-sidebar-left {
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
+
+        .tv-sidebar-right {
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        .tv-sidebar-left:hover,
+        .tv-sidebar-right:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .tv-sidebar-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tv-sidebar-title {
+            font-size: 27px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .tv-sidebar-title i {
+            font-size: 30px;
+            color: var(--accent);
+        }
+
+        .tv-sidebar-title .badge-count {
+            background: var(--accent);
+            color: white;
+            font-size: 24px;
+            padding: 0 24px;
+            border-radius: 24px;
+            font-weight: 700;
+        }
+
+        .tv-sidebar-item {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 16px 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .tv-sidebar-item:hover {
+            border-color: var(--accent);
+            transform: translateX(2px);
+        }
+
+        .tv-sidebar-item .item-id {
+            font-weight: 700;
+            font-size: 45px;
+            color: var(--text-primary);
+        }
+
+        .tv-sidebar-item .item-cliente {
+            font-size: 42px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .tv-sidebar-item .item-muc {
+            font-size: 33px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .tv-sidebar-item .item-muc .m { color: #4A8BB7; }
+        .tv-sidebar-item .item-muc .u { color: #9B6DB5; }
+        .tv-sidebar-item .item-muc .c { color: #D4A06A; }
+
+        .tv-sidebar-item .item-vendedor {
+            display: inline-block;
+            background: var(--gold);
+            color: #1A202C;
+            padding: 6px 30px;
+            border-radius: 36px;
+            font-size: 30px;
+            font-weight: 700;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+            border: 1px solid var(--gold-light);
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
+        }
+
+        .tv-sidebar-item .item-date {
+            font-size: 27px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.7;
+        }
+
+        .tv-sidebar-empty {
+            text-align: center;
+            padding: 24px 10px;
+            color: var(--text-secondary);
+            font-size: 20px;
+            opacity: 0.6;
+        }
+
+        /* ============================================================
+           SIDEBAR FOOTER - TOTAIS MUC GIGANTES
+           ============================================================ */
+        .tv-sidebar-footer {
+            padding-top: 14px;
+            margin-top: 14px;
+            border-top: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 12px 20px;
+        }
+
+        .tv-sidebar-footer .total-item {
+            text-align: center;
+        }
+
+        .tv-sidebar-footer .total-item .total-label {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .tv-sidebar-footer .total-item .total-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .tv-sidebar-footer .total-item .total-number.m { color: #4A8BB7; }
+        .tv-sidebar-footer .total-item .total-number.u { color: #9B6DB5; }
+        .tv-sidebar-footer .total-item .total-number.c { color: #D4A06A; }
+
+        /* ============================================================
+           CALENDÁRIO - SEM QUADRADO EXTERNO, OCUPA TODO O ESPAÇO
+           ============================================================ */
+        .tv-calendario-wrapper {
+            background: var(--bg-body);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            min-height: 0;
+            flex: 1;
+        }
+
+        .tv-calendario-wrapper:hover {
+            background: var(--bg-card-hover);
+        }
+
+        #calendarioContainer {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .tv-calendario-grade {
+            display: grid;
+            gap: 2px;
+            background: var(--border-color);
+            border-radius: 6px;
+            padding: 2px;
+            flex: 1;
+            grid-template-columns: repeat(6, 1fr);
+            min-height: 0;
+            width: 100%;
+            margin: 0;
+        }
+
+        .tv-dia-semana {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            text-align: center;
+            padding: 8px 4px;
+            font-size: 32px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .tv-dia-quadrado {
+            background: var(--bg-card);
+            border-radius: 4px;
+            padding: 6px 4px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .tv-dia-quadrado:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            z-index: 2;
+        }
+
+        .tv-dia-quadrado.vazio {
+            background: var(--secondary);
+            opacity: 0.3;
+            min-height: 40px;
+            cursor: default;
+        }
+
+        .tv-dia-quadrado .numero-dia {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+            margin-bottom: 2px;
+        }
+
+        .tv-dia-quadrado .muc-info {
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            line-height: 1.4;
+            width: 100%;
+            color: var(--text-secondary);
+        }
+
+        .tv-dia-quadrado .muc-info .m { color: #4A8BB7; }
+        .tv-dia-quadrado .muc-info .u { color: #9B6DB5; }
+        .tv-dia-quadrado .muc-info .c { color: #D4A06A; }
+        .tv-dia-quadrado .muc-info .total {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .tv-dia-quadrado .badge-producao {
+            margin-top: 3px;
+            padding: 4px 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            font-size: 38px;
+            font-weight: 700;
+            display: inline-block;
+            min-width: 70px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* ===== Quadrado do dia (feito pra ler de ~3 m numa TV de 42"): número em cima, no meio 3 quadradinhos
+           centralizados (📦 🏭 ✅) com o M/U/C na lateral esquerda sem tirar a centralização, e embaixo o total.
+           Tudo em "cqw" (% da largura do próprio quadrado), então cresce/encolhe junto com ele em qualquer tela. ===== */
+        .tv-dia-quadrado { container-type: inline-size; }
+
+        .tv-dia-quadrado .numero-dia {
+            font-size: 26px !important;
+            font-size: 14.7cqw !important;
+            line-height: 1 !important;
+            margin: 0 !important;
+        }
+        .tv-dia-quadrado .linha-trio {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-top: 0.4cqw;
+        }
+        .tv-dia-quadrado .muc-lado {
+            position: absolute;
+            left: 1.5cqw;
+            bottom: 0.4cqw;
+            display: flex;
+            flex-direction: column;
+            font-size: 4.75cqw;
+            font-weight: 800;
+            line-height: 1.1;
+            white-space: nowrap;
+            text-align: left;
+        }
+        .tv-dia-quadrado .muc-lado > span { display: flex; align-items: baseline; gap: 0.25em; }
+        .tv-dia-quadrado .muc-lado .l { font-style: normal; font-size: 0.75em; opacity: 0.9; }
+        .tv-dia-quadrado .muc-lado { color: var(--text-primary); }
+        .tv-dia-quadrado .trio {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: stretch;
+            gap: 1.2cqw;
+            width: 76cqw;
+        }
+        /* risco vertical entre os quadradinhos: de longe os números não "grudam" */
+        .tv-dia-quadrado .divisor {
+            width: 1.4cqw;
+            min-width: 3px;
+            margin: 1cqw 0;
+            border-radius: 1cqw;
+            background: rgba(240, 244, 248, 0.7);
+        }
+        .tv-dia-quadrado .quad {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2.2cqw;
+            padding: 0.4cqw 0;
+            min-width: 0;
+            overflow: hidden;
+            line-height: 1;
+        }
+        .tv-dia-quadrado .quad .ic { font-size: 5.5cqw; }
+        .tv-dia-quadrado .quad .n { font-size: 18.2cqw; font-weight: 800; letter-spacing: -0.04em; margin-top: 0; }
+        /* expedição e marcenaria: um azul um pouco mais claro que o do layout (mistura com o fundo); só o concluído é verde */
+        .tv-dia-quadrado .quad.sep,
+        .tv-dia-quadrado .quad.prod { background: var(--primary-light); color: var(--text-primary); }
+        .tv-dia-quadrado .quad.conc { background: #2F855A; color: #fff; }
+        .tv-dia-quadrado .quad.zero { opacity: 0.3; }
+        /* linha fina (some nas pontas, no azul do layout) separando os quadradinhos do total */
+        .tv-dia-quadrado .linha-fina {
+            width: 74cqw;
+            height: 1px;
+            min-height: 1px;
+            margin-top: 0.5cqw;
+            flex-shrink: 0;
+            background: linear-gradient(90deg, transparent 0%, var(--accent) 22%, var(--accent-light) 50%, var(--accent) 78%, transparent 100%);
+            opacity: 0.85;
+        }
+        .tv-dia-quadrado .total-dia {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2cqw;
+            margin-top: 0.5cqw;
+            min-width: 30cqw;
+            padding: 0 4cqw;
+            border-radius: 2.2cqw;
+            font-size: 15.6cqw;
+            font-weight: 800;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+        .tv-dia-quadrado .total-dia small { font-size: 8cqw; }
+        .tv-dia-quadrado .total-dia.ok { background: rgba(56,161,105,0.2); color: var(--success); }
+        .tv-dia-quadrado .total-dia.alerta { background: rgba(214,158,46,0.22); color: var(--warning); }
+        .tv-dia-quadrado .total-dia.sobrecarga { background: rgba(229,62,62,0.22); color: var(--danger); }
+
+        .tv-dia-quadrado .stats-pedidos {
+            display: none;
+        }
+
+        /* 🟢🟠 Bolinha de status do dia (concluído / pendente) */
+        .tv-dia-quadrado .badge-status-dia {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+        }
+
+        .tv-dia-quadrado .badge-status-dia.concluido {
+            background: var(--success);
+        }
+
+        .tv-dia-quadrado .badge-status-dia.pendente {
+            background: var(--warning);
+        }
+
+        .tv-dia-quadrado .status-geral {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 2px;
+            padding: 1px 14px;
+            border-radius: 10px;
+        }
+
+        .tv-dia-quadrado .status-geral.ok {
+            background: rgba(56,161,105,0.15);
+            color: var(--success);
+        }
+
+        .tv-dia-quadrado .status-geral.alerta {
+            background: rgba(214,158,46,0.15);
+            color: var(--warning);
+        }
+
+        .tv-dia-quadrado .status-geral.sobrecarga {
+            background: rgba(229,62,62,0.15);
+            color: var(--danger);
+        }
+
+        /* ============================================================
+           FAIXA "PEDIDOS EM SEPARAÇÃO NA EXPEDIÇÃO" (abaixo do calendário)
+           ============================================================ */
+        .tv-exp-faixa {
+            flex-shrink: 0;
+            margin-top: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+
+        .tv-exp-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .tv-exp-titulo .badge-count {
+            background: var(--accent);
+            color: white;
+            font-size: 20px;
+            padding: 0 18px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .tv-exp-titulo .exp-vazio {
+            font-size: 17px;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0;
+            opacity: 0.6;
+        }
+
+        .tv-exp-lista {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            overflow-x: auto;
+        }
+
+        .tv-exp-lista:empty {
+            display: none;
+        }
+
+        .tv-exp-card {
+            flex: 1 1 0;
+            min-width: 240px;
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 14px;
+            overflow: hidden;
+        }
+
+        .tv-exp-card .exp-id {
+            font-weight: 700;
+            font-size: 32px;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .tv-exp-card .exp-cliente {
+            font-size: 26px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tv-exp-card .exp-muc {
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .tv-exp-card .exp-muc .m { color: #4A8BB7; }
+        .tv-exp-card .exp-muc .u { color: #9B6DB5; }
+        .tv-exp-card .exp-muc .c { color: #D4A06A; }
+
+        .tv-exp-card .exp-vendedor {
+            display: inline-block;
+            background: var(--gold);
+            color: #1A202C;
+            padding: 3px 20px;
+            border-radius: 30px;
+            font-size: 19px;
+            font-weight: 700;
+            margin-top: 4px;
+            border: 1px solid var(--gold-light);
+        }
+
+        .tv-exp-card .exp-espera {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            opacity: 0.7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Chip de status (Parado/Pausado) nos cards da lateral */
+        .tv-sidebar-item .item-status {
+            display: inline-block;
+            font-size: 26px;
+            font-weight: 700;
+            padding: 2px 22px;
+            border-radius: 30px;
+            margin-top: 4px;
+            background: var(--gray-700);
+            color: var(--gray-100);
+            letter-spacing: 0.5px;
+        }
+
+        /* ============================================================
+           LEGENDAS - TEXTOS 50% MAIORES
+           ============================================================ */
+        .tv-legendas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 18px;
+            padding: 16px 24px;
+            background: var(--bg-body);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            font-size: 20px;
+            color: var(--text-secondary);
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tv-legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tv-legenda-item .cor {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+        }
+
+        .tv-legenda-item .cor.verde { background: var(--success); }
+        .tv-legenda-item .cor.amarelo { background: var(--warning); }
+        .tv-legenda-item .cor.vermelho { background: var(--danger); }
+        .tv-legenda-item .cor.azul { background: #4A8BB7; }
+        .tv-legenda-item .cor.roxo { background: #9B6DB5; }
+        .tv-legenda-item .cor.laranja { background: #D4A06A; }
+
+        .tv-legenda-item .muc-label { font-weight: 500; font-size: 20px; }
+        .tv-legenda-item .muc-label.m { color: #4A8BB7; }
+        .tv-legenda-item .muc-label.u { color: #9B6DB5; }
+        .tv-legenda-item .muc-label.c { color: #D4A06A; }
+
+        /* ============================================================
+           STATUS MENSAGEM
+           ============================================================ */
+        .status-info {
+            font-size: 12px;
+            padding: 4px 14px;
+            border-radius: 8px;
+            background: var(--secondary);
+            color: var(--text-secondary);
+            display: inline-block;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .status-info.success { background: var(--success); color: white; }
+        .status-info.error { background: var(--danger); color: white; }
+        .status-info.loading { background: var(--warning); color: var(--text-primary); }
+        .status-info.info { background: var(--accent); color: white; }
+
+        /* ============================================================
+           NOTIFICAÇÃO GRANDE - VISÍVEL NA TV (TAMANHO GIGANTE)
+           ============================================================ */
+        /* 🔔 Tela cheia de verdade: o pop-up VIRA a página inteira (100vw x
+           100vh, sem borda de fundo aparecendo), como se fosse uma tela só
+           dele. Tudo aqui usa clamp() com vh/vw, então se ajusta sozinho ao
+           tamanho real da janela/tela, em tela cheia ou não. */
+        .notificacao-concluido {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: clamp(24px, 5vh, 90px) clamp(28px, 5vw, 110px);
+            border-radius: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(24px, 3.2vw, 70px);
+            width: 100vw;
+            height: 100vh;
+            text-align: center;
+            border: none;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .notificacao-concluido .icon {
+            font-size: clamp(70px, 20vh, 320px); /* Ícone gigante */
+            color: var(--success);
+            flex-shrink: 0;
+        }
+
+        .notificacao-concluido .texto {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(14px, 2.8vh, 40px);
+            width: 100%;
+            min-width: 0;
+        }
+
+        .notificacao-concluido .texto .mensagem {
+            font-size: clamp(24px, 7vh, 100px);
+            color: var(--success);
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .notificacao-concluido .texto .pedido-id {
+            font-size: clamp(48px, 15vh, 260px); /* ID do pedido massivo */
+            color: var(--accent);
+            font-weight: 900;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .notificacao-concluido .texto .pedido-cliente {
+            font-size: clamp(28px, 10vh, 170px); /* Nome do cliente bem legível */
+            color: var(--text-secondary);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .notificacao-concluido .texto .muc-detalhes {
+            font-size: clamp(20px, 7vh, 120px); /* MUC grandes */
+            font-weight: 800;
+            display: flex;
+            gap: clamp(16px, 2.5vw, 48px);
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: clamp(6px, 1vh, 15px);
+            padding: clamp(12px, 2.5vh, 36px) clamp(24px, 3vw, 60px);
+            background: rgba(255,255,255,0.05);
+            border-radius: clamp(14px, 2vh, 28px);
+            border: 2px solid var(--border-color);
+        }
+
+        .notificacao-concluido .texto .muc-detalhes .m { color: #4A8BB7; }
+        .notificacao-concluido .texto .muc-detalhes .u { color: #9B6DB5; }
+        .notificacao-concluido .texto .muc-detalhes .c { color: #D4A06A; }
+        .notificacao-concluido .texto .muc-detalhes .total { color: var(--success); font-weight: 800; }
+
+        .notificacao-concluido .texto .badge-vendedor {
+            background: var(--gold);
+            color: #1A202C;
+            padding: clamp(10px, 1.8vh, 26px) clamp(24px, 3.2vw, 72px);
+            border-radius: 60px;
+            font-size: clamp(18px, 5.5vh, 90px);
+            font-weight: 800;
+            display: inline-block;
+            margin-top: clamp(6px, 1vh, 15px);
+            letter-spacing: 2px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            border: 3px solid var(--gold-light);
+        }
+
+        .notificacao-concluido .badge-success {
+            background: var(--success);
+            color: white;
+            padding: clamp(10px, 1.5vh, 22px) clamp(24px, 3.2vw, 72px);
+            border-radius: 60px;
+            font-size: clamp(16px, 5vh, 80px);
+            font-weight: 800;
+            display: inline-block;
+            margin-top: clamp(6px, 1vh, 15px);
+            letter-spacing: 2px;
+        }
+
+        .notificacao-concluido .contador {
+            position: absolute;
+            bottom: clamp(12px, 2.8vh, 38px);
+            right: clamp(14px, 2.2vw, 48px);
+            font-size: clamp(16px, 4vh, 65px);
+            color: var(--text-secondary);
+            opacity: 0.8;
+            font-weight: 700;
+        }
+
+        .notificacao-concluido .timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: clamp(7px, 1.2vh, 16px);
+            background: var(--success);
+            animation: timerBar 10s linear forwards;
+            width: 100%;
+        }
+
+        @keyframes notificacaoPopIn {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            60% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes notificacaoPulse {
+            0%, 100% { box-shadow: 0 0 100px rgba(56,161,105,0.6), 0 40px 100px rgba(0,0,0,0.8); }
+            50% { box-shadow: 0 0 150px rgba(56,161,105,0.8), 0 40px 100px rgba(0,0,0,0.8); }
+        }
+
+        @keyframes timerBar {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        /* Variante "PEDIDO SEPARADO" (expedição → produção): mesma tela, em azul */
+        .notificacao-concluido.notif-separado .icon,
+        .notificacao-concluido.notif-separado .texto .mensagem {
+            color: var(--accent-light);
+        }
+
+        .notificacao-concluido.notif-separado .badge-success,
+        .notificacao-concluido.notif-separado .timer-bar {
+            background: var(--accent);
+        }
+
+        .notificacao-concluido.notif-separado .texto .muc-detalhes .total {
+            color: var(--accent-light);
+        }
+
+        .notificacao-concluido.fade-out {
+            animation: notificacaoFadeOut 0.5s ease forwards;
+        }
+
+        @keyframes notificacaoFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* ============================================================
+           FOOTER - TEXTO 50% MAIOR
+           ============================================================ */
+        .tv-footer {
+            margin-top: 18px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            opacity: 0.8;
+            flex-shrink: 0;
+        }
+
+        .tv-footer span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* ============================================================
+           RESPONSIVIDADE
+           ============================================================ */
+        @media (max-width: 1400px) {
+            .tv-main-layout {
+                grid-template-columns: 0.6fr 2.2fr 0.6fr;
+            }
+            .tv-dia-quadrado { min-height: 70px; }
+            .tv-dia-quadrado .numero-dia { font-size: 28px; }
+            .tv-dia-quadrado .muc-info { font-size: 14px; }
+            .tv-dia-quadrado .badge-producao { font-size: 30px; padding: 3px 16px; min-width: 60px; }
+            .tv-sidebar-item { padding: 14px 18px; }
+            .tv-sidebar-item .item-id { font-size: 26px; }
+            .tv-sidebar-item .item-cliente { font-size: 24px; }
+            .tv-sidebar-item .item-muc { font-size: 20px; }
+            .tv-sidebar-item .item-vendedor { font-size: 18px; }
+            .tv-sidebar-footer .total-number { font-size: 32px; }
+            .tv-dia-semana { font-size: 28px; }
+
+            .tv-card .card-number { font-size: 72px; }
+            .tv-card .card-label { font-size: 22px; }
+
+            .tv-legendas {
+                font-size: 16px;
+                gap: 18px;
+                padding: 14px 20px;
+            }
+            .tv-legenda-item .muc-label { font-size: 16px; }
+            .tv-footer { font-size: 16px; }
+
+            .tv-exp-titulo { font-size: 18px; }
+            .tv-exp-titulo .badge-count { font-size: 16px; }
+            .tv-exp-card .exp-id { font-size: 24px; }
+            .tv-exp-card .exp-cliente { font-size: 20px; }
+            .tv-exp-card .exp-muc { font-size: 17px; }
+            .tv-exp-card .exp-vendedor { font-size: 15px; }
+            .tv-exp-card .exp-espera { font-size: 14px; }
+            .tv-sidebar-item .item-status { font-size: 18px; }
+        }
+
+        @media (max-width: 1200px) {
+            .tv-dashboard { grid-template-columns: repeat(4, 1fr); }
+            .tv-main-layout { grid-template-columns: 1fr; gap: 0px; border-radius: var(--radius); }
+            .tv-sidebar-left { border-radius: var(--radius) var(--radius) 0 0; }
+            .tv-sidebar-right { border-radius: 0 0 var(--radius) var(--radius); }
+            .tv-sidebar-left, .tv-sidebar-right { min-height: 180px; max-height: 220px; }
+            .tv-sidebar-left .tv-sidebar-scroll,
+            .tv-sidebar-right .tv-sidebar-scroll { overflow-y: auto; }
+            .tv-sidebar-left { order: 2; }
+            .tv-sidebar-right { order: 3; }
+            .tv-calendario-wrapper { order: 1; }
+
+            .tv-calendario-grade {
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .tv-card .card-number { font-size: 60px; }
+            .tv-card .card-label { font-size: 20px; }
+
+            .tv-legendas {
+                font-size: 14px;
+                gap: 14px;
+                padding: 12px 16px;
+            }
+            .tv-legenda-item .muc-label { font-size: 14px; }
+            .tv-footer { font-size: 14px; }
+        }
+
+        @media (max-width: 768px) {
+            .tv-dashboard { grid-template-columns: 1fr 1fr; }
+            .tv-header { flex-direction: column; text-align: center; }
+            .tv-datetime { text-align: center; }
+            .tv-title h1 { font-size: 20px; }
+            .tv-card .card-number { font-size: 42px; }
+            .tv-card .card-label { font-size: 16px; }
+            .tv-calendario-grade { gap: 2px; padding: 2px; }
+            .tv-dia-quadrado { min-height: 60px; padding: 4px 2px; }
+            .tv-dia-quadrado .numero-dia { font-size: 28px; }
+            .tv-dia-quadrado .muc-info { font-size: 11px; }
+            .tv-dia-quadrado .badge-producao { font-size: 20px; padding: 2px 10px; min-width: 40px; }
+            .tv-datetime .time { font-size: 28px; }
+            .tv-datetime .date { font-size: 16px; }
+            .tv-dia-semana { font-size: 20px; }
+
+            .tv-sidebar-left, .tv-sidebar-right {
+                min-height: 150px;
+                max-height: 180px;
+                padding: 12px 14px;
+            }
+            .tv-sidebar-item .item-id { font-size: 18px; }
+            .tv-sidebar-item .item-cliente { font-size: 16px; }
+            .tv-sidebar-item .item-muc { font-size: 14px; }
+            .tv-sidebar-item .item-vendedor { font-size: 14px; }
+            .tv-sidebar-footer .total-number { font-size: 24px; }
+
+            .tv-legendas {
+                font-size: 12px;
+                gap: 10px;
+                padding: 10px 14px;
+            }
+            .tv-legenda-item .muc-label { font-size: 12px; }
+            .tv-footer { font-size: 12px; }
+
+            .tv-exp-titulo { font-size: 13px; }
+            .tv-exp-card { min-width: 180px; }
+            .tv-exp-card .exp-id { font-size: 18px; }
+            .tv-exp-card .exp-cliente { font-size: 14px; }
+            .tv-exp-card .exp-muc { font-size: 12px; }
+            .tv-exp-card .exp-vendedor { font-size: 11px; }
+            .tv-exp-card .exp-espera { font-size: 11px; }
+            .tv-sidebar-item .item-status { font-size: 13px; }
+        }
+
+        @media (max-width: 480px) {
+            .tv-dashboard { grid-template-columns: 1fr; }
+            .tv-card .card-number { font-size: 36px; }
+            .tv-card .card-label { font-size: 14px; }
+            .tv-dia-quadrado { min-height: 50px; padding: 3px 2px; }
+            .tv-dia-quadrado .numero-dia { font-size: 20px; }
+            .tv-dia-quadrado .muc-info { font-size: 9px; }
+            .tv-dia-quadrado .badge-producao { font-size: 16px; padding: 2px 6px; min-width: 32px; }
+            .tv-datetime .time { font-size: 22px; }
+            .tv-datetime .date { font-size: 13px; }
+            .tv-dia-semana { font-size: 14px; }
+
+            .tv-legendas {
+                font-size: 10px;
+                gap: 6px;
+                padding: 8px 10px;
+            }
+            .tv-legenda-item .muc-label { font-size: 10px; }
+            .tv-footer { font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tv-container">
+        <!-- ============================================================
+        HEADER
+        ============================================================ -->
+        <div class="tv-header">
+            <div class="tv-title">
+                <h1>📋 CONTROLE DE <span>PRODUÇÃO</span></h1>
+                <span class="badge-tv">TV</span>
+            </div>
+            <div class="tv-header-right">
+                <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Tela Cheia">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <div class="tv-datetime">
+                    <div class="date" id="tvDate">Carregando...</div>
+                    <div class="time" id="tvTime">--:--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        DASHBOARD CARDS - 4 CARDS
+        ============================================================ -->
+        <div class="tv-dashboard">
+            <div class="tv-card total">
+                <div class="card-label">📊 Total de Pedidos</div>
+                <div class="card-number" id="totalPedidos">0</div>
+                <div class="card-icon">📊</div>
+            </div>
+            <div class="tv-card concluido">
+                <div class="card-label">🟢 Concluídos</div>
+                <div class="card-number" id="totalConcluido">0</div>
+                <div class="card-icon">✅</div>
+            </div>
+            <div class="tv-card expedicao">
+                <div class="card-label">📦 Expedição / Separação</div>
+                <div class="card-number" id="totalExpedicao">0</div>
+                <div class="card-icon">📦</div>
+            </div>
+            <div class="tv-card produzindo">
+                <div class="card-label">🟡 Marcenaria / Produzindo</div>
+                <div class="card-number" id="totalProduzindo">0</div>
+                <div class="card-icon">🏭</div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        STATUS
+        ============================================================ -->
+        <div id="statusMsg" class="status-info loading">🔄 Carregando dados...</div>
+
+        <!-- ============================================================
+        LAYOUT PRINCIPAL - SIDEBARS ENCOSTAM NO CALENDÁRIO
+        ============================================================ -->
+        <div class="tv-main-layout">
+
+            <!-- LATERAL ESQUERDA - PRODUÇÃO DO DIA -->
+            <div class="tv-sidebar-left" id="sidebarProducao">
+                <div class="tv-sidebar-title">
+                    <i>⚙️</i> Produção em andamento
+                    <span class="badge-count" id="prodDiaCount">0</span>
+                </div>
+                <div class="tv-sidebar-scroll" id="listaProducaoDia">
+                    <div class="tv-sidebar-empty">⏳ Carregando...</div>
+                </div>
+                <div class="tv-sidebar-footer" id="totalProducaoDia">
+                    <div class="total-item">
+                        <div class="total-label">M</div>
+                        <div class="total-number m" id="prodDiaM">0</div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label">U</div>
+                        <div class="total-number u" id="prodDiaU">0</div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label">C</div>
+                        <div class="total-number c" id="prodDiaC">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CALENDÁRIO - SEM QUADRADO EXTERNO -->
+            <div class="tv-calendario-wrapper">
+                <div id="calendarioContainer" style="display:flex;flex-direction:column;flex:1;min-height:0;text-align:center;padding:0;color:var(--text-secondary);">
+                    ⏳ Carregando calendário...
+                </div>
+
+                <!-- FAIXA HORIZONTAL - PEDIDOS EM SEPARAÇÃO NA EXPEDIÇÃO -->
+                <div class="tv-exp-faixa" id="faixaExpedicao">
+                    <div class="tv-exp-titulo">
+                        <span>📦</span> Pedidos em separação na expedição
+                        <span class="badge-count" id="expCount">0</span>
+                        <span class="exp-vazio" id="expVazio">Nenhum pedido em separação</span>
+                    </div>
+                    <div class="tv-exp-lista" id="listaExpedicao"></div>
+                </div>
+            </div>
+
+            <!-- LATERAL DIREITA - CONCLUÍDOS ÚLTIMOS 3 DIAS -->
+            <div class="tv-sidebar-right" id="sidebarConcluidos">
+                <div class="tv-sidebar-title">
+                    <i>✅</i> Concluídos (últ. 3 dias)
+                    <span class="badge-count" id="concDiaCount">0</span>
+                </div>
+                <div class="tv-sidebar-scroll" id="listaConcluidos">
+                    <div class="tv-sidebar-empty">⏳ Carregando...</div>
+                </div>
+                <div class="tv-sidebar-footer" id="totalConcluidos">
+                    <div class="total-item">
+                        <div class="total-label">M</div>
+                        <div class="total-number m" id="concDiaM">0</div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label">U</div>
+                        <div class="total-number u" id="concDiaU">0</div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label">C</div>
+                        <div class="total-number c" id="concDiaC">0</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============================================================
+        LEGENDAS - TEXTOS 50% MAIORES
+        ============================================================ -->
+        <div class="tv-legendas">
+            <div class="tv-legenda-item">
+                <div class="cor verde"></div>
+                <span>Concluído</span>
+            </div>
+            <div class="tv-legenda-item">
+                <div class="cor amarelo"></div>
+                <span>Produzindo</span>
+            </div>
+            <div class="tv-legenda-item">
+                <div class="cor vermelho"></div>
+                <span>Não iniciado</span>
+            </div>
+            <div class="tv-legenda-item">
+                <span class="muc-label">📦 pedidos p/ separar</span>
+            </div>
+            <div class="tv-legenda-item">
+                <span class="muc-label">🏭 serviços produzindo</span>
+            </div>
+            <div class="tv-legenda-item">
+                <span class="muc-label">✅ serviços concluídos</span>
+            </div>
+            <div class="tv-legenda-item">
+                <span class="muc-label m">📐 M = MONTAGEM</span>
+            </div>
+            <div class="tv-legenda-item">
+                <span class="muc-label u">⚙️ U = USINAGEM</span>
+            </div>
+            <div class="tv-legenda-item">
+                <span class="muc-label c">✂️ C = CORTE</span>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        FOOTER - TEXTO 50% MAIOR
+        ============================================================ -->
+        <div class="tv-footer">
+            📅 Dados atualizados automaticamente • <span id="ultimaAtualizacao">Aguardando...</span>
+        </div>
+    </div>
+    
+    <!-- ============================================================
+        OVERLAY DO POP-UP (fundo escuro transparente)
+        ============================================================ -->
+    <div id="overlayNotificacao" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9998; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); transition:all 0.3s ease;"></div>
+
+    <!-- ============================================================
+        NOTIFICAÇÃO GRANDE - VISÍVEL NA TV (TAMANHO GIGANTE)
+        ============================================================ -->
+    <div class="notificacao-concluido" id="notificacaoConcluido">
+        <div class="icon" id="notifIcon">✅</div>
+        <div class="texto">
+            <div class="mensagem" id="notifMensagem">🎉 PEDIDO CONCLUÍDO!</div>
+            <div class="pedido-id" id="notifPedidoId">#0000</div>
+            <div class="pedido-cliente" id="notifCliente">Cliente</div>
+            <div class="muc-detalhes" id="notifMucDetalhes">
+                <span class="m">M: 0</span>
+                <span class="u">U: 0</span>
+                <span class="c">C: 0</span>
+                <span class="total">🏭 TOTAL: 0</span>
+            </div>
+            <div class="badge-vendedor" id="notifVendedor">👤 VENDEDOR: NÃO INFORMADO</div>
+            <div class="badge-success" id="notifBadge">✔️ FINALIZADO</div>
+        </div>
+        <div class="timer-bar" id="notifTimerBar"></div>
+        <div class="contador" id="notifContador">10s</div>
+    </div>
+
+    <!-- ============================================================
+    SCRIPTS
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // 🖥️ TELA CHEIA E REDIMENSIONAMENTO AUTOMÁTICO
+        // ============================================================
+
+        var isFullscreen = false;
+        var ajustando = false;
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    document.documentElement.msRequestFullscreen();
+                }
+
+                isFullscreen = true;
+                var btn = document.getElementById('fullscreenBtn');
+                if (btn) {
+                    btn.classList.add('is-fullscreen');
+                    btn.querySelector('i').className = 'fas fa-compress';
+                }
+
+                setTimeout(ajustarParaTelaCheia, 400);
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+
+                isFullscreen = false;
+                var btn = document.getElementById('fullscreenBtn');
+                if (btn) {
+                    btn.classList.remove('is-fullscreen');
+                    btn.querySelector('i').className = 'fas fa-expand';
+                }
+
+                restaurarTamanhoNormal();
+            }
+        }
+
+        // 🔢 Esse número foi CALIBRADO com medidas reais da tela (não é
+        // chute): comparamos o tamanho da fonte e da linha do calendário
+        // rodando (a) só esse ajuste automático a 100% de zoom e (b) com o
+        // navegador também em 75% de zoom por cima. O resultado (b), que
+        // fica perfeito, é matematicamente o mesmo que aplicar
+        // 0.75 x 0.75 = 0.5625 aqui sozinho. Por isso o valor é 0.5625 —
+        // é o mesmo encolhimento "dobrado" que já dava certo, só que agora
+        // automático, sem precisar encostar no zoom do navegador.
+        var FATOR_TELA_CHEIA = 0.5625;
+
+        function ajustarParaTelaCheia() {
+            if (ajustando) return;
+            ajustando = true;
+
+            var container = document.querySelector('.tv-container');
+            var body = document.body;
+            var mainLayout = document.querySelector('.tv-main-layout');
+            var calendarioWrapper = document.querySelector('.tv-calendario-wrapper');
+            var header = document.querySelector('.tv-header');
+
+            // vh/vw "inflados" — o mesmo efeito que o navegador produz
+            // sozinho quando você reduz o zoom pra 75%.
+            var vh = window.innerHeight / FATOR_TELA_CHEIA;
+            var vw = window.innerWidth / FATOR_TELA_CHEIA;
+
+            // As fontes daqui pra baixo NÃO podem usar a unidade CSS "vh"
+            // (tipo "2.8vh") — essa unidade o navegador calcula sempre
+            // contra a tela real, ignorando por completo a inflação acima.
+            // Essas funções calculam o valor em PIXELS já usando o vh/vw
+            // inflado, então o scale() no final encolhe a fonte junto com
+            // tudo o resto, do jeito certo.
+            function cvh(minPx, vhPct, maxPx) {
+                var v = vh * vhPct / 100;
+                if (v < minPx) v = minPx;
+                if (v > maxPx) v = maxPx;
+                return v + 'px';
+            }
+            function cvw(minPx, vwPct, maxPx) {
+                var v = vw * vwPct / 100;
+                if (v < minPx) v = minPx;
+                if (v > maxPx) v = maxPx;
+                return v + 'px';
+            }
+
+            // 🔔 O pop-up de "pedido concluído" fica fora do .tv-container
+            // (não é afetado pelo scale() acima) e agora é 100% responsivo
+            // via CSS (clamp com vh/vw no <style>) — por isso não precisa
+            // mais de nenhum cálculo de tamanho aqui em JS.
+
+            body.style.padding = '0';
+            body.style.margin = '0';
+            body.style.overflow = 'hidden';
+
+            container.style.position = 'fixed';
+            container.style.top = '0';
+            container.style.left = '0';
+            container.style.transformOrigin = 'top left';
+            container.style.transform = 'scale(' + FATOR_TELA_CHEIA + ')';
+            container.style.maxWidth = 'none';
+            container.style.width = vw + 'px';
+            container.style.borderRadius = '0';
+            container.style.padding = '4px 8px';
+            container.style.height = vh + 'px';
+            container.style.overflow = 'hidden';
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+
+            if (header) {
+                header.style.paddingBottom = '4px';
+                header.style.marginBottom = '4px';
+                header.style.flexShrink = '0';
+            }
+
+            var dashboard = document.querySelector('.tv-dashboard');
+            if (dashboard) {
+                dashboard.style.gap = '4px';
+                dashboard.style.marginBottom = '4px';
+                dashboard.style.flexShrink = '0';
+            }
+
+            var statusMsg = document.querySelector('.status-info');
+            if (statusMsg) {
+                statusMsg.style.marginBottom = '3px';
+                statusMsg.style.flexShrink = '0';
+                statusMsg.style.padding = '2px 10px';
+                statusMsg.style.fontSize = '10px';
+            }
+
+            if (mainLayout) {
+                mainLayout.style.flex = '1';
+                mainLayout.style.minHeight = '0';
+                mainLayout.style.gap = '0px';
+                mainLayout.style.marginBottom = '3px';
+                mainLayout.style.gridTemplateColumns = '0.5fr 2.5fr 0.5fr';
+                mainLayout.style.padding = '2px';
+                mainLayout.style.borderRadius = '8px';
+            }
+
+            if (calendarioWrapper) {
+                calendarioWrapper.style.flex = '1';
+                calendarioWrapper.style.minHeight = '0';
+                calendarioWrapper.style.padding = '4px 6px';
+                calendarioWrapper.style.overflow = 'hidden';
+                calendarioWrapper.style.background = 'var(--bg-body)';
+                calendarioWrapper.style.borderRadius = '0';
+            }
+
+            var calendarioContainer = document.getElementById('calendarioContainer');
+            if (calendarioContainer) {
+                calendarioContainer.style.flex = '1';
+                calendarioContainer.style.minHeight = '0';
+                calendarioContainer.style.display = 'flex';
+                calendarioContainer.style.flexDirection = 'column';
+                calendarioContainer.style.padding = '0';
+            }
+
+            var grade = document.querySelector('.tv-calendario-grade');
+            if (grade) {
+                grade.style.flex = '1';
+                grade.style.minHeight = '0';
+                grade.style.gap = '2px';
+                grade.style.padding = '2px';
+                grade.style.gridTemplateColumns = 'repeat(6, 1fr)';
+                grade.style.width = '100%';
+                grade.style.margin = '0';
+                grade.style.maxWidth = '100%';
+            }
+
+            document.querySelectorAll('.tv-sidebar-left, .tv-sidebar-right').forEach(function(el) {
+                el.style.minHeight = '0';
+                el.style.padding = '6px 10px';
+                el.style.borderRadius = '0';
+                el.style.flex = '1';
+                el.style.display = 'flex';
+                el.style.flexDirection = 'column';
+                el.style.background = 'var(--bg-body)';
+            });
+
+            document.querySelectorAll('.tv-sidebar-left').forEach(function(el) {
+                el.style.borderRadius = '6px 0 0 6px';
+            });
+
+            document.querySelectorAll('.tv-sidebar-right').forEach(function(el) {
+                el.style.borderRadius = '0 6px 6px 0';
+            });
+
+            document.querySelectorAll('.tv-dia-quadrado').forEach(function(el) {
+                el.style.minHeight = '0';
+                el.style.flex = '1';
+                el.style.padding = '4px 2px';
+                el.style.borderRadius = '4px';
+                el.style.border = '1px solid var(--border-color)';
+                el.style.display = 'flex';
+                el.style.flexDirection = 'column';
+                el.style.justifyContent = 'center';
+                el.style.alignItems = 'center';
+            });
+
+            document.querySelectorAll('.tv-dia-quadrado.vazio').forEach(function(el) {
+                el.style.minHeight = '0';
+                el.style.flex = '1';
+            });
+
+            // (número do dia, M/U/C, 3 quadradinhos e total têm tamanho próprio em cqw no CSS — acompanham o quadrado)
+
+            document.querySelectorAll('.tv-dia-quadrado .badge-producao').forEach(function(el) {
+                el.style.fontSize = cvh(30, 3.6, 57);
+                el.style.minWidth = cvh(40, 4, 70);
+                el.style.padding = '2px 10px';
+                el.style.marginTop = '1px';
+                el.style.borderRadius = '4px';
+            });
+
+            document.querySelectorAll('.tv-dia-quadrado .stats-pedidos').forEach(function(el) {
+                el.style.display = 'none';
+            });
+
+            document.querySelectorAll('.tv-dia-quadrado .status-geral').forEach(function(el) {
+                el.style.fontSize = cvh(12, 1.2, 21);
+                el.style.padding = '1px 6px';
+                el.style.marginTop = '0px';
+                el.style.borderRadius = '4px';
+            });
+
+            document.querySelectorAll('.tv-dia-quadrado .badge-status-dia').forEach(function(el) {
+                el.style.width = cvh(20, 2.4, 32);
+                el.style.height = cvh(20, 2.4, 32);
+                el.style.top = '3px';
+                el.style.right = '3px';
+            });
+
+            document.querySelectorAll('.tv-dia-semana').forEach(function(el) {
+                el.style.padding = '4px 2px';
+                el.style.fontSize = cvh(27, 3.3, 54);
+                el.style.borderRadius = '4px';
+                el.style.fontWeight = '700';
+            });
+
+            document.querySelectorAll('.tv-sidebar-item').forEach(function(el) {
+                el.style.padding = '8px 14px';
+                el.style.marginBottom = '2px';
+                el.style.borderRadius = '4px';
+                el.style.position = 'relative';
+            });
+
+            document.querySelectorAll('.tv-sidebar-item .item-id').forEach(function(el) {
+                el.style.fontSize = cvh(27, 3, 48);
+            });
+
+            document.querySelectorAll('.tv-sidebar-item .item-cliente').forEach(function(el) {
+                el.style.fontSize = cvh(24, 2.7, 45);
+            });
+
+            document.querySelectorAll('.tv-sidebar-item .item-muc').forEach(function(el) {
+                el.style.fontSize = cvh(21, 2.4, 36);
+            });
+
+            document.querySelectorAll('.tv-sidebar-item .item-vendedor').forEach(function(el) {
+                el.style.fontSize = cvh(19.5, 2.1, 33);
+                el.style.padding = '3px 21px';
+            });
+
+            document.querySelectorAll('.tv-sidebar-item .item-date').forEach(function(el) {
+                el.style.fontSize = cvh(16.5, 1.8, 30);
+            });
+
+            document.querySelectorAll('.tv-sidebar-title').forEach(function(el) {
+                el.style.fontSize = cvh(19.5, 2.25, 30);
+                el.style.paddingBottom = '4px';
+                el.style.marginBottom = '4px';
+            });
+
+            document.querySelectorAll('.tv-sidebar-scroll').forEach(function(el) {
+                el.style.flex = '1';
+                el.style.minHeight = '0';
+                el.style.overflowY = 'auto';
+                el.style.gap = '2px';
+            });
+
+            document.querySelectorAll('.tv-sidebar-footer').forEach(function(el) {
+                el.style.padding = '6px 10px';
+                el.style.paddingTop = '6px';
+                el.style.marginTop = '6px';
+                el.style.borderRadius = '4px';
+                el.style.flexShrink = '0';
+            });
+
+            document.querySelectorAll('.tv-sidebar-footer .total-number').forEach(function(el) {
+                el.style.fontSize = cvh(20, 2.4, 38);
+            });
+
+            document.querySelectorAll('.tv-sidebar-footer .total-label').forEach(function(el) {
+                el.style.fontSize = cvh(12, 1.4, 20);
+            });
+
+            // Cards do topo mais baixos em tela cheia: a altura que sobra vai pro calendário (números do dia maiores).
+            document.querySelectorAll('.tv-card').forEach(function(el) {
+                el.style.padding = '5px 16px';
+                el.style.borderRadius = '8px';
+                el.style.minHeight = '0';
+            });
+
+            document.querySelectorAll('.tv-card .card-number').forEach(function(el) {
+                el.style.fontSize = cvh(30, 3.3, 54);
+                el.style.lineHeight = '1';
+            });
+
+            document.querySelectorAll('.tv-card .card-label').forEach(function(el) {
+                el.style.fontSize = cvh(12, 1.4, 24);
+                el.style.marginBottom = '0px';
+            });
+
+            document.querySelectorAll('.tv-card .card-icon').forEach(function(el) {
+                el.style.fontSize = cvh(26, 3.2, 46);
+                el.style.opacity = '0.15';
+            });
+
+            document.querySelectorAll('.tv-title h1').forEach(function(el) {
+                el.style.fontSize = cvh(16, 2, 28);
+            });
+
+            document.querySelectorAll('.tv-datetime .time').forEach(function(el) {
+                el.style.fontSize = cvh(28, 4, 48);
+            });
+
+            document.querySelectorAll('.tv-datetime .date').forEach(function(el) {
+                el.style.fontSize = cvh(16, 2, 28);
+            });
+
+            // 📦 Faixa de separação da expedição (abaixo do calendário)
+            document.querySelectorAll('.tv-exp-faixa').forEach(function(el) {
+                el.style.marginTop = '4px';
+                el.style.padding = '6px 10px';
+                el.style.borderRadius = '6px';
+                el.style.flexShrink = '0';
+            });
+
+            document.querySelectorAll('.tv-exp-titulo').forEach(function(el) {
+                el.style.fontSize = cvh(17, 2, 30);
+                el.style.gap = '8px';
+            });
+
+            document.querySelectorAll('.tv-exp-titulo .badge-count').forEach(function(el) {
+                el.style.fontSize = cvh(15, 1.8, 26);
+                el.style.padding = '0 14px';
+            });
+
+            document.querySelectorAll('.tv-exp-titulo .exp-vazio').forEach(function(el) {
+                el.style.fontSize = cvh(14, 1.5, 24);
+            });
+
+            document.querySelectorAll('.tv-exp-lista').forEach(function(el) {
+                el.style.marginTop = '4px';
+                el.style.gap = '6px';
+            });
+
+            document.querySelectorAll('.tv-exp-card').forEach(function(el) {
+                el.style.padding = '4px 10px';
+            });
+
+            document.querySelectorAll('.tv-exp-card .exp-id').forEach(function(el) {
+                el.style.fontSize = cvh(22, 2.6, 40);
+            });
+
+            document.querySelectorAll('.tv-exp-card .exp-cliente').forEach(function(el) {
+                el.style.fontSize = cvh(18, 2.1, 34);
+            });
+
+            document.querySelectorAll('.tv-exp-card .exp-muc').forEach(function(el) {
+                el.style.fontSize = cvh(15, 1.8, 28);
+            });
+
+            document.querySelectorAll('.tv-exp-card .exp-vendedor').forEach(function(el) {
+                el.style.fontSize = cvh(13, 1.5, 24);
+                el.style.padding = '1px 14px';
+            });
+
+            document.querySelectorAll('.tv-exp-card .exp-espera').forEach(function(el) {
+                el.style.fontSize = cvh(12, 1.4, 22);
+            });
+
+            document.querySelectorAll('.tv-sidebar-item .item-status').forEach(function(el) {
+                el.style.fontSize = cvh(17, 1.9, 30);
+                el.style.padding = '1px 16px';
+            });
+
+            document.querySelectorAll('.tv-legendas').forEach(function(el) {
+                el.style.padding = '8px 16px';
+                el.style.marginTop = '4px';
+                el.style.fontSize = cvh(14, 1.6, 24);
+                el.style.gap = '12px';
+                el.style.borderRadius = '6px';
+                el.style.flexShrink = '0';
+            });
+
+            document.querySelectorAll('.tv-legenda-item .muc-label').forEach(function(el) {
+                el.style.fontSize = cvh(14, 1.6, 24);
+            });
+
+            document.querySelectorAll('.tv-footer').forEach(function(el) {
+                el.style.paddingTop = '6px';
+                el.style.marginTop = '6px';
+                el.style.fontSize = cvh(14, 1.6, 24);
+                el.style.flexShrink = '0';
+            });
+
+            document.querySelectorAll('.fullscreen-btn').forEach(function(el) {
+                el.style.width = cvh(28, 3, 40);
+                el.style.height = cvh(28, 3, 40);
+                el.style.fontSize = cvh(12, 1.4, 20);
+            });
+
+            // 🔔 O pop-up de "pedido concluído" NÃO é mais ajustado por
+            // aqui — ele agora é 100% responsivo via CSS (clamp com vh/vw
+            // no <style>), então se adapta sozinho tanto em tela cheia
+            // quanto no modo normal, sem depender desse JS.
+            var overlay = document.getElementById('overlayNotificacao');
+            if (overlay) {
+                overlay.style.background = 'rgba(0,0,0,0.7)';
+            }
+
+            var grade2 = document.querySelector('.tv-calendario-grade');
+            if (grade2) {
+                grade2.style.gridTemplateColumns = 'repeat(6, 1fr)';
+                grade2.style.width = '100%';
+                grade2.style.margin = '0';
+                grade2.style.maxWidth = '100%';
+            }
+
+            ajustando = false;
+        }
+
+        function restaurarTamanhoNormal() {
+            ajustando = false;
+            var container = document.querySelector('.tv-container');
+            var body = document.body;
+
+            body.style.padding = '24px';
+            body.style.margin = '';
+            body.style.overflow = '';
+
+            container.style.position = '';
+            container.style.top = '';
+            container.style.left = '';
+            container.style.transform = '';
+            container.style.transformOrigin = '';
+            container.style.width = '';
+            container.style.maxWidth = '1920px';
+            container.style.borderRadius = '';
+            container.style.padding = '28px 32px';
+            container.style.height = '';
+            container.style.overflow = '';
+            container.style.display = '';
+            container.style.flexDirection = '';
+
+            var mainLayout = document.querySelector('.tv-main-layout');
+            if (mainLayout) {
+                mainLayout.style.flex = '';
+                mainLayout.style.minHeight = '';
+                mainLayout.style.gap = '';
+                mainLayout.style.marginBottom = '';
+                mainLayout.style.gridTemplateColumns = '';
+                mainLayout.style.padding = '';
+                mainLayout.style.borderRadius = '';
+            }
+
+            var calendarioWrapper = document.querySelector('.tv-calendario-wrapper');
+            if (calendarioWrapper) {
+                calendarioWrapper.style.flex = '';
+                calendarioWrapper.style.minHeight = '';
+                calendarioWrapper.style.padding = '';
+                calendarioWrapper.style.overflow = '';
+                calendarioWrapper.style.background = '';
+                calendarioWrapper.style.borderRadius = '';
+            }
+
+            var calendarioContainer = document.getElementById('calendarioContainer');
+            if (calendarioContainer) {
+                calendarioContainer.style.flex = '';
+                calendarioContainer.style.minHeight = '';
+                calendarioContainer.style.display = '';
+                calendarioContainer.style.flexDirection = '';
+                calendarioContainer.style.padding = '';
+            }
+
+            var grade = document.querySelector('.tv-calendario-grade');
+            if (grade) {
+                grade.style.flex = '';
+                grade.style.minHeight = '';
+                grade.style.gap = '';
+                grade.style.padding = '';
+                grade.style.gridTemplateColumns = '';
+                grade.style.width = '';
+                grade.style.margin = '';
+                grade.style.maxWidth = '';
+            }
+
+            document.querySelectorAll('.tv-sidebar-left, .tv-sidebar-right').forEach(function(el) {
+                el.style.minHeight = '';
+                el.style.padding = '';
+                el.style.borderRadius = '';
+                el.style.flex = '';
+                el.style.display = '';
+                el.style.flexDirection = '';
+                el.style.background = '';
+            });
+
+            // O pop-up de "pedido concluído" não recebe mais estilo inline
+            // (é 100% CSS responsivo agora), então não há nada pra restaurar.
+
+            document.querySelectorAll('.tv-sidebar-item').forEach(function(el) {
+                el.style.position = '';
+            });
+
+            // Elementos da faixa de expedição que têm "tv-" no nome (o laço
+            // genérico mais abaixo pula esses) — limpa os estilos de tela cheia.
+            document.querySelectorAll('.tv-exp-faixa, .tv-exp-titulo, .tv-exp-lista, .tv-exp-card').forEach(function(el) {
+                el.style.marginTop = '';
+                el.style.padding = '';
+                el.style.borderRadius = '';
+                el.style.flexShrink = '';
+                el.style.fontSize = '';
+                el.style.gap = '';
+            });
+
+            document.querySelectorAll('[style]').forEach(function(el) {
+                if (el.id === 'calendarioContainer' || el.id === 'statusMsg') return;
+                if (el.classList.contains('tv-dia-quadrado')) {
+                    el.style.minHeight = '';
+                    el.style.flex = '';
+                    el.style.padding = '';
+                    el.style.borderRadius = '';
+                    el.style.border = '';
+                    el.style.display = '';
+                    el.style.flexDirection = '';
+                    el.style.justifyContent = '';
+                    el.style.alignItems = '';
+                    return;
+                }
+                var style = el.style;
+                var props = [
+                    'fontSize', 'minWidth', 'padding', 'minHeight',
+                    'gap', 'maxWidth', 'borderRadius', 'height', 'overflow',
+                    'marginTop', 'marginBottom', 'paddingTop', 'paddingBottom',
+                    'display', 'flexDirection', 'flexShrink', 'margin',
+                    'gridTemplateColumns', 'border', 'flex', 'justifyContent',
+                    'alignItems', 'lineHeight', 'width', 'opacity',
+                    'position', 'top', 'right', 'bottom', 'left'
+                ];
+                props.forEach(function(prop) {
+                    if (style[prop] && !el.className.includes('tv-')) {
+                        style[prop] = '';
+                    }
+                });
+            });
+
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        document.addEventListener('fullscreenchange', function() {
+            if (!document.fullscreenElement && isFullscreen) {
+                isFullscreen = false;
+                var btn = document.getElementById('fullscreenBtn');
+                if (btn) {
+                    btn.classList.remove('is-fullscreen');
+                    btn.querySelector('i').className = 'fas fa-expand';
+                }
+                restaurarTamanhoNormal();
+            }
+        });
+
+        var resizeTimeout2;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout2);
+            resizeTimeout2 = setTimeout(function() {
+                if (isFullscreen) {
+                    ajustarParaTelaCheia();
+                }
+            }, 300);
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F11') {
+                e.preventDefault();
+                toggleFullscreen();
+            }
+        });
+
+        window.toggleFullscreen = toggleFullscreen;
+        window.isFullscreen = isFullscreen;
+
+        // Tema fixo escuro (era alternável — botão removido a pedido).
+        document.documentElement.setAttribute('data-theme', 'dark');
+
+        // ============================================================
+        // CONFIGURAÇÃO DAS APIS
+        // ============================================================
+        var API_URL = 'api/api_proxy.php';
+        var API_PRODUCAO_URL = 'api/api_proxy_producao.php';
+
+        // ============================================================
+        // VARIÁVEIS GLOBAIS
+        // ============================================================
+        var anoAtual = new Date().getFullYear();
+        var mesAtual = new Date().getMonth();
+        var dadosProducao = {};
+        var pollingInterval = null;
+        var audioContext = null;
+        var notificacaoTimeout = null;
+        var bipInterval = null;
+        var notificacaoAtiva = false;
+
+        // 🔁 Fila e repetições do pop-up de "pedido concluído": cada pedido
+        // concluído aparece 1x instantâneo + 3x repetições a cada 1h de
+        // relógio (total 4x), sempre limitado ao dia da conclusão.
+        var filaNotificacoesConcluido = [];
+        var estadoRepeticoesConcluido = {};
+        var horariosRepeticaoAgendados = [];
+
+        var CAPACIDADE_MAXIMA = 50;
+        var CAPACIDADE_ALERTA = 35;
+        var CAPACIDADE_OK = 31;
+
+        // ============================================================
+        // RELÓGIO
+        // ============================================================
+        function atualizarRelogio() {
+            var now = new Date();
+            document.getElementById('tvDate').textContent = now.toLocaleDateString('pt-BR', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('tvTime').textContent = now.toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        setInterval(atualizarRelogio, 1000);
+        atualizarRelogio();
+
+        // ============================================================
+        // FUNÇÕES AUXILIARES
+        // ============================================================
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/[&<>]/g, function(m) {
+                return m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m;
+            });
+        }
+
+        function formatarDataHora(data) {
+            if (!data) return 'Nunca';
+            return new Date(data).toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function formatarDataHoraSimples(dataStr) {
+            if (!dataStr) return '';
+            try {
+                var d = new Date(dataStr);
+                if (isNaN(d.getTime())) return '';
+                return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit',
+                    minute: '2-digit' });
+            } catch (e) { return ''; }
+        }
+
+        function formatarDataAgendada(dataStr) {
+            if (!dataStr) return '';
+            var partes = dataStr.split('-');
+            if (partes.length !== 3) return '';
+            return partes[2] + '/' + partes[1] + '/' + partes[0];
+        }
+
+        // ============================================================
+        // ÁUDIO DE CONCLUSÃO - BIP CONTÍNUO POR 10 SEGUNDOS
+        // ============================================================
+        function iniciarBipConclusao(qtdBips) {
+            qtdBips = qtdBips || 3;
+            try {
+                if (!audioContext) {
+                    audioContext = new(window.AudioContext || window.webkitAudioContext)();
+                }
+
+                var intervalo = 800;
+
+                if (bipInterval) {
+                    clearInterval(bipInterval);
+                    bipInterval = null;
+                }
+
+                function tocarBip() {
+                    try {
+                        var osc = audioContext.createOscillator();
+                        var gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+
+                        osc.frequency.value = 880;
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.25, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+
+                        osc.start(audioContext.currentTime);
+                        osc.stop(audioContext.currentTime + 0.15);
+
+                        setTimeout(function() {
+                            try {
+                                var osc2 = audioContext.createOscillator();
+                                var gain2 = audioContext.createGain();
+                                osc2.connect(gain2);
+                                gain2.connect(audioContext.destination);
+                                osc2.frequency.value = 1100;
+                                osc2.type = 'sine';
+                                gain2.gain.setValueAtTime(0.2, audioContext.currentTime);
+                                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.12);
+                                osc2.start(audioContext.currentTime);
+                                osc2.stop(audioContext.currentTime + 0.12);
+                            } catch (e) {}
+                        }, 80);
+                    } catch (e) {}
+                }
+
+                tocarBip();
+                var tocados = 1;
+
+                if (qtdBips > 1) {
+                    bipInterval = setInterval(function() {
+                        tocarBip();
+                        tocados++;
+                        if (tocados >= qtdBips) {
+                            clearInterval(bipInterval);
+                            bipInterval = null;
+                        }
+                    }, intervalo);
+                }
+
+            } catch (e) {
+                console.log('🔇 Áudio não disponível:', e);
+            }
+        }
+
+        function pararBip() {
+            if (bipInterval) {
+                clearInterval(bipInterval);
+                bipInterval = null;
+            }
+        }
+
+        // ============================================================
+        // NOTIFICAÇÃO GRANDE - VISÍVEL NA TV (TAMANHO GIGANTE)
+        // ============================================================
+        // Pop-up de tela cheia usado pelos dois avisos: "pedido concluído"
+        // (10s, 3 bips) e "pedido separado" (expedição → produção: 5s, 2 bips).
+        var CONFIG_NOTIFICACAO = {
+            concluido: { classe: '', icone: '✅', mensagem: '🎉 PEDIDO CONCLUÍDO!', selo: '✔️ FINALIZADO', segundos: 10, bips: 3 },
+            separado: { classe: 'notif-separado', icone: '📦', mensagem: '📦 PEDIDO SEPARADO!', selo: '✔️ ENVIADO PARA A PRODUÇÃO', segundos: 5, bips: 2 }
+        };
+
+        function mostrarNotificacaoConcluido(pedido, tipo) {
+            var cfg = CONFIG_NOTIFICACAO[tipo] || CONFIG_NOTIFICACAO.concluido;
+            var notif = document.getElementById('notificacaoConcluido');
+            var overlay = document.getElementById('overlayNotificacao');
+
+            notif.classList.remove('notif-separado');
+            if (cfg.classe) notif.classList.add(cfg.classe);
+            document.getElementById('notifIcon').textContent = cfg.icone;
+            document.getElementById('notifMensagem').textContent = cfg.mensagem;
+            var vagaPedido = tipo === 'separado' ? '' : vagaConclusao(pedido);
+            document.getElementById('notifBadge').textContent = cfg.selo + (vagaPedido ? '  •  📍 ' + vagaPedido.toUpperCase() : '');
+
+            if (notif) {
+                notif.classList.remove('active', 'fade-out');
+                notif.style.display = 'none';
+            }
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+
+            if (notificacaoTimeout) {
+                clearTimeout(notificacaoTimeout);
+                notificacaoTimeout = null;
+            }
+
+            pararBip();
+
+            // Atualiza os dados
+            document.getElementById('notifPedidoId').textContent = '#' + escapeHtml(pedido.id);
+            document.getElementById('notifCliente').textContent = escapeHtml(pedido.cliente);
+
+            // Atualiza os MUC
+            var m = pedido.m || 0;
+            var u = pedido.u || 0;
+            var c = pedido.c || 0;
+            var total = m + u + c;
+            document.getElementById('notifMucDetalhes').innerHTML =
+                '<span class="m">M: ' + m + '</span>' +
+                '<span class="u">U: ' + u + '</span>' +
+                '<span class="c">C: ' + c + '</span>' +
+                '<span class="total">🏭 TOTAL: ' + total + '</span>';
+
+            // Atualiza o VENDEDOR (tag dourada)
+            var vendedor = pedido.vendedor || 'NÃO INFORMADO';
+            document.getElementById('notifVendedor').textContent = '👤 VENDEDOR: ' + vendedor;
+
+            // Mostra o overlay primeiro
+            if (overlay) {
+                overlay.style.display = 'block';
+                overlay.style.opacity = '0';
+                setTimeout(function() {
+                    overlay.style.opacity = '1';
+                }, 50);
+            }
+
+            // Depois mostra a notificação
+            var notif = document.getElementById('notificacaoConcluido');
+            notif.style.display = 'flex';
+            notif.classList.remove('fade-out');
+            notif.classList.add('active');
+
+            notificacaoAtiva = true;
+
+            iniciarBipConclusao(cfg.bips);
+
+            var timerBar = document.getElementById('notifTimerBar');
+            timerBar.style.animation = 'none';
+            void timerBar.offsetWidth;
+            timerBar.style.animation = 'timerBar ' + cfg.segundos + 's linear forwards';
+
+            var contador = document.getElementById('notifContador');
+            var segundosRestantes = cfg.segundos;
+
+            function atualizarContador() {
+                segundosRestantes--;
+                if (segundosRestantes > 0) {
+                    contador.textContent = segundosRestantes + 's';
+                } else {
+                    contador.textContent = '0s';
+                }
+            }
+
+            contador.textContent = cfg.segundos + 's';
+            var contadorInterval = setInterval(function() {
+                atualizarContador();
+                if (segundosRestantes <= 0) {
+                    clearInterval(contadorInterval);
+                }
+            }, 1000);
+
+            notificacaoTimeout = setTimeout(function() {
+                notif.classList.remove('active');
+                notif.classList.add('fade-out');
+                notificacaoAtiva = false;
+
+                // Esconde o overlay também
+                if (overlay) {
+                    overlay.style.opacity = '0';
+                    setTimeout(function() {
+                        overlay.style.display = 'none';
+                    }, 500);
+                }
+
+                pararBip();
+
+                setTimeout(function() {
+                    notif.style.display = 'none';
+                    notif.classList.remove('fade-out');
+
+                    // 🔁 Só libera a fila depois que o pop-up atual sumiu de
+                    // vez da tela (evita o próximo "brigar" com o fade-out
+                    // e o bipe do anterior). Se tiver outro esperando (ex:
+                    // 2 pedidos concluídos ao mesmo tempo), mostra agora.
+                    processarFilaNotificacoesConcluido();
+                }, 500);
+
+                clearInterval(contadorInterval);
+            }, cfg.segundos * 1000);
+        }
+
+        // ============================================================
+        // DETECTAR NOVOS CONCLUÍDOS
+        // ============================================================
+        function detectarNovosConcluidos(dadosAntigos, dadosNovos) {
+            var concluidosAntigos = new Set();
+            var novosConcluidos = [];
+
+            for (var dataStr in dadosAntigos) {
+                for (var i = 0; i < dadosAntigos[dataStr].length; i++) {
+                    var pedido = dadosAntigos[dataStr][i];
+                    if (pedido.status === 'CONCLUIDO') {
+                        concluidosAntigos.add(pedido.id + '-' + pedido.cliente);
+                    }
+                }
+            }
+
+            // 🔁 Agora coleta TODOS os pedidos que ficaram concluídos neste
+            // ciclo (antes só pegava o primeiro e ignorava o resto quando
+            // 2 pedidos eram concluídos ao mesmo tempo).
+            for (var dataStr2 in dadosNovos) {
+                for (var j = 0; j < dadosNovos[dataStr2].length; j++) {
+                    var pedido2 = dadosNovos[dataStr2][j];
+                    if (pedido2.status === 'CONCLUIDO') {
+                        var key = pedido2.id + '-' + pedido2.cliente;
+                        if (!concluidosAntigos.has(key)) {
+                            novosConcluidos.push(pedido2);
+                        }
+                    }
+                }
+            }
+            return novosConcluidos;
+        }
+
+        // ============================================================
+        // FILA DO POP-UP + REPETIÇÃO A CADA 1H (até 4x no dia da conclusão)
+        // ============================================================
+
+        // Enfileira um pedido para exibir o pop-up; se já tiver um pop-up
+        // na tela, espera ele sair antes de mostrar o próximo.
+        function enfileirarNotificacaoConcluido(pedido) {
+            filaNotificacoesConcluido.push({ pedido: pedido, tipo: 'concluido' });
+            processarFilaNotificacoesConcluido();
+        }
+
+        // "Pedido separado": sem repetições (diferente do concluído, que
+        // reaparece 3x a cada 1h) — aparece uma única vez.
+        function enfileirarNotificacaoSeparado(pedido) {
+            filaNotificacoesConcluido.push({ pedido: pedido, tipo: 'separado' });
+            processarFilaNotificacoesConcluido();
+        }
+
+        function processarFilaNotificacoesConcluido() {
+            if (notificacaoAtiva) return;
+            if (filaNotificacoesConcluido.length === 0) return;
+            var proximo = filaNotificacoesConcluido.shift();
+            mostrarNotificacaoConcluido(proximo.pedido, proximo.tipo);
+        }
+
+        // Pedido que estava em EXPEDICAO no ciclo anterior e agora está em
+        // PRODUZINDO = foi separado (tanto pelo link público quanto pela
+        // troca manual no producao.html). Compara por producao_id (único).
+        function detectarNovosSeparados(dadosAntigos, dadosNovos) {
+            var emExpedicaoAntes = {};
+            var separados = [];
+
+            for (var dataStr in dadosAntigos) {
+                for (var i = 0; i < dadosAntigos[dataStr].length; i++) {
+                    var antigo = dadosAntigos[dataStr][i];
+                    if (antigo.status === 'EXPEDICAO') emExpedicaoAntes[antigo.producao_id] = true;
+                }
+            }
+
+            for (var dataStr2 in dadosNovos) {
+                for (var j = 0; j < dadosNovos[dataStr2].length; j++) {
+                    var novo = dadosNovos[dataStr2][j];
+                    if (novo.status === 'PRODUZINDO' && emExpedicaoAntes[novo.producao_id]) separados.push(novo);
+                }
+            }
+            return separados;
+        }
+
+        function chaveConcluido(pedido) {
+            return pedido.id + '-' + pedido.cliente;
+        }
+
+        function formatarDiaLocal(data) {
+            var y = data.getFullYear();
+            var m = String(data.getMonth() + 1).padStart(2, '0');
+            var d = String(data.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + d;
+        }
+
+        // Se por acaso o horário calculado pra repetição de 1h coincidir
+        // com o de outro pedido, desloca 1 minuto (e mais 1, se precisar)
+        // até achar um horário livre — assim não competem na mesma hora.
+        function resolverConflitoHorarioRepeticao(horario) {
+            while (horariosRepeticaoAgendados.indexOf(horario) !== -1) {
+                horario += 60 * 1000;
+            }
+            return horario;
+        }
+
+        // Chamado quando um pedido é detectado como recém-concluído: mostra
+        // o pop-up instantâneo (1ª vez) e agenda a 1ª das 3 repetições.
+        function registrarNovoConcluido(pedido) {
+            var key = chaveConcluido(pedido);
+            var agora = new Date();
+
+            estadoRepeticoesConcluido[key] = {
+                contagem: 1,
+                diaConclusao: formatarDiaLocal(agora)
+            };
+
+            enfileirarNotificacaoConcluido(pedido);
+            agendarProximaRepeticaoConcluido(pedido, key, agora.getTime());
+        }
+
+        // Agenda a próxima exibição (1h depois da exibição anterior). Ao
+        // completar 4 exibições no total (1 instantânea + 3 repetições) ou
+        // ao cruzar para o dia seguinte, para de agendar.
+        function agendarProximaRepeticaoConcluido(pedido, key, horarioBase) {
+            var estado = estadoRepeticoesConcluido[key];
+            if (!estado || estado.contagem >= 4) return;
+
+            var UMA_HORA = 60 * 60 * 1000;
+            var horarioAlvo = resolverConflitoHorarioRepeticao(horarioBase + UMA_HORA);
+
+            // As repetições só valem no dia da conclusão. Se a próxima
+            // repetição já cairia no dia seguinte, não exibe mais.
+            var diaAlvo = formatarDiaLocal(new Date(horarioAlvo));
+            if (diaAlvo !== estado.diaConclusao) return;
+
+            horariosRepeticaoAgendados.push(horarioAlvo);
+
+            var delay = Math.max(0, horarioAlvo - Date.now());
+            setTimeout(function() {
+                var idx = horariosRepeticaoAgendados.indexOf(horarioAlvo);
+                if (idx !== -1) horariosRepeticaoAgendados.splice(idx, 1);
+
+                estado.contagem++;
+                enfileirarNotificacaoConcluido(pedido);
+
+                // ⏱️ O contador de 1h zera e reinicia a partir desta exibição.
+                agendarProximaRepeticaoConcluido(pedido, key, horarioAlvo);
+            }, delay);
+        }
+
+        // ============================================================
+        // API FETCH
+        // ============================================================
+        async function apiProducaoFetch(route, options) {
+            options = options || {};
+            var url = API_PRODUCAO_URL + '?route=' + route;
+            var config = { headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, cache: 'no-store' };   // TV nunca mostra resposta velha do cache
+            for (var key in options) { config[key] = options[key]; }
+            // 20s de limite: sem isso uma conexão que "trava" deixa o painel em "Carregando..." pra sempre
+            var controle = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var relogio = null;
+            if (controle) {
+                config.signal = controle.signal;
+                relogio = setTimeout(function () { controle.abort(); }, 20000);
+            }
+            try {
+                var response = await fetch(url, config);
+                var data = await response.json();
+                if (data && data.error) throw new Error(data.error);
+                return data;
+            } catch (error) {
+                console.error('❌ Erro na API:', error);
+                throw error;
+            } finally {
+                if (relogio) clearTimeout(relogio);
+            }
+        }
+
+        // ============================================================
+        // CARREGAR DADOS
+        // ============================================================
+        async function carregarDadosDoBanco(primeiraVez) {
+            primeiraVez = primeiraVez !== undefined ? primeiraVez : true;
+            var statusDiv = document.getElementById('statusMsg');
+            if (primeiraVez) {
+                statusDiv.className = 'status-info loading';
+                statusDiv.innerHTML = '🔄 Carregando...';
+            }
+
+            try {
+                var producoes = await apiProducaoFetch('producoes');
+
+                if (producoes && producoes.length > 0) {
+                    var dadosNovos = {};
+                    for (var i = 0; i < producoes.length; i++) {
+                        var item = producoes[i];
+                        var dataStr = item.data_producao;
+                        if (!dadosNovos[dataStr]) dadosNovos[dataStr] = [];
+
+                        var statusHistory = [];
+                        try {
+                            if (item.status_history) {
+                                statusHistory = typeof item.status_history === 'string' ?
+                                    JSON.parse(item.status_history) : item.status_history;
+                            }
+                        } catch (e) { statusHistory = []; }
+
+                        dadosNovos[dataStr].push({
+                            id: item.id_pedido || '',
+                            cliente: item.cliente || '',
+                            m: item.montagem || 0,
+                            u: item.usinagem || 0,
+                            c: item.corte || 0,
+                            status: item.status || 'NAO_INICIADO',
+                            producao_id: item.id,
+                            created_at: item.created_at,
+                            updated_at: item.updated_at,
+                            status_history: statusHistory,
+                            created_by: item.created_by || 'SISTEMA',
+                            vendedor: item.vendedor || 'NÃO INFORMADO'
+                        });
+                    }
+
+                    // (em try/catch: um erro nos pop-ups não pode impedir a atualização dos dados — senão o painel fica
+                    // congelado com a lista antiga e pedido já concluído continua aparecendo como "em marcenaria")
+                    if (!primeiraVez && Object.keys(dadosProducao).length > 0) {
+                        try {
+                            var novos = detectarNovosConcluidos(dadosProducao, dadosNovos);
+                            for (var ni = 0; ni < novos.length; ni++) {
+                                registrarNovoConcluido(novos[ni]);
+                            }
+
+                            var separados = detectarNovosSeparados(dadosProducao, dadosNovos);
+                            for (var si = 0; si < separados.length; si++) {
+                                enfileirarNotificacaoSeparado(separados[si]);
+                            }
+                        } catch (ePop) { console.error('❌ Erro nos pop-ups (os dados seguem atualizando):', ePop); }
+                    }
+
+                    dadosProducao = dadosNovos;
+
+                    if (primeiraVez) {
+                        var total = producoes.length;
+                        statusDiv.className = 'status-info success';
+                        statusDiv.innerHTML = '✅ ' + Object.keys(dadosProducao).length + ' dias • ' + total + ' itens';
+                    }
+
+                    atualizarUltimaAtualizacao();
+                    atualizarDashboard();
+                    gerarCalendario();
+                    atualizarSidebars();
+                    atualizarFaixaExpedicao();
+
+                    // 🔁 Os dados atualizam sozinhos a cada 10s (polling) e
+                    // isso reconstrói o calendário do zero — o que apaga o
+                    // ajuste de fonte da tela cheia (ele só rodava 1x, ao
+                    // entrar em tela cheia). Sem isso, a cada atualização a
+                    // fonte voltava ao tamanho padrão enquanto o quadrado
+                    // continuava no tamanho ajustado, descasando os dois.
+                    if (isFullscreen) {
+                        ajustarParaTelaCheia();
+                    }
+
+                    return true;
+                } else {
+                    if (primeiraVez) {
+                        statusDiv.className = 'status-info info';
+                        statusDiv.innerHTML = '📂 Nenhum dado';
+                    }
+                    gerarCalendarioVazio();
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ Erro:', error);
+                if (primeiraVez) {
+                    statusDiv.className = 'status-info error';
+                    statusDiv.innerHTML = '❌ Erro ao carregar';
+                    gerarCalendarioVazio();
+                }
+                // (nos ciclos do polling, uma falha de rede passageira mantém o que já está na tela)
+                return false;
+            }
+        }
+
+        // ============================================================
+        // DADOS DO MÊS
+        // ============================================================
+        function getDadosDoMes() {
+            var stats = { totalPedidos: 0, concluido: 0, produzindo: 0, expedicao: 0 };
+
+            for (var dataStr in dadosProducao) {
+                var partes = dataStr.split('-');
+                var ano = parseInt(partes[0]);
+                var mes = parseInt(partes[1]);
+                var doMesAtual = (ano === anoAtual && mes === (mesAtual + 1));
+                var pedidos = dadosProducao[dataStr];
+
+                for (var i = 0; i < pedidos.length; i++) {
+                    var p = pedidos[i];
+
+                    if (doMesAtual) {
+                        stats.totalPedidos++;
+                        if (p.status === 'CONCLUIDO') stats.concluido++;
+                    }
+
+                    // 🟡 "Produzindo" soma os pedidos deste mês + os pedidos
+                    // de meses anteriores que ficaram em aberto (ainda em
+                    // produção) quando o mês virou — ex: pedido de 31/08 que
+                    // não foi concluído continua contando em 01/09. Assim
+                    // que o pedido é concluído ele sai sozinho dessa conta,
+                    // porque deixa de ter status PRODUZINDO.
+                    if (p.status === 'PRODUZINDO') stats.produzindo++;
+
+                    // 📦 "Expedição / Separação": pedidos esperando a expedição separar (de qualquer mês, como o Produzindo).
+                    if (p.status === 'EXPEDICAO') stats.expedicao++;
+                }
+            }
+            return stats;
+        }
+
+        // ============================================================
+        // DASHBOARD
+        // ============================================================
+        function atualizarDashboard() {
+            var s = getDadosDoMes();
+            document.getElementById('totalPedidos').textContent = s.totalPedidos;
+            document.getElementById('totalConcluido').textContent = s.concluido;
+            document.getElementById('totalProduzindo').textContent = s.produzindo;
+            document.getElementById('totalExpedicao').textContent = s.expedicao;
+        }
+
+        // ============================================================
+        // GERAR CALENDÁRIO - SEM DOMINGOS
+        // ============================================================
+        function gerarCalendario() {
+            var container = document.getElementById('calendarioContainer');
+            if (Object.keys(dadosProducao).length === 0) {
+                gerarCalendarioVazio();
+                return;
+            }
+
+            var hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            var ultimoDia = new Date(anoAtual, mesAtual + 1, 0);
+            var diasNoMes = ultimoDia.getDate();
+            var primeiroDia = new Date(anoAtual, mesAtual, 1);
+            var diaSemanaInicio = primeiroDia.getDay();
+
+            var diasSemana = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+
+            var startOffset = diaSemanaInicio === 0 ? 6 : diaSemanaInicio - 1;
+
+            // Conta quantos dias do mes realmente aparecem no grid (domingo
+            // fica de fora) para saber quantas LINHAS de semana existem.
+            var diasValidos = 0;
+            for (var d = 1; d <= diasNoMes; d++) {
+                if (new Date(anoAtual, mesAtual, d).getDay() !== 0) diasValidos++;
+            }
+            var numLinhasSemana = Math.ceil((startOffset + diasValidos) / 6);
+
+            // 🔲 LINHAS DO GRID PROPORCIONAIS AO ESPAÇO DISPONÍVEL
+            // Antes só as colunas eram "repeat(6, 1fr)" — as linhas ficavam
+            // do tamanho do conteúdo (auto), então quando a fonte crescia no
+            // modo tela cheia o quadrado não acompanhava e o texto vazava
+            // pra fora. Com "minmax(0, 1fr)" em cada linha, o quadrado
+            // sempre ocupa sua fatia igual da altura disponível — cresce ou
+            // encolhe junto com o espaço da tela, igual já acontece nas
+            // colunas.
+            var gridRows = 'auto repeat(' + numLinhasSemana + ', minmax(0, 1fr))';
+
+            var html = '<div class="tv-calendario-grade" style="grid-template-columns: repeat(6, 1fr);grid-template-rows: ' + gridRows + ';flex:1;min-height:0;width:100%;margin:0;">';
+
+            for (var i = 0; i < 6; i++) {
+                html += '<div class="tv-dia-semana">' + diasSemana[i] + '</div>';
+            }
+
+            for (var j = 0; j < startOffset; j++) {
+                html += '<div class="tv-dia-quadrado vazio"></div>';
+            }
+
+            for (var dia = 1; dia <= diasNoMes; dia++) {
+                var dataObj = new Date(anoAtual, mesAtual, dia);
+                var diaSemana = dataObj.getDay();
+
+                if (diaSemana === 0) {
+                    continue;
+                }
+
+                var dataStr = anoAtual + '-' + String(mesAtual + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
+                var pedidos = dadosProducao[dataStr] || [];
+                var totalM = 0, totalU = 0, totalC = 0;
+                for (var l = 0; l < pedidos.length; l++) {
+                    var p = pedidos[l];
+                    totalM += p.m || 0;
+                    totalU += p.u || 0;
+                    totalC += p.c || 0;
+                }
+                var totalGeral = totalM + totalU + totalC;
+
+                // Contagens do dia pro quadrado:
+                //  📦 PEDIDOS esperando separação na expedição | 🏭 SERVIÇOS produzindo na marcenaria |
+                //  ✅ SERVIÇOS já concluídos na marcenaria | total = todos os serviços do dia (M+U+C).
+                var pedSep = 0, servProd = 0, servConc = 0;
+                for (var q = 0; q < pedidos.length; q++) {
+                    var stq = pedidos[q].status;
+                    if (stq === 'EXPEDICAO') pedSep++;
+                    else if (stq === 'PRODUZINDO') servProd += (pedidos[q].m || 0) + (pedidos[q].u || 0) + (pedidos[q].c || 0);
+                    else if (stq === 'CONCLUIDO') servConc += (pedidos[q].m || 0) + (pedidos[q].u || 0) + (pedidos[q].c || 0);
+                }
+
+                var statusClass = 'ok', statusLabel = '✅ OK';
+                if (totalGeral > CAPACIDADE_MAXIMA) { statusClass = 'sobrecarga'; statusLabel = '⚠️ SOBRECARGA!'; }
+                else if (totalGeral > CAPACIDADE_ALERTA) { statusClass = 'alerta'; statusLabel = '⚡ Alerta'; }
+                else if (totalGeral > CAPACIDADE_OK) { statusClass = 'alerta'; statusLabel = '⚠️ Atenção'; }
+
+                var estiloDia = dataObj.getTime() === hoje.getTime() ?
+                    'border-color: var(--accent); border-width: 2px;' : '';
+
+                html += '<div class="tv-dia-quadrado ' + (pedidos.length === 0 ? 'vazio' : '') +
+                    '" style="' + estiloDia + '">';
+                html += '<div class="numero-dia">' + dia + '</div>';
+                if (pedidos.length > 0) {
+                    var iconeStatus = statusClass === 'sobrecarga' ? '⚠️' : (statusClass === 'alerta' ? '⚡' : '✅');
+                    html += '<div class="muc-lado"><span class="m"><i class="l">M</i>' + totalM + '</span><span class="u"><i class="l">U</i>' + totalU + '</span><span class="c"><i class="l">C</i>' + totalC + '</span></div>';
+                    html += '<div class="linha-trio">' +
+                        '<div class="trio">' +
+                            '<div class="quad sep' + (pedSep ? '' : ' zero') + '" title="Pedidos esperando separação na expedição"><span class="ic">📦</span><span class="n">' + pedSep + '</span></div>' +
+                            '<div class="divisor"></div>' +
+                            '<div class="quad prod' + (servProd ? '' : ' zero') + '" title="Serviços sendo produzidos na marcenaria"><span class="ic">🏭</span><span class="n">' + servProd + '</span></div>' +
+                            '<div class="divisor"></div>' +
+                            '<div class="quad conc' + (servConc ? '' : ' zero') + '" title="Serviços já concluídos na marcenaria"><span class="ic">✅</span><span class="n">' + servConc + '</span></div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="linha-fina"></div>' +
+                    '<div class="total-dia ' + statusClass + '" title="Total de serviços do dia — ' + statusLabel + '">' + totalGeral + '<small>' + iconeStatus + '</small></div>';
+                }
+                html += '</div>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function gerarCalendarioVazio() {
+            document.getElementById('calendarioContainer').innerHTML =
+                '<div style="display:flex;flex:1;align-items:center;justify-content:center;color:var(--text-secondary);opacity:0.5;font-size:24px;">📂 Nenhum dado carregado</div>';
+        }
+
+        // ============================================================
+        // SIDEBARS - COM TAG DOURADA DO VENDEDOR
+        // ============================================================
+        function atualizarSidebars() {
+            var hoje = new Date();
+            hoje.setHours(0, 0, 0, 0); // Zera as horas para comparar só a data
+    
+            var tresDiasAtras = new Date(hoje);
+            tresDiasAtras.setDate(tresDiasAtras.getDate() - 3);
+
+            // ---- PRODUÇÃO DO DIA ----
+            var listaProd = document.getElementById('listaProducaoDia');
+            var prodHtml = '',
+                prodCount = 0;
+            var totalProdM = 0,
+                totalProdU = 0,
+                totalProdC = 0;
+
+            var pedidosEmProducao = [];
+    
+            for (var dataStr in dadosProducao) {
+                var partes = dataStr.split('-');
+                var ano = parseInt(partes[0]);
+                var mes = parseInt(partes[1]) - 1; // Mês começa em 0 no JS
+                var dia = parseInt(partes[2]);
+                var dataObj = new Date(ano, mes, dia); // Isso cria a data com hora 00:00:00
+                dataObj.setHours(0, 0, 0, 0);
+        
+                // Entra na lista se a data é hoje ou passada (comparando só a data)
+                // OU se o pedido já foi separado pela expedição e está em produção
+                // — nesse caso a data agendada (mesmo futura) não esconde o card.
+                var dataJaChegou = dataObj <= hoje;
+                var pedidos = dadosProducao[dataStr];
+                for (var i = 0; i < pedidos.length; i++) {
+                    var p = pedidos[i];
+                    // Quem está em EXPEDICAO ainda não entrou na produção: aparece na
+                    // faixa de separação abaixo do calendário, não aqui.
+                    if (p.status === 'CONCLUIDO' || p.status === 'EXPEDICAO') continue;
+                    if (!dataJaChegou && !separadoEmProducao(p)) continue;
+
+                    pedidosEmProducao.push({
+                        pedido: p,
+                        dataPedido: dataStr
+                    });
+                }
+            }
+
+            // Ordena por data (mais antigo primeiro) e depois por ID
+            pedidosEmProducao.sort(function(a, b) {
+                if (a.dataPedido !== b.dataPedido) {
+                    return a.dataPedido.localeCompare(b.dataPedido);
+                }
+                return a.pedido.id.localeCompare(b.pedido.id);
+            });
+
+            if (pedidosEmProducao.length > 0) {
+                prodCount = pedidosEmProducao.length;
+                for (var j = 0; j < pedidosEmProducao.length; j++) {
+                    var item = pedidosEmProducao[j];
+                    var p = item.pedido;
+                    totalProdM += p.m || 0;
+                    totalProdU += p.u || 0;
+                    totalProdC += p.c || 0;
+            
+                    var chipStatus = p.status === 'PARADO' ? '<div class="item-status">⏸️ PARADO</div>' :
+                        p.status === 'PAUSADO' ? '<div class="item-status">⏹️ PAUSADO</div>' : '';
+
+                    prodHtml += '<div class="tv-sidebar-item">' +
+                        '<div class="item-header"><span class="item-id">#' + escapeHtml(p.id) + '</span></div>' +
+                        chipStatus +
+                        '<div class="item-cliente">' + escapeHtml(p.cliente) + '</div>' +
+                        '<div class="item-muc">M: <span class="m">' + p.m + '</span> | U: <span class="u">' + p.u + '</span> | C: <span class="c">' + p.c + '</span></div>' +
+                        '<div class="item-vendedor">👤 ' + escapeHtml(p.vendedor || 'NÃO INFORMADO') + '</div>' +
+                        '<div class="item-date">📅 ' + formatarDataAgendada(item.dataPedido) + '</div>' +
+                        '</div>';
+                }
+            } else {
+                prodHtml = '<div class="tv-sidebar-empty">✅ Nenhum pedido em produção</div>';
+            }
+            listaProd.innerHTML = prodHtml;
+            document.getElementById('prodDiaCount').textContent = prodCount;
+            document.getElementById('prodDiaM').textContent = totalProdM;
+            document.getElementById('prodDiaU').textContent = totalProdU;
+            document.getElementById('prodDiaC').textContent = totalProdC;
+
+            // ---- CONCLUÍDOS ÚLTIMOS 3 DIAS ----
+            var listaConc = document.getElementById('listaConcluidos');
+            var concHtml = '',
+                concCount = 0;
+            var totalConcM = 0,
+                totalConcU = 0,
+                totalConcC = 0;
+
+            for (var dataStr2 in dadosProducao) {
+                var partes2 = dataStr2.split('-');
+                var ano2 = parseInt(partes2[0]);
+                var mes2 = parseInt(partes2[1]) - 1;
+                var dia2 = parseInt(partes2[2]);
+                var dataObj2 = new Date(ano2, mes2, dia2);
+                dataObj2.setHours(0, 0, 0, 0);
+        
+                if (dataObj2 >= tresDiasAtras && dataObj2 <= hoje) {
+                    var pedidos2 = dadosProducao[dataStr2];
+                    for (var k = 0; k < pedidos2.length; k++) {
+                        var p2 = pedidos2[k];
+                        if (p2.status === 'CONCLUIDO') {
+                            concCount++;
+                            totalConcM += p2.m || 0;
+                            totalConcU += p2.u || 0;
+                            totalConcC += p2.c || 0;
+                            concHtml += '<div class="tv-sidebar-item">' +
+                                '<div class="item-header"><span class="item-id">#' + escapeHtml(p2.id) + '</span></div>' +
+                                '<div class="item-cliente">' + escapeHtml(p2.cliente) + '</div>' +
+                                '<div class="item-muc">M: <span class="m">' + p2.m + '</span> | U: <span class="u">' + p2.u + '</span> | C: <span class="c">' + p2.c + '</span></div>' +
+                                '<div class="item-vendedor">👤 ' + escapeHtml(p2.vendedor || 'NÃO INFORMADO') + '</div>' +
+                                '<div class="item-date">📅 ' + formatarDataHoraSimples(p2.updated_at || p2.created_at || dataStr2) + (vagaConclusao(p2) ? ' &nbsp;📍 ' + escapeHtml(vagaConclusao(p2)) : '') + '</div>' +
+                                '</div>';
+                        }
+                    }
+                }
+            }
+
+            if (!concHtml) {
+                concHtml = '<div class="tv-sidebar-empty">📭 Nenhum pedido concluído nos últimos 3 dias</div>';
+            }
+            listaConc.innerHTML = concHtml;
+            document.getElementById('concDiaCount').textContent = concCount;
+            document.getElementById('concDiaM').textContent = totalConcM;
+            document.getElementById('concDiaU').textContent = totalConcU;
+            document.getElementById('concDiaC').textContent = totalConcC;
+        }
+
+        // ============================================================
+        // FAIXA "PEDIDOS EM SEPARAÇÃO NA EXPEDIÇÃO" (abaixo do calendário)
+        // ============================================================
+        function vagaConclusao(p) {
+            var h = p.status_history || [];
+            for (var i = h.length - 1; i >= 0; i--) {
+                if (h[i].status === 'CONCLUIDO') return h[i].vaga || '';
+            }
+            return '';
+        }
+
+        function dataEntradaExpedicao(p) {
+            var h = p.status_history || [];
+            for (var i = h.length - 1; i >= 0; i--) {
+                if (h[i].status === 'EXPEDICAO') return h[i].data_hora;
+            }
+            return p.updated_at || p.created_at || '';
+        }
+
+        // Pedido que passou pela expedição e hoje está na produção (em andamento,
+        // parado ou pausado) — vale mesmo com data agendada no futuro.
+        function separadoEmProducao(p) {
+            if (p.status !== 'PRODUZINDO' && p.status !== 'PARADO' && p.status !== 'PAUSADO') return false;
+            var h = p.status_history || [];
+            for (var i = 0; i < h.length; i++) {
+                if (h[i].status === 'EXPEDICAO') return true;
+            }
+            return false;
+        }
+
+        function parseHoraServidor(s) {
+            var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s || ''));
+            return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : NaN;
+        }
+
+        function agoraBrasilMs() {
+            try {
+                var t = {};
+                new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date()).forEach(function(x) { t[x.type] = x.value; });
+                return Date.UTC(+t.year, +t.month - 1, +t.day, (+t.hour) % 24, +t.minute, +t.second);
+            } catch (e) {
+                var d = new Date();
+                return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+            }
+        }
+
+        function minutosUteis(ini, fim) {
+            if (!(fim > ini)) return 0;
+            var DIA = 86400000, H = 3600000, total = 0;
+            for (var d = Math.floor(ini / DIA) * DIA; d < fim; d += DIA) {
+                var dow = new Date(d).getUTCDay();   // 0 = domingo, 6 = sábado
+                if (dow === 0) continue;
+                var a = dow === 6 ? d + 9 * H : d;
+                var b = dow === 6 ? d + 13 * H : d + DIA;
+                var i2 = Math.max(a, ini), f2 = Math.min(b, fim);
+                if (f2 > i2) total += f2 - i2;
+            }
+            return total / 60000;
+        }
+
+        function formatarMinutos(min) {
+            min = Math.max(0, Math.round(min));
+            var h = Math.floor(min / 60), m = min % 60;
+            if (h === 0) return m + 'min';
+            return h + 'h' + (m ? ' ' + (m < 10 ? '0' : '') + m + 'min' : '');
+        }
+
+        function fmtHoraParede(ms) {
+            if (isNaN(ms)) return '';
+            var d = new Date(ms), p2 = function(n) { return (n < 10 ? '0' : '') + n; };
+            return p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
+        }
+
+        function atualizarFaixaExpedicao() {
+            var lista = document.getElementById('listaExpedicao');
+            if (!lista) return;
+
+            var emExpedicao = [];
+            for (var dataStr in dadosProducao) {
+                for (var i = 0; i < dadosProducao[dataStr].length; i++) {
+                    var p = dadosProducao[dataStr][i];
+                    if (p.status === 'EXPEDICAO') {
+                        emExpedicao.push({ pedido: p, dataPedido: dataStr, entrada: dataEntradaExpedicao(p) });
+                    }
+                }
+            }
+
+            // Tempo útil de cada um na expedição (a fila já sai do mais antigo pro mais novo)
+            var agoraMs = agoraBrasilMs();
+            for (var k = 0; k < emExpedicao.length; k++) {
+                var iniMs = parseHoraServidor(emExpedicao[k].entrada);
+                emExpedicao[k].iniMs = iniMs;
+                emExpedicao[k].uteis = isNaN(iniMs) ? 0 : minutosUteis(iniMs, agoraMs);
+            }
+
+            // Fila: quem espera há mais tempo (mais horas úteis) aparece primeiro
+            emExpedicao.sort(function(a, b) {
+                return b.uteis - a.uteis;
+            });
+
+            var html = '';
+            for (var j = 0; j < emExpedicao.length; j++) {
+                var ped = emExpedicao[j].pedido;
+                var it = emExpedicao[j];
+                var linhaEspera = '';
+                if (!isNaN(it.iniMs)) {
+                    linhaEspera = '<div class="exp-espera">⏱️ ' + formatarMinutos(it.uteis) + ' úteis • desde ' + fmtHoraParede(it.iniMs) + '</div>';
+                }
+                html += '<div class="tv-exp-card">' +
+                    '<div class="exp-id">#' + escapeHtml(ped.id) + '</div>' +
+                    '<div class="exp-cliente">' + escapeHtml(ped.cliente) + '</div>' +
+                    '<div class="exp-muc">M: <span class="m">' + ped.m + '</span> | U: <span class="u">' + ped.u + '</span> | C: <span class="c">' + ped.c + '</span></div>' +
+                    '<div class="exp-vendedor">👤 ' + escapeHtml(ped.vendedor || 'NÃO INFORMADO') + '</div>' +
+                    linhaEspera +
+                    '</div>';
+            }
+
+            lista.innerHTML = html;
+            document.getElementById('expCount').textContent = emExpedicao.length;
+            document.getElementById('expVazio').style.display = emExpedicao.length === 0 ? '' : 'none';
+        }
+
+        // ============================================================
+        // ATUALIZAR
+        // ============================================================
+        function atualizarUltimaAtualizacao() {
+            document.getElementById('ultimaAtualizacao').textContent = 'Última atualização: ' + formatarDataHora(new Date());
+        }
+
+        // ============================================================
+        // POLLING
+        // ============================================================
+        async function pollingInteligente() {
+            try {
+                await carregarDadosDoBanco(false);
+            } catch (error) {
+                console.error('❌ Polling error:', error);
+            }
+        }
+
+        // ============================================================
+        // INICIALIZAR
+        // ============================================================
+        async function init() {
+            console.log('🚀 Iniciando Painel de Produção - TV Profissional');
+
+            // Quando o painel roda dentro de um iframe (producao_tv.html da Empresa), avisa que já abriu: a tela de
+            // "Carregando" de fora some na hora, sem esperar o evento load (que depende de fonte/CDN lentos).
+            try {
+                if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'iframeReady' }, '*');
+            } catch (e) { /* sem iframe */ }
+
+            // 1ª carga com até 5 tentativas (3s, 6s, 9s...): aparelho novo/rede instável não fica com o painel vazio
+            var carregou = await carregarDadosDoBanco(true);
+            for (var tentativa = 1; !carregou && tentativa <= 5; tentativa++) {
+                console.warn('⏳ Tentando carregar de novo (' + tentativa + '/5)...');
+                await new Promise(function (r) { setTimeout(r, 3000 * tentativa); });
+                carregou = await carregarDadosDoBanco(true);
+            }
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(pollingInteligente, 10000);
+            console.log('✅ Polling iniciado (10s)');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+
+</body>
+</html>

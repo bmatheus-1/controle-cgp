@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard CGP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* ============================================================
+            VARIÁVEIS PADRÃO E RESET
+        ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F3B5C; 
+            --primary-dark: #0A2A42; 
+            --primary-light: #E8F0F8;
+            --secondary: #1B4F72;
+            --accent: #E67E22;
+            --bg-body: #F4F7FE; 
+            --bg-white: #FFFFFF;
+            --border: #E2E8F0;
+            --text-dark: #1B254B;
+            --text-muted: #A3AED0;
+            --text-light: #A3AED0;
+            
+            --success: #05CD99; 
+            --warning: #FFCE20; 
+            --danger: #EE5D50; 
+            --info: #4318FF;
+            --admin: #4318FF; 
+            --coordenador: #39B8FF; 
+            
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.02);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.08);
+            --record-color: #F59E0B;
+        }
+
+        html[data-theme="dark"] {
+            --bg-body: #0F172A;
+            --bg-white: #1E293B;
+            --text-dark: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-light: #64748B;
+            --border: #334155;
+            --primary-light: #1E293B;
+            
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.3);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.4);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* ============================================================
+            AJUSTES DE COR PARA O TEMA ESCURO
+            (fundos pastel claros que ficavam "estourados" no escuro e
+             textos que sumiam — agora usam versões translúcidas da
+             própria cor, legíveis nos dois temas)
+        ============================================================ */
+        html[data-theme="dark"] .icon-pend { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
+        html[data-theme="dark"] .icon-task { background: rgba(99, 102, 241, 0.20); color: #A5B4FC; }
+        html[data-theme="dark"] .icon-prod { background: rgba(148, 163, 184, 0.15); color: #CBD5E1; }
+        html[data-theme="dark"] .icon-terc { background: rgba(5, 205, 153, 0.15); color: #34D399; }
+
+        html[data-theme="dark"] .stat-record {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #FCD34D;
+        }
+        html[data-theme="dark"] .stat-record .record-mes,
+        html[data-theme="dark"] .stat-record .record-valor { color: #FDE68A; }
+
+        html[data-theme="dark"] .update-icon.success { background: rgba(5, 205, 153, 0.15); color: #34D399; }
+
+        html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #334155; }
+
+        body {
+            font-family: 'Inter', sans-serif; 
+            background-color: transparent; /* Puxa do iframe do parent */
+            color: var(--text-dark); 
+            -webkit-font-smoothing: antialiased;
+            padding: 20px;
+        }
+
+        /* ============================================================
+            ESTRUTURA DO DASHBOARD
+        ============================================================ */
+        .dashboard-content { max-width: 1600px; margin: 0 auto; height: 100%; overflow-y: auto; padding-bottom: 40px; }
+        .dash-toolbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+        .btn-tv {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 10px 20px; border: none; border-radius: 50px; cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff;
+            font-family: inherit; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(15, 59, 92, 0.25); transition: 0.2s;
+        }
+        .btn-tv:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 59, 92, 0.35); }
+        .btn-tv small { font-weight: 500; opacity: 0.8; font-size: 0.7rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px; }
+
+        .stat-card {
+            background: var(--bg-white); 
+            padding: 24px; 
+            border-radius: 20px; 
+            box-shadow: var(--shadow-sm); 
+            border-left: 6px solid var(--primary); 
+            display: flex; 
+            flex-direction: column;
+            position: relative;
+            transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-left-color: var(--accent); }
+        
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .card-info { display: flex; flex-direction: column; gap: 4px; }
+        .stat-card .number { font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--text-dark); letter-spacing: -1px; }
+        .stat-card h3 { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
+        
+        .icon-box { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .icon-pend { background: #FFF4E5; color: #F59E0B; }
+        .icon-task { background: #E9E3FF; color: #4318FF; }
+        .icon-prod { background: #F4F7FE; color: #A3AED0; }
+        .icon-terc { background: #E6F8F3; color: #05CD99; }
+        
+        .stat-subtitle { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-bottom: 16px; display: block; }
+        .stat-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 6px; }
+        .stat-metrics .m-item { background: var(--bg-body); padding: 8px; border-radius: 8px; text-align: center; font-size: 0.65rem; font-weight: 600; color: var(--text-muted); transition: 0.3s;}
+        .stat-metrics .m-item .m-valor { font-size: 1rem; font-weight: 800; color: var(--text-dark); display: block; margin-top: 2px; }
+        
+        .m-valor.danger { color: var(--danger); }
+        .m-valor.success { color: var(--success); }
+        .m-valor.warning { color: #F59E0B; }
+        .m-valor.info { color: var(--info); }
+        .m-valor.primary { color: var(--text-dark); }
+        .m-valor.purple { color: #8B5CF6; }
+
+        .stat-trend { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; padding: 10px 12px; background: var(--bg-body); border-radius: 8px; margin-top: 0; transition: 0.3s;}
+        .stat-trend .t-item { font-size: 0.65rem; color: var(--text-muted); text-align: center; font-weight: 600; }
+        .stat-trend .t-item .t-valor { font-weight: 800; color: var(--text-dark); font-size: 0.9rem; margin-top: 4px; }
+        .t-valor.positivo { color: var(--success); }
+        .t-valor.negativo { color: var(--danger); }
+        .t-valor.recorde { color: var(--record-color); animation: pulse-record 1.5s ease-in-out infinite; }
+
+        .stat-record { font-size: 0.65rem; text-align: center; margin-top: 8px; padding: 8px; background: #FEF3C7; border-radius: 8px; border: 1px dashed #F59E0B; color: #B45309; }
+        .stat-record .record-mes, .stat-record .record-valor { font-weight: 700; color: #92400E; }
+        
+        .stat-alerta-recorde { display: none; text-align: center; padding: 8px 10px; background: linear-gradient(135deg, #F59E0B, #FCD34D); color: #78350F; border-radius: 8px; font-weight: 700; font-size: 0.65rem; margin-top: 8px; animation: pulse-record-alert 1s ease-in-out infinite; border: 2px solid #F59E0B; }
+        .stat-alerta-recorde.show { display: block; }
+
+        @keyframes pulse-record-alert { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); } 50% { transform: scale(1.02); box-shadow: 0 0 20px 10px rgba(245, 158, 11, 0.15); } }
+        @keyframes pulse-record { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } }
+        
+        /* GRÁFICOS */
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .chart-container { background: var(--bg-white); padding: 24px; border-radius: 20px; box-shadow: var(--shadow-sm); height: 400px; display: flex; flex-direction: column; transition: 0.3s;}
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .chart-header h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); display: flex; flex-direction: column; }
+        .chart-filters { display: flex; background: var(--bg-body); border-radius: 8px; padding: 4px; border: 1px solid var(--border); transition: 0.3s;}
+        .chart-filters span { padding: 6px 12px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-radius: 6px; transition: 0.2s;}
+        .chart-filters span.active { background: var(--primary); color: white; }
+        .expand-btn { background: var(--bg-body); color: var(--text-muted); border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .expand-btn:hover { background: var(--primary); color: white; }
+        .chart-body { flex: 1; position: relative; }
+        .sem-dados-grafico { text-align: center; padding: 60px; color: var(--text-light); font-weight: 500;}
+
+        /* LISTAS */
+        .updates-section { display: block; background: var(--bg-white); border-radius: 20px; box-shadow: var(--shadow-sm); padding: 24px; transition: 0.3s;}
+        .updates-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .updates-section-header h2 { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); }
+        .updates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .updates-card { display: flex; flex-direction: column; }
+        .updates-card h3 { padding: 0 0 12px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
+        .updates-list { padding: 12px 0; max-height: 300px; overflow-y: auto; flex: 1; }
+        .update-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
+        .update-item:hover { transform: translateX(4px); }
+        .update-item-left { display: flex; align-items: center; gap: 14px; }
+        .update-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-body); color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; transition: 0.3s;}
+        .update-icon.success { background: #ECFDF5; color: var(--success); }
+        .update-title { font-weight: 600; font-size: 0.85rem; color: var(--text-dark); margin-bottom: 4px; }
+        .update-meta { font-size: 0.7rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;}
+        .update-arrow { padding: 4px 12px; font-size: 0.7rem; font-weight: 700; border-radius: 50px; background: var(--bg-body); color: var(--text-dark); transition: 0.3s;}
+        .update-item:hover .update-arrow { background: var(--info); color: white; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+
+        /* MODAIS */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 2000; animation: fadeIn 0.2s ease; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: var(--bg-white); padding: 32px; border-radius: 24px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .modal-close { position: absolute; top: 20px; right: 20px; background: var(--bg-body); border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .modal-close:hover { background: var(--danger-light); color: var(--danger); transform: scale(1.05); }
+
+        .modal-editar-producao { max-width: 550px; }
+        .modal-editar-producao h2 { font-size: 1.4rem; color: var(--text-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;}
+        .modal-editar-producao .form-row { display: grid; grid-template-columns: 90px 1fr 1fr 1fr 70px; gap: 12px; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+        .modal-editar-producao .form-row label { font-weight: 600; font-size: 0.8rem; color: var(--text-muted); }
+        .modal-editar-producao .form-row input { padding: 8px; border: 1px solid var(--border); border-radius: 8px; text-align: center; font-size: 0.85rem; font-family: inherit; transition: 0.2s; background: var(--bg-body); color: var(--text-dark);}
+        .modal-editar-producao .form-row input:focus { border-color: var(--admin); outline: none; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);}
+        .modal-editar-producao .form-row .total-mes { font-weight: 800; font-size: 0.9rem; color: var(--admin); text-align: right; background: var(--bg-body); padding: 6px; border-radius: 8px;}
+        .modal-editar-producao .btn-salvar-manual { margin-top: 24px; width: 100%; padding: 14px; background: linear-gradient(135deg, var(--admin), #6D28D9); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.2); }
+        .modal-editar-producao .btn-salvar-manual:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(139, 92, 246, 0.3); }
+        .modal-editar-producao .btn-reset-manual { margin-top: 12px; width: 100%; padding: 12px; background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 12px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.3s; }
+        .modal-editar-producao .btn-reset-manual:hover { background: var(--danger-light); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        @media(max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media(max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .updates-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-content">
+        <!-- ATALHO PARA O PAINEL DA TV DE GESTÃO (página pública, sem login) -->
+        <div class="dash-toolbar">
+            <button class="btn-tv" id="btnModoTV" onclick="abrirDashboardTV()" title="Abre o painel da TV de gestão em uma nova aba (não pede login)">
+                <i class="fas fa-tv"></i> Modo TV <small>(painel de gestão)</small>
+            </button>
+        </div>
+
+        <!-- 4 CARDS GRID -->
+        <div class="stats-grid">
+            <div class="stat-card" id="cardPendencias">
+                <div class="card-top">
+                    <div class="card-info">
+                        <div class="number" id="totalPendencias">--</div>
+                        <h3>PENDÊNCIAS</h3>
+                    </div>
+                    <div class="icon-box icon-pend"><i class="fas fa-clipboard-list"></i></div>
+                </div>
+                <div class="stat-subtitle" id="pendenciasSubtitle">Carregando...</div>
+                <div class="stat-metrics" id="pendenciasMetrics">
+                    <div class="m-item"><span class="m-valor danger" id="pendErros">0</span>Erros</div>
+                    <div class="m-item"><span class="m-valor" id="pendPercentualErro">0%</span>% Erros</div>
+                    <div class="m-item"><span class="m-valor info" id="pendTriagem">0</span>Triagem</div>
+                    <div class="m-item"><span class="m-valor purple" id="pendDocs">0</span>Documentação</div>
+                    <div class="m-item" style="grid-column: span 2;"><span class="m-valor primary" id="pendInfo">0</span>Informação</div>
+                </div>
+                <div class="stat-trend">
+                    <div class="t-item">🎯 Taxa de Erro<div class="t-valor" id="pendTaxaErro">--</div></div>
+                    <div class="t-item">📊 Total Geral<div class="t-valor" id="pendTotalGeral">--</div></div>
+                </div>
+            </div>
+            
+            <div class="stat-card" id="cardTarefas" onclick="abrirGerenciadorPedidos()" style="cursor:pointer;" title="Abrir o Gerenciar Pedidos">
+                <div class="card-top">
+                    <div class="card-info">
+                        <div class="number" id="totalAtivo">--</div>
+                        <h3>PEDIDOS</h3>
+                    </div>
+                    <div class="icon-box icon-task"><i class="fas fa-boxes-stacked"></i></div>
+                </div>
+                <div class="stat-subtitle" id="tarefasSubtitle">Em aberto, por fila</div>
+                <div class="stat-metrics" id="tarefasMetrics">
+                    <div class="m-item"><span class="m-valor">--</span>Carregando...</div>
+                </div>
+                <div class="stat-trend">
+                    <div class="t-item" title="Fila Marcenaria há mais de 2 dias, ou aguardando a separação da expedição há mais de 24h úteis">🔴 Atrasados<div class="t-valor" id="pedAtrasados">--</div></div>
+                    <div class="t-item" title="Pedidos com a sub-fila Instalação pela loja ainda em andamento">🏪 Instalação<div class="t-valor" id="pedInstalacao">--</div></div>
+                    <div class="t-item" title="Concluídos nos últimos 7 dias">✅ Concluídos 7d<div class="t-valor" id="pedConcluidos">--</div></div>
+                </div>
+            </div>
+            
+            <div class="stat-card" id="cardProducao">
+                <div class="card-top">
+                    <div class="card-info">
+                        <div class="number" id="prodTotalMes">0</div>
+                        <h3>PRODUÇÃO</h3>
+                    </div>
+                    <div class="icon-box icon-prod"><i class="fas fa-industry"></i></div>
+                </div>
+                <div class="stat-subtitle">Serviços no mês atual</div>
+                <div class="stat-metrics">
+                    <div class="m-item"><span class="m-valor info" id="prodMMes">0</span>Montagem (M)</div>
+                    <div class="m-item"><span class="m-valor purple" id="prodUMes">0</span>Usinagem (U)</div>
+                    <div class="m-item" style="grid-column: span 2;"><span class="m-valor warning" id="prodCMes">0</span>Corte (C)</div>
+                </div>
+                <div class="stat-trend">
+                    <div class="t-item">📈 Tendência<div class="t-valor" id="prodTendenciaValor">--</div></div>
+                    <div class="t-item">🎯 Atingimento<div class="t-valor" id="prodAtingimento">--</div></div>
+                    <div class="t-item">🏆 Recorde<div class="t-valor recorde" id="prodRecorde">--</div></div>
+                </div>
+                <div class="stat-record" id="prodRecordeInfo">
+                    📅 Maior mês: <span class="record-mes" id="prodRecordeMes">--</span> com <span class="record-valor" id="prodRecordeValor">--</span> serviços
+                </div>
+                <div class="stat-alerta-recorde" id="prodAlertaRecorde">
+                    🎉🏆 NOVO RECORDE! Mês atual superou o recorde histórico! 🏆🎉
+                </div>
+            </div>
+            
+            <div class="stat-card" id="cardTerceiros">
+                <div class="card-top">
+                    <div class="card-info">
+                        <div class="number" id="totalTerceiros">--</div>
+                        <h3>TERCEIROS</h3>
+                    </div>
+                    <div class="icon-box icon-terc"><i class="fas fa-handshake"></i></div>
+                </div>
+                <div class="stat-subtitle">Serviços em andamento</div>
+                <div class="stat-metrics" id="terceirosMetrics">
+                    <div class="m-item"><span class="m-valor" id="terceirosSolicitado">0</span>Solicitado</div>
+                    <div class="m-item"><span class="m-valor info" id="terceirosProducao">0</span>Produção</div>
+                    <div class="m-item"><span class="m-valor danger" id="terceirosAtrasado">0</span>Atrasado</div>
+                    <div class="m-item"><span class="m-valor success" id="terceirosPronto">0</span>Pronto</div>
+                </div>
+                <div class="stat-trend">
+                    <div class="t-item">📊 Total<div class="t-valor" id="terceirosTotal">0</div></div>
+                    <div class="t-item">✅ Concluídos<div class="t-valor" id="terceirosConcluidos">0</div></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CHARTS GRID -->
+        <div class="charts-grid">
+            <!-- GRÁFICO DE PENDÊNCIAS (NOVO) -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Evolução de Pendências 2026</h3>
+                    <div class="chart-filters" id="filter-pendencias">
+                        <span class="active" data-val="month">Mês</span>
+                        <span data-val="week">Semana</span>
+                        <span data-val="day">Diário</span>
+                    </div>
+                    <button class="expand-btn" id="expandPendenciasBtn"><i class="fas fa-expand"></i></button>
+                </div>
+                <div class="chart-body">
+                    <canvas id="pendenciasChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- GRÁFICO DE PRODUÇÃO -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Produção Mensal 2026</h3>
+                    <div class="chart-filters" id="filter-producao">
+                        <span class="active" data-val="month">Mês</span>
+                        <span data-val="week">Semana</span>
+                        <span data-val="day">Diário</span>
+                    </div>
+                    <button class="expand-btn" id="expandProducaoBtn"><i class="fas fa-expand"></i></button>
+                </div>
+                <div class="chart-body">
+                    <canvas id="producaoChart"></canvas>
+                </div>
+                <div id="semDadosProducao" class="sem-dados-grafico">Nenhum dado de produção cadastrado para os gráficos.</div>
+            </div>
+        </div>
+
+        <!-- LISTA / UPDATES -->
+        <div class="updates-section">
+            <div class="updates-section-header">
+                <h2>Últimas movimentações</h2>
+                <div class="chart-filters" id="filter-listas">
+                    <span class="active" data-val="month">Mês</span>
+                    <span data-val="week">Semana</span>
+                    <span data-val="day">Diário</span>
+                </div>
+            </div>
+            <div class="updates-grid">
+                <div class="updates-card">
+                    <h3>Pedidos em aberto (mais recentes)</h3>
+                    <div class="updates-list" id="ultimasAdicionadas"></div>
+                </div>
+                <div class="updates-card">
+                    <h3>Pedidos concluídos</h3>
+                    <div class="updates-list" id="ultimasConcluidas"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais Estruturais Reais -->
+    <div class="modal-overlay" id="modalEditarProducaoManual">
+        <div class="modal-content modal-editar-producao">
+            <button class="modal-close" onclick="fecharModal('modalEditarProducaoManual')"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-sliders-h" style="color:var(--admin);"></i> Configuração de Produção</h2>
+            <div id="formProducaoManual"></div>
+            <button class="btn-salvar-manual" id="btnSalvarProducaoManual"><i class="fas fa-save"></i> Salvar Gráfico</button>
+            <button class="btn-reset-manual" id="btnResetarProducaoManual"><i class="fas fa-undo"></i> Restaurar dados originais</button>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="expandModal">
+        <div class="modal-content" style="max-width: 90vw; height: 85vh; display: flex; flex-direction: column;">
+            <button class="modal-close" onclick="fecharModal('expandModal')"><i class="fas fa-times"></i></button>
+            <h2 id="expandModalTitle"></h2>
+            <div style="flex: 1; position: relative;"><canvas id="expandCanvas"></canvas></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURAÇÕES GLOBAIS E TEMA
+        // ============================================================
+        const API_URL = 'api/api_proxy.php';
+        const API_PRODUCAO_URL = 'api/api_proxy_producao.php';
+        const PRODUCAO_MANUAL_KEY = 'producao_manual_dados';
+
+        let currentUser = sessionStorage.getItem('USUARIO_ATUAL') || 'ADMIN';
+        const EH_ADMIN = sessionStorage.getItem('USUARIO_ROLE') === 'admin' || currentUser === 'ADMIN';
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        window.addEventListener('message', function(e) {
+            if (e.data && e.data.type === 'setTheme') {
+                document.documentElement.setAttribute('data-theme', e.data.theme);
+                // Reaplica as cores nos gráficos e redesenha, senão os
+                // textos/eixos ficam com a cor do tema anterior.
+                if (typeof aplicarTemaCharts === 'function') {
+                    aplicarTemaCharts();
+                    if (typeof rerenderizarCharts === 'function') rerenderizarCharts();
+                }
+            }
+            if (e.data && e.data.type === 'setUser') {
+                currentUser = e.data.user;
+            }
+        });
+
+        // ============================================================
+        // UTILITÁRIOS E COMUNICAÇÃO COM O PARENT
+        // ============================================================
+        function mostrarToast(mensagem, tipo = 'info') {
+            if (window.parent && typeof window.parent.mostrarToast === 'function') {
+                window.parent.mostrarToast(mensagem, tipo);
+            } else {
+                console.log(`[Toast ${tipo}] ${mensagem}`);
+            }
+        }
+
+        // Painel da TV de gestão: página PÚBLICA (sem login), aberta em nova aba para ir em tela cheia na TV.
+        function abrirDashboardTV() {
+            window.open(new URL('dashboard_tv.html', location.href).href, '_blank');
+        }
+
+        function carregarModuloExterno(modulo, titulo, arquivo) {
+            if (window.parent && typeof window.parent.carregarModulo === 'function') {
+                window.parent.carregarModulo(modulo, titulo, arquivo);
+            }
+        }
+
+        // Abre o Gerenciar Pedidos (pedidos.html) JÁ destacando o pedido clicado (o ?buscar= é lido no carregamento da tela).
+        // Pedido não tem "dono": todo mundo enxerga todos; quem pode mexer depende da fila.
+        function abrirPedidoNoGerenciador(id) {
+            carregarModuloExterno('gerenciar_pedidos', 'Gerenciar Pedidos', 'pedidos.html?usuario=' + encodeURIComponent(currentUser) + '&buscar=' + encodeURIComponent(id));
+        }
+        function abrirGerenciadorPedidos() {
+            carregarModuloExterno('gerenciar_pedidos', 'Gerenciar Pedidos', 'pedidos.html?usuario=' + encodeURIComponent(currentUser));
+        }
+
+        function escapeHtml(str) { return String(str||'').replace(/[&<>'"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' })[m]); }
+        function getElementSafe(id) { return document.getElementById(id); }
+        function setTextSafe(id, text) { const el = getElementSafe(id); if (el) el.textContent = text; }
+        function fecharModal(id) { const el = getElementSafe(id); if (el) el.classList.remove('active'); }
+
+        // ============================================================
+        // CHAMADAS DE API
+        // ============================================================
+        async function apiFetch(endpoint, options = {}) {
+            try {
+                const url = `${API_URL}?route=${endpoint}`;
+                const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Usuario': currentUser };
+                const config = { ...options, headers };
+                const res = await fetch(url, config);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data && data.error) throw new Error(data.error);
+                return data;
+            } catch (e) { console.error('API Error:', e); throw e; }
+        }
+
+        // Filas dos pedidos (api_filas.php) e situação da marcenaria/expedição (api_expedicao.php): só leitura aqui.
+        const API_FILAS_URL = 'api/api_filas.php';
+        const API_EXPEDICAO_URL = 'api/api_expedicao.php';
+        async function apiLeitura(base, rota) {
+            const res = await fetch(`${base}?route=${rota}`, { headers: { 'Accept': 'application/json', 'X-Usuario': currentUser } });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data && data.error) throw new Error(data.error);
+            return data;
+        }
+
+        // Regras de atraso (as mesmas do pedidos.html): Marcenaria > 2 dias na fila, ou estando nela a separação da
+        // expedição parada há mais de 24h ÚTEIS (domingo não conta; sábado só 9h às 13h; atraso justificado não conta).
+        const FILA_LIMITE_H = { marcenaria: 48 };
+        const EXPEDICAO_LIMITE_MIN = 24 * 60;
+        function horaServidorMs(s) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s || ''));
+            return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : NaN;
+        }
+        function agoraBrasilMs() {
+            try {
+                const t = {};
+                new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                    .formatToParts(new Date()).forEach(x => { t[x.type] = x.value; });
+                return Date.UTC(+t.year, +t.month - 1, +t.day, (+t.hour) % 24, +t.minute, +t.second);
+            } catch (e) { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()); }
+        }
+        function minutosUteis(ini, fim) {
+            if (!(fim > ini)) return 0;
+            const DIA = 86400000, H = 3600000;
+            let total = 0;
+            for (let d = Math.floor(ini / DIA) * DIA; d < fim; d += DIA) {
+                const dow = new Date(d).getUTCDay();
+                if (dow === 0) continue;
+                const a = dow === 6 ? d + 9 * H : d, b = dow === 6 ? d + 13 * H : d + DIA;
+                const i2 = Math.max(a, ini), f2 = Math.min(b, fim);
+                if (f2 > i2) total += f2 - i2;
+            }
+            return total / 60000;
+        }
+
+        // Pedidos + filas: devolve { pedidos, abertos, filas, principais, final, estados, situacoes, filaDe(t), nomeFila(chave), corFila(chave), atrasado(t) }
+        async function carregarContextoPedidos() {
+            const [tarefas, cfg, est, sit] = await Promise.all([
+                apiFetch('tarefas').catch(() => []),
+                apiLeitura(API_FILAS_URL, 'config').catch(() => null),
+                apiLeitura(API_FILAS_URL, 'estados').catch(() => null),
+                apiLeitura(API_EXPEDICAO_URL, 'marcenaria_situacoes').catch(() => null)
+            ]);
+            const pedidos = (tarefas || []).filter(t => t && t.tipo_tarefa === 'pedido' && t.status !== 'Arquivado');
+            const abertos = pedidos.filter(t => t.status !== 'Concluído');
+            const filas = (cfg && cfg.filas) || [];
+            const principais = filas.filter(f => f.tipo === 'principal' && parseInt(f.ativo, 10) === 1).sort((a, b) => (a.ordem - b.ordem) || (a.id - b.id));
+            let final = principais.find(f => f.chave === 'concluido_cgp');
+            final = final ? final.chave : (principais.length ? principais[principais.length - 1].chave : '');
+            const estados = {};
+            ((est && est.estados) || []).forEach(e => { estados[e.tarefa_id] = e; });
+            const situacoes = {};
+            ((sit && sit.situacoes) || []).forEach(x => { const k = String(x.id_pedido); if (!situacoes[k] || x.id > situacoes[k].id) situacoes[k] = x; });
+            const defFila = chave => filas.find(f => f.chave === chave);
+            const ctx = {
+                pedidos, abertos, filas, principais, final, estados, situacoes,
+                temFilas: principais.length > 0 && !!est,
+                // pedido antigo, ainda sem registro de fila: Produção (ou Concluído CGP se já concluído)
+                filaDe: t => { const e = estados[t.id]; return e ? e.fila_chave : (t.status === 'Concluído' ? (final || 'concluido_cgp') : 'producao'); },
+                nomeFila: chave => { const d = defFila(chave); return d ? d.nome : (chave || '—'); },
+                corFila: chave => { const d = defFila(chave); return d ? d.cor : '#64748B'; },
+                atrasado: t => {
+                    const e = estados[t.id];
+                    if (!e || t.status === 'Concluído') return false;
+                    const agora = agoraBrasilMs(), lim = FILA_LIMITE_H[e.fila_chave];
+                    const desde = horaServidorMs(e.fila_desde || e.atualizado_em);
+                    if (lim && !isNaN(desde) && (agora - desde) > lim * 3600000) return true;
+                    if (e.fila_chave === 'marcenaria' && sit && t.id_pedido) {
+                        const x = situacoes[String(t.id_pedido)];
+                        if (x && (x.status === 'EXPEDICAO' || x.status === 'NAO_INICIADO') && !x.justificado) {
+                            const ini = horaServidorMs(x.desde);
+                            if (!isNaN(ini) && minutosUteis(ini, agora) > EXPEDICAO_LIMITE_MIN) return true;
+                        }
+                    }
+                    return false;
+                }
+            };
+            return ctx;
+        }
+
+        async function apiProducaoFetch(endpoint, options = {}) {
+            try {
+                const url = `${API_PRODUCAO_URL}?route=${endpoint}`;
+                const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Usuario': currentUser };
+                const config = { ...options, headers };
+                const res = await fetch(url, config);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data && data.error) throw new Error(data.error);
+                return data;
+            } catch (e) { console.error('API Produção Error:', e); throw e; }
+        }
+
+        // ============================================================
+        // FUNÇÕES DE DATAS PARA OS FILTROS
+        // ============================================================
+        function isSameDay(date1, date2) {
+            return date1.getDate() === date2.getDate() && date1.getMonth() === date2.getMonth() && date1.getFullYear() === date2.getFullYear();
+        }
+        function isSameWeek(date1, date2) {
+            const getWeek = d => {
+                const date = new Date(d.getTime());
+                date.setHours(0, 0, 0, 0);
+                date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+                const week1 = new Date(date.getFullYear(), 0, 4);
+                return 1 + Math.round(((date.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+            }
+            return getWeek(date1) === getWeek(date2) && date1.getFullYear() === date2.getFullYear();
+        }
+        function isSameMonth(date1, date2) {
+            return date1.getMonth() === date2.getMonth() && date1.getFullYear() === date2.getFullYear();
+        }
+        function formatarDataHoraBR(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            if (isNaN(date.getTime())) return isoString;
+            return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ============================================================
+        // VARIÁVEIS DOS GRÁFICOS
+        // ============================================================
+        let pendenciasChart = null;
+        let producaoChart = null;
+        let expandChart = null;
+
+        // ------------------------------------------------------------
+        // Cores dos gráficos conforme o tema (claro/escuro)
+        // O Chart.js desenha em <canvas> e NÃO entende variáveis CSS
+        // (var(--...)), então caía sempre no cinza escuro padrão dele —
+        // que sumia no tema escuro. Aqui a gente lê o valor real da
+        // variável CSS e aplica no Chart.js.
+        // ------------------------------------------------------------
+        function cssVar(nome) {
+            return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+        }
+
+        function aplicarTemaCharts() {
+            if (typeof Chart === 'undefined') return;
+            var corTexto = cssVar('--text-dark') || '#1B254B';
+            var corSuave = cssVar('--text-muted') || '#A3AED0';
+            var corGrade = cssVar('--border') || '#E2E8F0';
+            Chart.defaults.color = corTexto;
+            Chart.defaults.borderColor = corGrade;
+            if (Chart.defaults.plugins && Chart.defaults.plugins.legend) {
+                Chart.defaults.plugins.legend.labels = Chart.defaults.plugins.legend.labels || {};
+                Chart.defaults.plugins.legend.labels.color = corTexto;
+            }
+            if (Chart.defaults.scale) {
+                Chart.defaults.scale.grid = Chart.defaults.scale.grid || {};
+                Chart.defaults.scale.grid.color = corGrade;
+                Chart.defaults.scale.ticks = Chart.defaults.scale.ticks || {};
+                Chart.defaults.scale.ticks.color = corSuave;
+            }
+        }
+
+        function rerenderizarCharts() {
+            var fPend = document.querySelector('#filter-pendencias span.active')?.getAttribute('data-val') || 'month';
+            var fProd = document.querySelector('#filter-producao span.active')?.getAttribute('data-val') || 'month';
+            if (typeof atualizarGraficoPendencias === 'function') atualizarGraficoPendencias(fPend);
+            if (typeof carregarDadosProducaoGrafico === 'function') carregarDadosProducaoGrafico(fProd);
+            if (expandChart) {
+                try {
+                    expandChart.options = Object.assign({}, expandChart.options);
+                    expandChart.update();
+                } catch (e) {}
+            }
+        }
+
+        // ============================================================
+        // DASHBOARD CARREGAMENTO PRINCIPAL
+        // ============================================================
+        async function carregarDashboard() {
+            try {
+                const [pendencias, ctxPedidos, terceiros] = await Promise.all([
+                    apiFetch('pendencias').catch(() => []),
+                    carregarContextoPedidos().catch(() => null),
+                    apiFetch('terceiros').catch(() => [])
+                ]);
+
+                // Pendências
+                const pends = pendencias || [];
+                const totalPends = pends.length;
+                setTextSafe('totalPendencias', totalPends);
+                
+                const erros = pends.filter(p => p.tipo_pendencia === 'ERRO').length;
+                const triagem = pends.filter(p => p.tipo_pendencia === 'TRIAGEM' || !p.tipo_pendencia).length;
+                const docs = pends.filter(p => p.tipo_pendencia === 'DOCUMENTACAO').length;
+                const info = pends.filter(p => p.tipo_pendencia === 'INFORMACAO').length;
+                
+                setTextSafe('pendErros', erros);
+                setTextSafe('pendTriagem', triagem);
+                setTextSafe('pendDocs', docs);
+                setTextSafe('pendInfo', info);
+                
+                const percentualErro = totalPends > 0 ? Math.round((erros / totalPends) * 100) : 0;
+                setTextSafe('pendPercentualErro', percentualErro + '%');
+                setTextSafe('pendTaxaErro', percentualErro + '%');
+                document.getElementById('pendTaxaErro').className = 't-valor ' + (percentualErro > 30 ? 'negativo' : 'positivo');
+                setTextSafe('pendTotalGeral', totalPends);
+                setTextSafe('pendenciasSubtitle', `📊 ${totalPends} pendência(s) no total`);
+                
+                // Pedidos (por fila — o Gerenciar Pedidos é a tela principal; tarefas pessoais não entram aqui)
+                if (ctxPedidos) {
+                    const ctx = ctxPedidos;
+                    setTextSafe('totalAtivo', ctx.abertos.length);
+
+                    const seteDias = Date.now() - 7 * 86400000;
+                    const concl = ctx.pedidos.filter(t => t.status === 'Concluído');
+                    setTextSafe('pedConcluidos', concl.filter(t => t.data_conclusao && new Date(t.data_conclusao).getTime() >= seteDias).length);
+
+                    // média de dias para concluir (pedidos concluídos nos últimos 30 dias)
+                    let soma = 0, qtd = 0;
+                    const trintaDias = Date.now() - 30 * 86400000;
+                    concl.forEach(t => {
+                        if (t.created_at && t.data_conclusao && new Date(t.data_conclusao).getTime() >= trintaDias) {
+                            const diff = (new Date(t.data_conclusao) - new Date(t.created_at)) / 86400000;
+                            if (diff > 0) { soma += diff; qtd++; }
+                        }
+                    });
+                    setTextSafe('tarefasSubtitle', `📋 ${ctx.abertos.length} em aberto` + (qtd ? ` • média de ${(soma / qtd).toFixed(1)} dias para concluir` : ''));
+
+                    const box = getElementSafe('tarefasMetrics');
+                    if (ctx.temFilas) {
+                        const porFila = {};
+                        let instalacao = 0, atrasados = 0;
+                        ctx.abertos.forEach(t => {
+                            const f = ctx.filaDe(t);
+                            porFila[f] = (porFila[f] || 0) + 1;
+                            const e = ctx.estados[t.id];
+                            if (e && e.subfila_chave === 'instalacao_loja' && e.subfila_status !== 'concluida') instalacao++;
+                            if (ctx.atrasado(t)) atrasados++;
+                        });
+                        const etapas = ctx.principais.filter(f => f.chave !== ctx.final);
+                        const mostradas = etapas.length > 4 ? etapas.slice(0, 3) : etapas;
+                        const outras = etapas.length > 4 ? etapas.slice(3) : [];
+                        let h = mostradas.map(f => `<div class="m-item"><span class="m-valor" style="color:${escapeHtml(f.cor || 'inherit')}">${porFila[f.chave] || 0}</span>${escapeHtml(f.nome)}</div>`).join('');
+                        if (outras.length) h += `<div class="m-item"><span class="m-valor">${outras.reduce((n, f) => n + (porFila[f.chave] || 0), 0)}</span>Outras filas</div>`;
+                        if (box) box.innerHTML = h || '<div class="m-item"><span class="m-valor">0</span>Sem filas</div>';
+                        setTextSafe('pedAtrasados', atrasados);
+                        const elAtr = getElementSafe('pedAtrasados'); if (elAtr) elAtr.className = 't-valor ' + (atrasados > 0 ? 'negativo' : 'positivo');
+                        setTextSafe('pedInstalacao', instalacao);
+                    } else {
+                        // servidor das filas fora do ar: mostra pelo status do pedido
+                        const cont = s => ctx.abertos.filter(t => t.status === s).length;
+                        if (box) box.innerHTML = `<div class="m-item"><span class="m-valor info">${cont('Não iniciado')}</span>Não iniciados</div><div class="m-item"><span class="m-valor warning">${cont('Em Andamento')}</span>Em andamento</div><div class="m-item"><span class="m-valor purple">${cont('Pausado')}</span>Pausados</div>`;
+                        setTextSafe('pedAtrasados', '--');
+                        setTextSafe('pedInstalacao', '--');
+                    }
+                }
+                
+                // Terceiros
+                const tercs = terceiros || [];
+                setTextSafe('totalTerceiros', tercs.length);
+                
+                setTextSafe('terceirosSolicitado', tercs.filter(t => t.status === 'SOLICITADO').length);
+                setTextSafe('terceirosProducao', tercs.filter(t => t.status === 'EM_PRODUCAO' || t.status === 'PRODUZINDO').length);
+                setTextSafe('terceirosAtrasado', tercs.filter(t => t.status === 'ATRASADO').length);
+                setTextSafe('terceirosPronto', tercs.filter(t => t.status === 'PRONTO' || t.status === 'CONCLUIDO').length);
+                setTextSafe('terceirosTotal', tercs.length);
+                setTextSafe('terceirosConcluidos', tercs.filter(t => t.status === 'PRONTO' || t.status === 'CONCLUIDO').length);
+                
+                await carregarDadosProducaoCard();
+                
+            } catch (e) { console.error('Dashboard error:', e); }
+        }
+
+        async function carregarUltimasAtualizacoes(filtro = 'month') {
+            try {
+                const ctx = await carregarContextoPedidos();
+                const agora = new Date();
+
+                const filterFn = (t) => {
+                    const d = new Date(t.created_at || t.updated_at);
+                    if (filtro === 'month') return d.getFullYear() === agora.getFullYear();
+                    if (filtro === 'week') return isSameMonth(d, agora);
+                    if (filtro === 'day') return isSameWeek(d, agora);
+                    return true;
+                };
+
+                const tasks = ctx.pedidos.filter(filterFn);
+                const dataCriacao = t => new Date(t.created_at || t.updated_at).getTime() || 0;
+                const ativas = tasks.filter(t => t.status !== 'Concluído').sort((a, b) => dataCriacao(b) - dataCriacao(a)).slice(0, 15);
+                const concluidas = tasks.filter(t => t.status === 'Concluído').sort((a, b) => new Date(b.data_conclusao || b.updated_at) - new Date(a.data_conclusao || a.updated_at)).slice(0, 15);
+
+                const renderItem = (t, icon, isSuccess = false) => {
+                    const title = `${t.id_pedido || '?'} - ${t.nome_cliente || 'Sem cliente'}`;
+                    const fila = ctx.temFilas ? ctx.filaDe(t) : '';
+                    const chipFila = fila ? `<span style="font-weight:600;color:${escapeHtml(ctx.corFila(fila))};"><i class="fas fa-circle" style="font-size:.5rem;"></i> ${escapeHtml(ctx.nomeFila(fila))}</span>` : `<span style="font-weight:600;">${escapeHtml(t.status || '')}</span>`;
+                    const atr = (!isSuccess && ctx.temFilas && ctx.atrasado(t)) ? ' <span style="color:var(--danger);font-weight:700;">• 🔴 atrasado na fila</span>' : '';
+                    const quando = isSuccess ? (t.data_conclusao || t.updated_at || t.created_at) : t.created_at;
+                    return `<div class="update-item" onclick="abrirPedidoNoGerenciador('${t.id}')">
+                                <div class="update-item-left">
+                                    <div class="update-icon ${isSuccess ? 'success' : ''}">${icon}</div>
+                                    <div><div class="update-title">${escapeHtml(title)}</div>
+                                    <div class="update-meta">${chipFila} • ${formatarDataHoraBR(quando)}${atr}</div></div>
+                                </div>
+                                <div class="update-arrow"><i class="fas fa-chevron-right"></i></div>
+                            </div>`;
+                };
+
+                const vazio = '<div style="text-align:center; padding: 20px; color:var(--text-light);"><i class="fas fa-inbox" style="font-size:1.5rem; margin-bottom:10px;"></i><br>Nenhum dado</div>';
+                const adicionadasEl = getElementSafe('ultimasAdicionadas');
+                if (adicionadasEl) adicionadasEl.innerHTML = ativas.length ? ativas.map(t => renderItem(t, '<i class="fas fa-box"></i>')).join('') : vazio;
+
+                const concluidasEl = getElementSafe('ultimasConcluidas');
+                if (concluidasEl) concluidasEl.innerHTML = concluidas.length ? concluidas.map(t => renderItem(t, '<i class="fas fa-check"></i>', true)).join('') : vazio;
+            } catch (e) { console.error('Updates error:', e); }
+        }
+
+        // ============================================================
+        // GRÁFICOS
+        // ============================================================
+        async function atualizarGraficoPendencias(filtro = 'month') {
+            try {
+                const chartCanvas = document.getElementById('pendenciasChart');
+                if (!chartCanvas) return;
+                
+                const pendencias = await apiFetch('pendencias&ativo=all').catch(() => []);
+                const pendenciasValidas = (pendencias || []).filter(p => !isNaN(new Date(p.created_at).getTime()));
+                
+                if (pendenciasValidas.length === 0) {
+                    const ctx = chartCanvas.getContext('2d');
+                    ctx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+                    ctx.font = '16px Inter, sans-serif'; ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+                    ctx.fillText('📭 Nenhuma pendência válida', chartCanvas.width/2, chartCanvas.height/2);
+                    return;
+                }
+                
+                const agora = new Date();
+                const anoAtual = agora.getFullYear();
+                let labels = [], errosData = [], documentacaoData = [], triagemData = [], informacaoData = [];
+                
+                if (filtro === 'month') {
+                    labels = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                    errosData = new Array(12).fill(0); documentacaoData = new Array(12).fill(0); triagemData = new Array(12).fill(0); informacaoData = new Array(12).fill(0);
+                    
+                    pendenciasValidas.forEach(p => {
+                        const dataCriacao = new Date(p.created_at);
+                        if (dataCriacao.getFullYear() === anoAtual) {
+                            const mes = dataCriacao.getMonth();
+                            const tipo = p.tipo_pendencia || 'TRIAGEM';
+                            if (tipo === 'ERRO') errosData[mes]++;
+                            else if (tipo === 'DOCUMENTACAO') documentacaoData[mes]++;
+                            else if (tipo === 'TRIAGEM') triagemData[mes]++;
+                            else if (tipo === 'INFORMACAO') informacaoData[mes]++;
+                        }
+                    });
+                } else if (filtro === 'week') {
+                    labels = ['S1', 'S2', 'S3', 'S4', 'S5'];
+                    errosData = new Array(5).fill(0); documentacaoData = new Array(5).fill(0); triagemData = new Array(5).fill(0); informacaoData = new Array(5).fill(0);
+                    
+                    pendenciasValidas.forEach(p => {
+                        const dataCriacao = new Date(p.created_at);
+                        if (isSameMonth(dataCriacao, agora)) {
+                            const idx = Math.min(4, Math.floor((dataCriacao.getDate() - 1) / 7));
+                            const tipo = p.tipo_pendencia || 'TRIAGEM';
+                            if (tipo === 'ERRO') errosData[idx]++;
+                            else if (tipo === 'DOCUMENTACAO') documentacaoData[idx]++;
+                            else if (tipo === 'TRIAGEM') triagemData[idx]++;
+                            else if (tipo === 'INFORMACAO') informacaoData[idx]++;
+                        }
+                    });
+                } else if (filtro === 'day') {
+                    labels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                    errosData = new Array(7).fill(0); documentacaoData = new Array(7).fill(0); triagemData = new Array(7).fill(0); informacaoData = new Array(7).fill(0);
+                    
+                    pendenciasValidas.forEach(p => {
+                        const dataCriacao = new Date(p.created_at);
+                        if (isSameWeek(dataCriacao, agora)) {
+                            const tipo = p.tipo_pendencia || 'TRIAGEM';
+                            if (tipo === 'ERRO') errosData[dataCriacao.getDay()]++;
+                            else if (tipo === 'DOCUMENTACAO') documentacaoData[dataCriacao.getDay()]++;
+                            else if (tipo === 'TRIAGEM') triagemData[dataCriacao.getDay()]++;
+                            else if (tipo === 'INFORMACAO') informacaoData[dataCriacao.getDay()]++;
+                        }
+                    });
+                }
+                
+                const chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: '📄 Documentação', data: documentacaoData, backgroundColor: 'rgba(245, 158, 11, 0.7)', borderColor: '#F59E0B', borderWidth: 1, borderRadius: 4, order: 3 },
+                            { label: '🔍 Triagem', data: triagemData, backgroundColor: 'rgba(16, 185, 129, 0.7)', borderColor: '#10B981', borderWidth: 1, borderRadius: 4, order: 2 },
+                            { label: '📝 Informação', data: informacaoData, backgroundColor: 'rgba(139, 92, 246, 0.6)', borderColor: '#8B5CF6', borderWidth: 1, borderRadius: 4, order: 1 },
+                            { type: 'line', label: '🔴 ERROS', data: errosData, borderColor: '#EF4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', borderWidth: 3, pointRadius: 6, pointBackgroundColor: '#EF4444', pointBorderColor: '#FFFFFF', pointBorderWidth: 2, fill: true, tension: 0.3, order: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: true, labels: { font: { size: 10, weight: '600' }, color: cssVar('--text-dark') || '#1B254B', usePointStyle: true } }, tooltip: { mode: 'index', intersect: false } },
+                        scales: { y: { stacked: true, beginAtZero: true }, x: { stacked: true } },
+                        interaction: { mode: 'nearest', axis: 'x', intersect: false }
+                    }
+                };
+                // 🔄 Atualiza o gráfico que já existe NO LUGAR, em vez de
+                // destruir e recriar. Assim o refresh automático (30s) não
+                // "pisca", não reinicia a animação e não descarta o filtro
+                // nem a interação atual — só troca os dados.
+                if (pendenciasChart) {
+                    pendenciasChart.data = chartConfig.data;
+                    pendenciasChart.options = chartConfig.options;
+                    pendenciasChart.update();
+                } else {
+                    pendenciasChart = new Chart(chartCanvas.getContext('2d'), chartConfig);
+                }
+                window.pendenciasExpandData = chartConfig;
+            } catch (e) { console.error('Erro pendências chart:', e); }
+        }
+
+        async function carregarDadosProducaoCard() {
+            try {
+                const anoAtual = new Date().getFullYear();
+                const mesAtual = new Date().getMonth() + 1;
+                const statsMes = await apiProducaoFetch(`producoes/estatisticas/mes/${anoAtual}/${mesAtual}`).catch(() => null);
+                
+                let totalMes = 0; let mMes = 0, uMes = 0, cMes = 0;
+                if (statsMes && !statsMes.error) {
+                    mMes = parseInt(statsMes.total_montagem) || 0;
+                    uMes = parseInt(statsMes.total_usinagem) || 0;
+                    cMes = parseInt(statsMes.total_corte) || 0;
+                    totalMes = mMes + uMes + cMes;
+                }
+                
+                setTextSafe('prodTotalMes', totalMes); setTextSafe('prodMMes', mMes); setTextSafe('prodUMes', uMes); setTextSafe('prodCMes', cMes);
+                
+                let somaTresMeses = 0; let mesesComDados = 0;
+                for (let i = 1; i <= 3; i++) {
+                    const mesAnterior = mesAtual - i;
+                    let anoBusca = anoAtual; let mesBusca = mesAnterior;
+                    if (mesAnterior <= 0) { mesBusca = 12 + mesAnterior; anoBusca = anoAtual - 1; }
+                    const stats = await apiProducaoFetch(`producoes/estatisticas/mes/${anoBusca}/${mesBusca}`).catch(() => null);
+                    if (stats && !stats.error) {
+                        const total = (parseInt(stats.total_montagem) || 0) + (parseInt(stats.total_usinagem) || 0) + (parseInt(stats.total_corte) || 0);
+                        if (total > 0) { somaTresMeses += total; mesesComDados++; }
+                    }
+                }
+                
+                const tendencia = mesesComDados > 0 ? Math.round(somaTresMeses / mesesComDados) : (totalMes > 0 ? totalMes : 0);
+                setTextSafe('prodTendenciaValor', tendencia > 0 ? tendencia : '--');
+                
+                let atingimentoText = '--', atingimentoClass = '';
+                if (tendencia > 0 && totalMes > 0) {
+                    const atingimento = Math.round((totalMes / tendencia) * 100);
+                    atingimentoText = `${atingimento}%`; atingimentoClass = atingimento >= 100 ? 'positivo' : 'negativo';
+                } else if (totalMes > 0 && tendencia === 0) {
+                    atingimentoText = '100%+ 🚀'; atingimentoClass = 'positivo';
+                }
+                const atingEl = getElementSafe('prodAtingimento');
+                if (atingEl) { atingEl.textContent = atingimentoText; atingEl.className = 't-valor ' + atingimentoClass; }
+                
+                let recordeTotal = 0, recordeMes = '', recordeAno = '';
+                for (const ano of [anoAtual, anoAtual - 1]) {
+                    for (let mes = 1; mes <= 12; mes++) {
+                        const stats = await apiProducaoFetch(`producoes/estatisticas/mes/${ano}/${mes}`).catch(() => null);
+                        if (stats && !stats.error) {
+                            const total = (parseInt(stats.total_montagem) || 0) + (parseInt(stats.total_usinagem) || 0) + (parseInt(stats.total_corte) || 0);
+                            if (total > recordeTotal) {
+                                recordeTotal = total; recordeAno = ano;
+                                recordeMes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][mes-1];
+                            }
+                        }
+                    }
+                }
+                
+                if (recordeTotal > 0) {
+                    setTextSafe('prodRecordeMes', `${recordeMes}/${recordeAno}`);
+                    setTextSafe('prodRecordeValor', recordeTotal);
+                    if (totalMes > recordeTotal) {
+                        getElementSafe('prodAlertaRecorde').classList.add('show');
+                        setTextSafe('prodRecordeValor', totalMes);
+                        setTextSafe('prodRecordeMes', `🔥 ${mesAtual}/${anoAtual} (NOVO!)`);
+                        setTextSafe('prodRecorde', `🏆 ${totalMes}`);
+                    } else {
+                        getElementSafe('prodAlertaRecorde').classList.remove('show');
+                        setTextSafe('prodRecorde', `🏆 ${recordeTotal}`);
+                    }
+                }
+            } catch (e) { console.error('Erro produção card:', e); }
+        }
+
+        function calcularTendencia(somasMes) {
+            let ultimoMes = -1;
+            for (let i = somasMes.length - 1; i >= 0; i--) { if (somasMes[i] > 0) { ultimoMes = i; break; } }
+            if (ultimoMes < 2) return new Array(somasMes.length).fill(null);
+            
+            const tendencia = new Array(somasMes.length).fill(null);
+            for (let i = 2; i < somasMes.length; i++) {
+                if (somasMes[i-2] > 0 || somasMes[i-1] > 0 || somasMes[i] > 0) {
+                    const soma = (somasMes[i-2]||0) + (somasMes[i-1]||0) + (somasMes[i]||0);
+                    let count = (somasMes[i-2]>0?1:0) + (somasMes[i-1]>0?1:0) + (somasMes[i]>0?1:0);
+                    tendencia[i] = count > 0 ? soma / count : null;
+                }
+            }
+            return tendencia;
+        }
+
+        async function carregarDadosProducaoGrafico(filtro = 'month') {
+            try {
+                const chartCanvas = document.getElementById('producaoChart');
+                if (!chartCanvas) return;
+                
+                await carregarDadosProducaoCard();
+                
+                let dadosGrafico = null;
+                const anoAtual = new Date().getFullYear(); const agora = new Date();
+                let labels = [];
+                
+                if (filtro === 'month') {
+                    labels = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                    const dadosManuais = getDadosManuaisProducao();
+                    if (dadosManuais && EH_ADMIN) {
+                        dadosGrafico = { M: dadosManuais.M || new Array(12).fill(0), U: dadosManuais.U || new Array(12).fill(0), C: dadosManuais.C || new Array(12).fill(0) };
+                    } else {
+                        const meses = new Array(12).fill(0).map(() => ({ M: 0, U: 0, C: 0 }));
+                        try {
+                            for (let mes = 0; mes < 12; mes++) {
+                                const stats = await apiProducaoFetch(`producoes/estatisticas/mes/${anoAtual}/${mes + 1}`);
+                                if (stats && !stats.error) {
+                                    meses[mes].M = parseInt(stats.total_montagem) || 0;
+                                    meses[mes].U = parseInt(stats.total_usinagem) || 0;
+                                    meses[mes].C = parseInt(stats.total_corte) || 0;
+                                }
+                            }
+                            dadosGrafico = { M: meses.map(m=>m.M), U: meses.map(m=>m.U), C: meses.map(m=>m.C) };
+                        } catch(e) {}
+                    }
+                } else if (filtro === 'week') {
+                    labels = ['S1', 'S2', 'S3', 'S4', 'S5'];
+                    const semanas = new Array(5).fill(0).map(() => ({ M: 0, U: 0, C: 0 }));
+                    const producoes = await apiProducaoFetch('producoes').catch(()=>[]);
+                    if(producoes && producoes.length) {
+                        producoes.forEach(p => {
+                            if (p.data_producao) {
+                                const d = new Date(p.data_producao);
+                                if (isSameMonth(d, agora)) {
+                                    const idx = Math.min(4, Math.floor((d.getDate() - 1) / 7));
+                                    semanas[idx].M += (p.montagem || 0); semanas[idx].U += (p.usinagem || 0); semanas[idx].C += (p.corte || 0);
+                                }
+                            }
+                        });
+                    }
+                    dadosGrafico = { M: semanas.map(s=>s.M), U: semanas.map(s=>s.U), C: semanas.map(s=>s.C) };
+                } else if (filtro === 'day') {
+                    labels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                    const dias = new Array(7).fill(0).map(() => ({ M: 0, U: 0, C: 0 }));
+                    const producoes = await apiProducaoFetch('producoes').catch(()=>[]);
+                    if(producoes && producoes.length) {
+                        producoes.forEach(p => {
+                            if (p.data_producao) {
+                                const d = new Date(p.data_producao);
+                                if (isSameWeek(d, agora)) {
+                                    dias[d.getDay()].M += (p.montagem || 0); dias[d.getDay()].U += (p.usinagem || 0); dias[d.getDay()].C += (p.corte || 0);
+                                }
+                            }
+                        });
+                    }
+                    dadosGrafico = { M: dias.map(d=>d.M), U: dias.map(d=>d.U), C: dias.map(d=>d.C) };
+                }
+                
+                let totalGeralCheck = 0;
+                if(dadosGrafico) {
+                    for (let i = 0; i < dadosGrafico.M.length; i++) totalGeralCheck += dadosGrafico.M[i] + dadosGrafico.U[i] + dadosGrafico.C[i];
+                }
+
+                if (!dadosGrafico || totalGeralCheck === 0) {
+                    chartCanvas.style.display = 'none';
+                    if (getElementSafe('semDadosProducao')) getElementSafe('semDadosProducao').style.display = 'block';
+                    return;
+                } else {
+                    chartCanvas.style.display = 'block';
+                    if (getElementSafe('semDadosProducao')) getElementSafe('semDadosProducao').style.display = 'none';
+                }
+                
+                const somasMes = new Array(labels.length).fill(0);
+                for(let i = 0; i < labels.length; i++) somasMes[i] = dadosGrafico.M[i] + dadosGrafico.U[i] + dadosGrafico.C[i];
+                const tendencia = calcularTendencia(somasMes);
+                
+                const chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { type: 'line', label: 'Tendência', data: tendencia, borderColor: '#EF4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', borderWidth: 3, borderDash: [5, 3], fill: true, tension: 0.4 },
+                            { label: 'Corte (C)', data: dadosGrafico.C, backgroundColor: '#F59E0B', stack: 'S0' },
+                            { label: 'Usinagem (U)', data: dadosGrafico.U, backgroundColor: '#8B5CF6', stack: 'S0' },
+                            { label: 'Montagem (M)', data: dadosGrafico.M, backgroundColor: '#3B82F6', stack: 'S0' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+                        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+                        interaction: { mode: 'nearest', axis: 'x', intersect: false }
+                    }
+                };
+                // 🔄 Mesmo esquema do gráfico de pendências: atualiza no lugar
+                // em vez de destruir/recriar a cada refresh.
+                if (producaoChart) {
+                    producaoChart.data = chartConfig.data;
+                    producaoChart.options = chartConfig.options;
+                    producaoChart.update();
+                } else {
+                    producaoChart = new Chart(chartCanvas.getContext('2d'), chartConfig);
+                }
+                window.producaoExpandData = chartConfig;
+            } catch (e) { console.error('Erro gráfico produção:', e); }
+        }
+
+        // ============================================================
+        // DADOS MANUAIS PRODUÇÃO
+        // ============================================================
+        function getDadosManuaisProducao() {
+            try { const dados = sessionStorage.getItem(PRODUCAO_MANUAL_KEY); if (dados) return JSON.parse(dados).dados; } catch (e) {} return null;
+        }
+        function salvarDadosManuaisProducao(dados) {
+            try { sessionStorage.setItem(PRODUCAO_MANUAL_KEY, JSON.stringify({ dados: dados })); return true; } catch (e) { return false; }
+        }
+        function resetarDadosManuaisProducao() {
+            try { sessionStorage.removeItem(PRODUCAO_MANUAL_KEY); return true; } catch (e) { return false; }
+        }
+
+        document.getElementById('btnSalvarProducaoManual').addEventListener('click', () => {
+            if (!EH_ADMIN) return;
+            const dados = { M: new Array(12).fill(0), U: new Array(12).fill(0), C: new Array(12).fill(0) };
+            for (let i = 0; i < 12; i++) {
+                dados.M[i] = parseInt(document.getElementById('manual_m_'+i).value) || 0;
+                dados.U[i] = parseInt(document.getElementById('manual_u_'+i).value) || 0;
+                dados.C[i] = parseInt(document.getElementById('manual_c_'+i).value) || 0;
+            }
+            if (salvarDadosManuaisProducao(dados)) {
+                mostrarToast('✅ Configurações salvas localmente!', 'success');
+                fecharModal('modalEditarProducaoManual');
+                carregarDadosProducaoGrafico();
+            }
+        });
+
+        document.getElementById('btnResetarProducaoManual').addEventListener('click', () => {
+            if (!EH_ADMIN) return;
+            if (!confirm('Descartar personalizações locais?')) return;
+            if (resetarDadosManuaisProducao()) {
+                mostrarToast('🔄 Dados reestabelecidos para a API original!', 'info');
+                fecharModal('modalEditarProducaoManual');
+                carregarDadosProducaoGrafico();
+            }
+        });
+
+        // ============================================================
+        // EVENTOS DE BOTÕES GLOBAIS DO DASHBOARD
+        // ============================================================
+        document.querySelectorAll('#filter-pendencias span').forEach(el => {
+            el.addEventListener('click', (e) => {
+                document.querySelectorAll('#filter-pendencias span').forEach(s => s.classList.remove('active'));
+                e.target.classList.add('active');
+                atualizarGraficoPendencias(e.target.getAttribute('data-val'));
+            });
+        });
+        document.querySelectorAll('#filter-producao span').forEach(el => {
+            el.addEventListener('click', (e) => {
+                document.querySelectorAll('#filter-producao span').forEach(s => s.classList.remove('active'));
+                e.target.classList.add('active');
+                carregarDadosProducaoGrafico(e.target.getAttribute('data-val'));
+            });
+        });
+        document.querySelectorAll('#filter-listas span').forEach(el => {
+            el.addEventListener('click', (e) => {
+                document.querySelectorAll('#filter-listas span').forEach(s => s.classList.remove('active'));
+                e.target.classList.add('active');
+                carregarUltimasAtualizacoes(e.target.getAttribute('data-val'));
+            });
+        });
+
+        document.getElementById('expandPendenciasBtn').addEventListener('click', () => {
+            if (window.pendenciasExpandData) {
+                document.getElementById('expandModalTitle').innerHTML = '<i class="fas fa-chart-area"></i> Evolução de Pendências 2026';
+                document.getElementById('expandModal').classList.add('active');
+                if (expandChart) expandChart.destroy();
+                expandChart = new Chart(document.getElementById('expandCanvas').getContext('2d'), window.pendenciasExpandData);
+            }
+        });
+        document.getElementById('expandProducaoBtn').addEventListener('click', () => {
+            if (window.producaoExpandData) {
+                document.getElementById('expandModalTitle').innerHTML = '<i class="fas fa-chart-area"></i> Produção Mensal 2026';
+                document.getElementById('expandModal').classList.add('active');
+                if (expandChart) expandChart.destroy();
+                expandChart = new Chart(document.getElementById('expandCanvas').getContext('2d'), window.producaoExpandData);
+            }
+        });
+
+        // Expor a abertura do modal manual de produção para o "parent" conseguir chamar
+        window.abrirModalEditarProducaoManual = function() {
+            if (!EH_ADMIN) return;
+            const container = document.getElementById('formProducaoManual');
+            const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+            let dadosAtuais = getDadosManuaisProducao() || { M: new Array(12).fill(0), U: new Array(12).fill(0), C: new Array(12).fill(0) };
+            let html = '';
+            for (let i = 0; i < 12; i++) {
+                html += `<div class="form-row">
+                        <label>${meses[i]}</label>
+                        <input type="number" id="manual_m_${i}" value="${dadosAtuais.M[i]}" title="Montagem" min="0">
+                        <input type="number" id="manual_u_${i}" value="${dadosAtuais.U[i]}" title="Usinagem" min="0">
+                        <input type="number" id="manual_c_${i}" value="${dadosAtuais.C[i]}" title="Corte" min="0">
+                        <div class="total-mes" id="manual_total_${i}">${dadosAtuais.M[i] + dadosAtuais.U[i] + dadosAtuais.C[i]}</div>
+                    </div>`;
+            }
+            container.innerHTML = html;
+            for (let i = 0; i < 12; i++) {
+                ['m', 'u', 'c'].forEach(tipo => {
+                    document.getElementById(`manual_${tipo}_${i}`).addEventListener('input', () => {
+                        const m = parseInt(document.getElementById(`manual_m_${i}`).value) || 0;
+                        const u = parseInt(document.getElementById(`manual_u_${i}`).value) || 0;
+                        const c = parseInt(document.getElementById(`manual_c_${i}`).value) || 0;
+                        document.getElementById('manual_total_' + i).textContent = m + u + c;
+                    });
+                });
+            }
+            document.getElementById('modalEditarProducaoManual').classList.add('active');
+        }
+
+        // ============================================================
+        // INIT GERAL DO DASHBOARD
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            aplicarTemaCharts();
+            carregarDashboard();
+            carregarUltimasAtualizacoes('month');
+            carregarDadosProducaoGrafico('month');
+            atualizarGraficoPendencias('month');
+
+            setInterval(() => {
+                const fPend = document.querySelector('#filter-pendencias span.active')?.getAttribute('data-val') || 'month';
+                const fProd = document.querySelector('#filter-producao span.active')?.getAttribute('data-val') || 'month';
+                const fList = document.querySelector('#filter-listas span.active')?.getAttribute('data-val') || 'month';
+                carregarDashboard();
+                carregarUltimasAtualizacoes(fList);
+                carregarDadosProducaoGrafico(fProd);
+                atualizarGraficoPendencias(fPend);
+            }, 30000);
+        });
+
+    </script>
+</body>
+</html>

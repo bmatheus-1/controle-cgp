@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>📦 Rastreio de Pedidos — Painel Administrativo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // aplica o tema salvo antes do CSS pintar, pra não "piscar" claro
+        (function () {
+            var salvo = 'light';
+            try { salvo = localStorage.getItem('theme') || 'light'; } catch (e) {}
+            document.documentElement.setAttribute('data-theme', salvo === 'dark' ? 'dark' : 'light');
+        })();
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F3B5C;
+            --primary-dark: #0A2A42;
+            --secondary: #1B4F72;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --info: #3B82F6;
+            --info-light: #DBEAFE;
+            --purple: #8B5CF6;
+            --purple-light: #EDE9FE;
+            --sky: #0EA5E9;
+            --sky-light: #E0F2FE;
+            --indigo: #4F46E5;
+            --indigo-light: #E0E7FF;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --surface: #FFFFFF;
+            --bg-page: #F1F5F9;
+            --border: #E5E7EB;
+            --radius: 14px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+            --shadow-md: 0 8px 24px rgba(0,0,0,.10);
+            --shadow-lg: 0 20px 45px rgba(0,0,0,.16);
+            color-scheme: light;
+        }
+        /* ===== MODO ESCURO — segue o tema do hub (index.html) via postMessage ===== */
+        html[data-theme="dark"] {
+            --primary: #4F93D9;
+            --primary-dark: #2E5A85;
+            --secondary: #3B6FA0;
+            --success-light: rgba(16,185,129,.16);
+            --danger-light: rgba(239,68,68,.16);
+            --warning-light: rgba(245,158,11,.16);
+            --info-light: rgba(59,130,246,.16);
+            --purple-light: rgba(139,92,246,.16);
+            --sky-light: rgba(14,165,233,.16);
+            --indigo-light: rgba(79,70,229,.16);
+            --gray-50: #26344A;
+            --gray-100: #2E3E56;
+            --gray-200: #3A4A63;
+            --gray-300: #475569;
+            --gray-400: #64748B;
+            --gray-500: #94A3B8;
+            --gray-600: #CBD5E1;
+            --gray-700: #E2E8F0;
+            --gray-800: #F1F5F9;
+            --surface: #1E293B;
+            --bg-page: #0F172A;
+            --border: #334155;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+            --shadow-md: 0 8px 20px rgba(0,0,0,.5);
+            --shadow-lg: 0 20px 45px rgba(0,0,0,.6);
+            color-scheme: dark;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--gray-800);
+            padding: 22px;
+            min-height: 100vh;
+            font-size: 15px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 20px;
+        }
+        .header .brand h1 { font-size: 1.35rem; display: flex; align-items: center; gap: 10px; }
+        .header .brand p { font-size: .82rem; opacity: .85; margin-top: 3px; }
+        .header .brand .sub-tag {
+            display: inline-block; margin-top: 8px; font-size: .68rem; font-weight: 700;
+            background: rgba(255,255,255,.16); padding: 3px 10px; border-radius: 50px; cursor: pointer;
+        }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            border: none; border-radius: 50px; padding: 11px 20px; font-weight: 700; font-size: .85rem;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .18s;
+            font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #fff; color: var(--primary); }
+        .btn-ghost { background: rgba(255,255,255,.14); color: #fff; }
+        .btn-ghost:hover { background: rgba(255,255,255,.24); }
+
+        /* ===== DASHBOARD ===== */
+        .dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .dash-card {
+            background: var(--surface); border-radius: var(--radius); padding: 16px 18px;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+            cursor: pointer; transition: .18s; border-bottom: 4px solid var(--gray-300); position: relative;
+        }
+        .dash-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .dash-card.active { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 2px var(--primary) inset; }
+        .dash-card.dash-card-info { cursor: default; border-bottom-color: var(--indigo); }
+        .dash-card.dash-card-info:hover { transform: none; box-shadow: var(--shadow-sm); }
+        .dash-card .num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+        .dash-card .lbl { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-500); margin-top: 8px; }
+        .dash-card i { position: absolute; top: 16px; right: 16px; color: var(--gray-300); font-size: 1.1rem; }
+        .dash-card.d-ativos { border-bottom-color: var(--info); }
+        .dash-card.d-atrasados { border-bottom-color: var(--danger); }
+        .dash-card.d-sememprazo { border-bottom-color: var(--warning); }
+        .dash-card.d-concluido { border-bottom-color: var(--success); }
+        .dash-card.d-cancelado { border-bottom-color: var(--gray-500); }
+        .dash-card.d-mensagens { border-bottom-color: var(--danger); }
+        .dash-card.d-mensagens.tem-novas { animation: pulseCard 1.6s infinite; }
+        @keyframes pulseCard { 0%,100% { box-shadow: var(--shadow-sm); } 50% { box-shadow: 0 0 0 4px rgba(239,68,68,.18); } }
+        .card-badge-msg { background: var(--danger); color: #fff; font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 50px; display: inline-flex; align-items: center; gap: 4px; }
+
+        /* ===== FILTROS / BUSCA ===== */
+        .toolbar {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+            margin-bottom: 18px; box-shadow: var(--shadow-sm);
+        }
+        .toolbar .search {
+            flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px;
+            background: var(--gray-50); border: 1px solid var(--border); border-radius: 50px; padding: 9px 16px;
+        }
+        .toolbar .search input { flex: 1; border: none; background: transparent; outline: none; font-family: inherit; font-size: .9rem; color: var(--gray-800); }
+        .chip {
+            border: 1px solid var(--border); background: transparent; color: var(--gray-600);
+            padding: 7px 15px; border-radius: 50px; font-size: .78rem; font-weight: 700; cursor: pointer; transition: .15s;
+        }
+        .chip:hover { border-color: var(--primary); color: var(--primary); }
+        .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* ===== LISTA / CARDS ===== */
+        .lista { display: flex; flex-direction: column; gap: 12px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gray-400);
+            border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm);
+            transition: .15s; cursor: pointer;
+        }
+        .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .card.s-insercao  { border-left-color: var(--info); }
+        .card.s-financeiro{ border-left-color: var(--purple); }
+        .card.s-cgp       { border-left-color: var(--indigo); }
+        .card.s-producao  { border-left-color: var(--warning); }
+        .card.s-expedicao { border-left-color: var(--sky); }
+        .card.s-concluido { border-left-color: var(--success); opacity: .82; }
+        .card.s-cancelado { border-left-color: var(--danger); opacity: .68; }
+        .card .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+        .card .titulo { font-weight: 800; font-size: 1rem; color: var(--gray-800); }
+        .card .cid { font-size: .72rem; font-weight: 800; color: var(--primary); background: var(--info-light); padding: 2px 8px; border-radius: 50px; display: inline-block; margin-top: 4px; }
+        .badge { padding: 2px 9px; border-radius: 50px; font-weight: 800; font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; }
+        .b-insercao  { background: var(--info-light); color: var(--info); }
+        .b-financeiro{ background: var(--purple-light); color: #6D28D9; }
+        .b-cgp       { background: var(--indigo-light); color: #3730A3; }
+        .b-producao  { background: var(--warning-light); color: #B45309; }
+        .b-expedicao { background: var(--sky-light); color: #0369A1; }
+        .b-concluido { background: var(--success-light); color: #047857; }
+        .b-cancelado { background: var(--danger-light); color: var(--danger); }
+        .b-atrasado  { background: var(--danger); color: #fff; }
+        .b-antecipado { background: var(--success-light); color: #047857; }
+        .b-noprazo { background: var(--success-light); color: #047857; }
+        .b-atrasadoconclusao { background: var(--warning-light); color: #B45309; }
+        .itens-resumo { margin-top: 8px; font-size: .78rem; color: var(--gray-500); display: flex; align-items: center; gap: 6px; }
+        .card .desc-prev { margin-top: 8px; font-size: .84rem; color: var(--gray-600); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card .foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+        /* ===== STEPPER ===== */
+        .stepper { display: flex; align-items: flex-start; margin: 16px 0 4px; }
+        .stepper.cancelado { color: var(--danger); font-weight: 700; font-size: .85rem; padding: 8px 0; display: block; }
+        .step { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 30px; }
+        .step .dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .64rem; font-weight: 800; background: var(--gray-100); color: var(--gray-400); border: 2px solid var(--gray-200); flex-shrink: 0; }
+        .step.done .dot { background: var(--success); border-color: var(--success); color: #fff; }
+        .step.current .dot { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgba(15,59,92,.15); }
+        .step .lbl { font-size: .58rem; font-weight: 700; color: var(--gray-400); text-align: center; max-width: 58px; line-height: 1.2; }
+        .step.current .lbl { color: var(--primary); }
+        .step.done .lbl { color: var(--success); }
+        .line { flex: 1; height: 2px; background: var(--gray-200); margin-top: 11px; min-width: 8px; }
+        .line.done { background: var(--success); }
+
+        /* ===== PRAZO ===== */
+        .prazo-bar-wrap { margin-top: 12px; }
+        .prazo-bar-track { background: var(--gray-100); border-radius: 50px; height: 8px; overflow: hidden; }
+        .prazo-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--info), var(--primary)); transition: width .3s; }
+        .prazo-bar-fill.atrasado { background: linear-gradient(90deg, var(--warning), var(--danger)); }
+        .prazo-info { display: flex; justify-content: space-between; font-size: .7rem; color: var(--gray-500); margin-top: 5px; }
+        .prazo-info .pct { font-weight: 800; color: var(--gray-700); }
+        .sem-prazo { font-size: .78rem; color: var(--gray-500); background: var(--gray-50); border: 1px dashed var(--gray-300); border-radius: 10px; padding: 9px 12px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .cancel-info { font-size: .78rem; color: var(--danger); background: var(--danger-light); border-radius: 10px; padding: 9px 12px; margin-top: 12px; }
+
+        .vazio { text-align: center; padding: 70px 20px; color: var(--gray-400); }
+        .vazio i { font-size: 3rem; display: block; margin-bottom: 14px; }
+
+        /* ===== BLOQUEIO DE ACESSO ===== */
+        .access-gate { display: none; position: fixed; inset: 0; background: var(--bg-page); z-index: 5000; justify-content: center; align-items: center; padding: 20px; }
+        .access-gate.show { display: flex; }
+        .access-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 40px 34px; max-width: 420px; text-align: center; }
+        .access-card i { font-size: 2.6rem; color: var(--danger); margin-bottom: 14px; }
+        .access-card h2 { font-size: 1.2rem; color: var(--gray-800); margin-bottom: 12px; }
+        .access-card p { font-size: .88rem; color: var(--gray-600); line-height: 1.55; margin-bottom: 10px; }
+        .access-card p.hint { font-size: .78rem; color: var(--gray-500); background: var(--gray-50); border-radius: 10px; padding: 10px 12px; }
+        .access-card .btn-save { margin-top: 18px; }
+        .access-loading { text-align: center; padding: 120px 20px; color: var(--gray-400); }
+        .access-loading i { font-size: 2.4rem; display: block; margin-bottom: 14px; }
+
+        /* ===== MODAIS ===== */
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); z-index: 5000; padding: 20px; justify-content: center; align-items: flex-start; overflow-y: auto; }
+        /* estes modais são abertos de DENTRO do #mDet (que fica aberto atrás deles) —
+           sem isso, CSS empata em z-index e decide pela ordem no HTML, então o
+           conteúdo do #mDet (mais abaixo no arquivo) pintava por cima dos botões. */
+        #mPrazo, #mRecalcular, #mEditar, #mCancelar, #mConfirmar { z-index: 5050; }
+        .overlay.open { display: flex; }
+        .modal { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 680px; box-shadow: var(--shadow-lg); margin: 20px auto; overflow: hidden; animation: pop .22s ease; }
+        @keyframes pop { from { transform: translateY(20px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+        .modal-head { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-head.no { background: linear-gradient(135deg, var(--danger), #B91C1C); }
+        .modal-head h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 9px; }
+        .modal-head .x { background: rgba(255,255,255,.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 1rem; }
+        .modal-body { padding: 22px; max-height: 66vh; overflow-y: auto; }
+        .modal-foot { padding: 14px 22px; background: var(--gray-50); border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+        .fg { margin-bottom: 15px; }
+        .fg label { display: block; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-600); margin-bottom: 6px; }
+        .fg label .req { color: var(--danger); }
+        .fg input, .fg select, .fg textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: .9rem; color: var(--gray-800); background: #fff; transition: .15s; }
+        .fg input:focus, .fg select:focus, .fg textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,59,92,.1); }
+        .fg textarea { resize: vertical; min-height: 78px; }
+        .fg .hint { font-size: .68rem; color: var(--gray-500); margin-top: 4px; }
+        .pdf-import-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+        .pdf-import-row .btn-outline { padding: 8px 14px; font-size: .78rem; }
+        .pdf-import-row .hint-inline { font-size: .72rem; color: var(--gray-500); }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media(max-width:560px){ .row2 { grid-template-columns: 1fr; } }
+
+        .btn-cancel { background: #fff; border: 1px solid var(--border); color: var(--gray-700); border-radius: 50px; padding: 10px 20px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .btn-save { background: linear-gradient(135deg, var(--success), #047857); color: #fff; border: none; border-radius: 50px; padding: 10px 24px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: 50px; padding: 10px 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); border-radius: 50px; padding: 9px 16px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; }
+        button:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+
+        /* detalhe */
+        .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .dt-item { background: var(--gray-50); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+        .dt-item .k { font-size: .62rem; font-weight: 800; text-transform: uppercase; color: var(--gray-500); letter-spacing: .5px; }
+        .dt-item .v { font-size: .9rem; font-weight: 700; color: var(--gray-800); margin-top: 3px; }
+        .dt-block { margin-bottom: 16px; }
+        .dt-block h4 { font-size: .72rem; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: .5px; margin-bottom: 6px; }
+        .dt-block .txt { font-size: .9rem; color: var(--gray-700); line-height: 1.55; white-space: pre-wrap; background: var(--gray-50); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+        .hist-list { display: flex; flex-direction: column; gap: 5px; max-height: 190px; overflow-y: auto; font-size: .74rem; color: var(--gray-600); }
+        .hist-list div { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+        .hist-list .h-quem { font-weight: 800; color: var(--primary); }
+        .hist-list .h-quando { color: var(--gray-400); font-size: .68rem; }
+
+        /* ===== ATUALIZAÇÕES DE STATUS (sub-tópicos da etapa atual) ===== */
+        .update-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 12px; }
+        .update-item { background: var(--gray-50); border-left: 3px solid var(--primary); border-radius: 8px; padding: 8px 30px 8px 12px; position: relative; }
+        .u-edit-btn { position: absolute; top: 8px; right: 8px; background: transparent; border: none; color: var(--gray-400); cursor: pointer; font-size: .78rem; padding: 4px; }
+        .u-edit-btn:hover { color: var(--primary); }
+        .u-edit-box textarea { width: 100%; min-height: 54px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: .84rem; resize: vertical; }
+        .u-edit-box .u-edit-actions { display: flex; gap: 6px; margin-top: 6px; }
+        .u-edit-box .u-edit-actions button { padding: 5px 12px; font-size: .72rem; }
+        .update-item .u-etapa { font-size: .62rem; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: .4px; }
+        .update-item .u-msg { font-size: .85rem; color: var(--gray-700); margin-top: 2px; white-space: pre-wrap; }
+        .update-item .u-data { font-size: .66rem; color: var(--gray-400); margin-top: 3px; }
+        .add-row { display: flex; gap: 8px; align-items: flex-start; }
+        .add-row textarea { flex: 1; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: .85rem; resize: vertical; }
+
+        /* ===== CHAT COM O CLIENTE ===== */
+        .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; margin-bottom: 12px; padding: 4px 2px; }
+        .chat-msg { max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: .85rem; line-height: 1.45; }
+        .chat-msg.equipe { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+        .chat-msg.cliente { align-self: flex-start; background: var(--gray-100); color: var(--gray-800); border-bottom-left-radius: 4px; }
+        .chat-msg.aviso { align-self: center; max-width: 92%; background: var(--warning-light); color: #92400E; border: 1px solid rgba(245,158,11,.35); text-align: center; font-weight: 600; }
+        .chat-msg .c-quando { font-size: .64rem; opacity: .75; margin-top: 4px; }
+        .chat-vazio { text-align: center; color: var(--gray-400); font-size: .82rem; padding: 14px 0; }
+        .chat-img { max-width: 200px; max-height: 200px; border-radius: 10px; display: block; margin-top: 6px; cursor: pointer; }
+        .lightbox-chat { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 6000; justify-content: center; align-items: center; padding: 24px; }
+        .lightbox-chat.open { display: flex; }
+        .lightbox-chat img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+        .lightbox-chat .lb-x { position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,.15); color: #fff; border: none; width: 40px; height: 40px; border-radius: 10px; font-size: 1.1rem; cursor: pointer; }
+
+        /* ===== BALÃO FLUTUANTE DE CONVERSAS ===== */
+        .chat-widget-fab {
+            position: fixed; bottom: 24px; right: 24px; width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border: none;
+            box-shadow: var(--shadow-lg); cursor: pointer; font-size: 1.4rem; z-index: 4500;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .chat-widget-fab .fab-badge { position: absolute; top: -3px; right: -3px; background: var(--danger); color: #fff; font-size: .68rem; font-weight: 800; border-radius: 50px; padding: 2px 7px; min-width: 20px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+        .chat-widget-fab.bounce { animation: fabBounce .6s ease 2; }
+        @keyframes fabBounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } 55% { transform: translateY(0); } 75% { transform: translateY(-6px); } }
+        .chat-widget-panel {
+            position: fixed; bottom: 96px; right: 24px; width: 340px; max-width: calc(100vw - 32px);
+            height: 480px; max-height: calc(100vh - 140px); background: var(--surface); border-radius: 18px;
+            box-shadow: var(--shadow-lg); display: none; flex-direction: column; overflow: hidden; z-index: 4400;
+        }
+        .chat-widget-panel.open { display: flex; }
+        .cw-head { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-shrink: 0; }
+        .cw-head h4 { font-size: .9rem; display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cw-head-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .cw-head-actions button { background: rgba(255,255,255,.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; }
+        .cw-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .cw-list-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; gap: 10px; align-items: flex-start; transition: .15s; }
+        .cw-list-item:hover { background: var(--gray-50); }
+        .cw-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .8rem; flex-shrink: 0; }
+        .cw-info { flex: 1; min-width: 0; }
+        .cw-nome { font-weight: 800; font-size: .82rem; color: var(--gray-800); display: flex; justify-content: space-between; gap: 6px; }
+        .cw-prev { font-size: .76rem; color: var(--gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .cw-unread-dot { background: var(--danger); color: #fff; font-size: .64rem; font-weight: 800; border-radius: 50px; padding: 1px 6px; flex-shrink: 0; }
+        .cw-vazio { text-align: center; padding: 40px 16px; color: var(--gray-400); font-size: .84rem; margin: auto; }
+        .cw-thread { display: flex; flex-direction: column; height: 100%; }
+        .cw-thread-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .cw-thread-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); flex-shrink: 0; }
+        .cw-thread-input textarea { flex: 1; min-height: 38px; max-height: 80px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: .82rem; resize: none; }
+        .cw-thread-input button { background: var(--primary); color: #fff; border: none; border-radius: 10px; width: 38px; cursor: pointer; flex-shrink: 0; }
+        .cw-encerrar { padding: 8px 12px; border-top: 1px solid var(--border); flex-shrink: 0; }
+        .cw-encerrar button { width: 100%; font-size: .76rem; padding: 7px; }
+        .cw-msg-autor { font-size: .62rem; opacity: .8; margin-bottom: 2px; font-weight: 700; }
+        @media (max-width: 480px) {
+            .chat-widget-panel { right: 16px; left: 16px; width: auto; bottom: 88px; }
+            .chat-widget-fab { right: 16px; bottom: 16px; }
+        }
+
+        #toasts { position: fixed; bottom: 24px; right: 24px; z-index: 5500; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .toast { background: #1F2937; color: #fff; padding: 12px 20px; border-radius: 12px; font-size: .85rem; font-weight: 600; box-shadow: var(--shadow-lg); border-left: 4px solid var(--info); transition: opacity .3s; max-width: 360px; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.fade { opacity: 0; }
+    </style>
+</head>
+<body>
+
+<div class="access-loading" id="accessLoading"><i class="fas fa-spinner fa-spin"></i>Verificando acesso...</div>
+
+<!-- BLOQUEIO DE ACESSO — só passa quem chega com um token válido do CGP -->
+<div class="access-gate" id="accessGate">
+    <div class="access-card">
+        <i class="fas fa-lock"></i>
+        <h2>Acesso restrito</h2>
+        <p>O Rastreio de Pedidos só pode ser aberto por quem está logado no <strong>Painel CGP — Sistemas Brito</strong>.</p>
+        <p class="hint">Entre no painel principal e clique no botão <strong>Rastreio</strong>, dentro da categoria <strong>Pedidos</strong>.</p>
+        <button class="btn-save" onclick="window.top.location.href='index.html'"><i class="fas fa-arrow-right-to-bracket"></i> Ir para o Painel CGP</button>
+    </div>
+</div>
+
+<div class="container" id="appRoot" hidden>
+    <div class="header">
+        <div class="brand">
+            <h1><i class="fas fa-box-open"></i> Rastreio de Pedidos</h1>
+            <p>Painel administrativo — acompanhe cada pedido da inserção até a conclusão.</p>
+            <span class="sub-tag" id="userTag" title="Logado via CGP">—</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-ghost" onclick="carregar(true)"><i class="fas fa-rotate"></i> Atualizar</button>
+            <button class="btn btn-primary" onclick="abrirNovo()"><i class="fas fa-plus"></i> Novo Pedido</button>
+        </div>
+    </div>
+
+    <div class="dash" id="dash"></div>
+
+    <div class="toolbar">
+        <div class="search">
+            <i class="fas fa-magnifying-glass" style="color:var(--gray-400)"></i>
+            <input type="text" id="busca" placeholder="Buscar por cliente, nº do pedido ou descrição...">
+        </div>
+        <button class="chip active" data-f="todos" onclick="setFiltro('todos')">Todos</button>
+        <button class="chip" data-f="insercao" onclick="setFiltro('insercao')">Inserção</button>
+        <button class="chip" data-f="financeiro" onclick="setFiltro('financeiro')">Financeiro</button>
+        <button class="chip" data-f="cgp" onclick="setFiltro('cgp')">CGP</button>
+        <button class="chip" data-f="producao" onclick="setFiltro('producao')">Produção</button>
+        <button class="chip" data-f="expedicao" onclick="setFiltro('expedicao')">Expedição</button>
+        <button class="chip" data-f="concluido" onclick="setFiltro('concluido')">Concluído</button>
+        <button class="chip" data-f="cancelado" onclick="setFiltro('cancelado')">Cancelados</button>
+    </div>
+
+    <div class="lista" id="lista"><div class="vazio"><i class="fas fa-spinner fa-spin"></i><br>Carregando pedidos...</div></div>
+</div>
+
+<!-- MODAL: NOVO PEDIDO -->
+<div class="overlay" id="mNovo">
+    <div class="modal">
+        <div class="modal-head">
+            <h2><i class="fas fa-plus"></i> Novo Pedido</h2>
+            <button class="x" onclick="fechar('mNovo')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="row2">
+                <div class="fg"><label>ID do Cliente <span class="req">*</span></label><input type="text" id="nClienteId" placeholder="Código/ID do cliente no sistema"></div>
+                <div class="fg"><label>Cliente <span class="req">*</span></label><input type="text" id="nCliente" placeholder="Nome do cliente"></div>
+            </div>
+            <div class="fg"><label>Contato</label><input type="text" id="nContato" placeholder="Telefone ou e-mail (opcional)"></div>
+            <div class="row2">
+                <div class="fg"><label>Qtd. Portas Normais</label><input type="number" id="nQtdNormais" min="0" value="0"></div>
+                <div class="fg"><label>Qtd. Portas de Correr</label><input type="number" id="nQtdCorrer" min="0" value="0"></div>
+            </div>
+            <div class="fg">
+                <label>Descrição do pedido</label>
+                <div class="pdf-import-row">
+                    <input type="file" id="nPdfInput" accept="application/pdf" hidden>
+                    <button type="button" class="btn-outline" onclick="document.getElementById('nPdfInput').click()"><i class="fas fa-file-pdf"></i> Importar PDF do pedido</button>
+                    <span class="hint-inline">ou cole o texto do orçamento direto no campo abaixo</span>
+                </div>
+                <textarea id="nDescricao" placeholder="Ex: 3 portas de correr, medida X... (dica: cole o orçamento com 'Grupo:' aqui que ele organiza sozinho)"></textarea>
+            </div>
+            <div class="fg"><label>Observações internas</label><textarea id="nObs" placeholder="Anotações que só a equipe vê (opcional)"></textarea></div>
+            <div class="fg hint" style="margin-top:-6px;"><i class="fas fa-circle-info"></i> O pedido entra na fila em "Inserção". Defina o prazo depois de cadastrar.</div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mNovo')">Cancelar</button>
+            <button class="btn-save" onclick="salvarNovo()"><i class="fas fa-check"></i> Criar pedido</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: DEFINIR PRAZO -->
+<div class="overlay" id="mPrazo">
+    <div class="modal">
+        <div class="modal-head">
+            <h2><i class="fas fa-calendar-days"></i> Definir Prazo</h2>
+            <button class="x" onclick="fechar('mPrazo')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:14px;" id="prazoPedidoInfo"></p>
+            <div class="fg"><label>Data prevista de conclusão <span class="req">*</span></label><input type="date" id="prazoData"></div>
+            <div class="fg hint" style="margin-top:-6px;"><i class="fas fa-circle-info"></i> A barra de progresso do cliente é calculada com base nessa data e na data de criação do pedido.</div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mPrazo')">Cancelar</button>
+            <button class="btn-save" onclick="salvarPrazo()"><i class="fas fa-check"></i> Salvar prazo</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: RECALCULAR PREVISÃO (imprevisto) -->
+<div class="overlay" id="mRecalcular">
+    <div class="modal">
+        <div class="modal-head" style="background:linear-gradient(135deg,var(--warning),#B45309);">
+            <h2><i class="fas fa-triangle-exclamation"></i> Recalcular Previsão</h2>
+            <button class="x" onclick="fechar('mRecalcular')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:14px;" id="recalcularPedidoInfo"></p>
+            <div class="fg"><label>Nova data prevista de conclusão <span class="req">*</span></label><input type="date" id="recalcularData"></div>
+            <div class="fg"><label>Mensagem de desculpas para o cliente</label><textarea id="recalcularMensagem" placeholder="Ex: Tivemos um imprevisto no fornecimento de material e precisamos ajustar o prazo. Pedimos desculpas pelo transtorno."></textarea></div>
+            <div class="fg hint" style="margin-top:-6px;"><i class="fas fa-circle-info"></i> Se você escrever uma mensagem, ela aparece em destaque no link público do cliente. O progresso passa a ser calculado a partir de agora.</div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mRecalcular')">Cancelar</button>
+            <button class="btn-save" style="background:linear-gradient(135deg,var(--warning),#B45309);" onclick="salvarRecalculo()"><i class="fas fa-check"></i> Recalcular previsão</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: EDITAR DADOS -->
+<div class="overlay" id="mEditar">
+    <div class="modal">
+        <div class="modal-head">
+            <h2><i class="fas fa-pen"></i> Editar Pedido</h2>
+            <button class="x" onclick="fechar('mEditar')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="row2">
+                <div class="fg"><label>ID do Cliente <span class="req">*</span></label><input type="text" id="eClienteId"></div>
+                <div class="fg"><label>Cliente <span class="req">*</span></label><input type="text" id="eCliente"></div>
+            </div>
+            <div class="fg"><label>Contato</label><input type="text" id="eContato"></div>
+            <div class="row2">
+                <div class="fg"><label>Qtd. Portas Normais</label><input type="number" id="eQtdNormais" min="0"></div>
+                <div class="fg"><label>Qtd. Portas de Correr</label><input type="number" id="eQtdCorrer" min="0"></div>
+            </div>
+            <div class="fg">
+                <label>Descrição do pedido</label>
+                <div class="pdf-import-row">
+                    <input type="file" id="ePdfInput" accept="application/pdf" hidden>
+                    <button type="button" class="btn-outline" onclick="document.getElementById('ePdfInput').click()"><i class="fas fa-file-pdf"></i> Importar PDF do pedido</button>
+                    <span class="hint-inline">ou cole o texto do orçamento direto no campo abaixo</span>
+                </div>
+                <textarea id="eDescricao"></textarea>
+            </div>
+            <div class="fg"><label>Observações internas</label><textarea id="eObs"></textarea></div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mEditar')">Cancelar</button>
+            <button class="btn-save" onclick="salvarEdicao()"><i class="fas fa-check"></i> Salvar alterações</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CANCELAR PEDIDO -->
+<div class="overlay" id="mCancelar">
+    <div class="modal">
+        <div class="modal-head no">
+            <h2><i class="fas fa-ban"></i> Cancelar Pedido</h2>
+            <button class="x" onclick="fechar('mCancelar')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="fg"><label>Motivo do cancelamento <span class="req">*</span></label><textarea id="cMotivo" placeholder="Explique por que este pedido está sendo cancelado"></textarea></div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mCancelar')">Voltar</button>
+            <button class="btn-danger" onclick="confirmarCancelar()"><i class="fas fa-ban"></i> Confirmar cancelamento</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CONFIRMAÇÃO GENÉRICA (substitui o confirm() nativo do navegador) -->
+<div class="overlay" id="mConfirmar">
+    <div class="modal" style="max-width:440px;">
+        <div class="modal-head no">
+            <h2><i class="fas fa-triangle-exclamation"></i> Confirmar ação</h2>
+            <button class="x" onclick="fechar('mConfirmar')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmarMsg" style="font-size:.92rem;color:var(--gray-700);line-height:1.55;"></p>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mConfirmar')">Cancelar</button>
+            <button class="btn-danger" id="confirmarBtnOk"><i class="fas fa-check"></i> Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: DETALHE -->
+<div class="overlay" id="mDet">
+    <div class="modal" style="max-width:760px;">
+        <div class="modal-head" id="detHead">
+            <h2><i class="fas fa-box"></i> Pedido <span id="detTitulo"></span></h2>
+            <button class="x" onclick="fechar('mDet')"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="detBody"></div>
+        <div class="modal-foot" id="detFoot"></div>
+    </div>
+</div>
+
+<div id="toasts"></div>
+
+<div class="lightbox-chat" id="lightboxChat" onclick="fecharImagemChat()">
+    <button class="lb-x" onclick="event.stopPropagation();fecharImagemChat()"><i class="fas fa-xmark"></i></button>
+    <img id="lightboxChatImg" src="" onclick="event.stopPropagation()">
+</div>
+
+<!-- BALÃO FLUTUANTE — todas as conversas com clientes em aberto -->
+<button class="chat-widget-fab" id="cwFab" onclick="toggleChatWidget()" title="Conversas com clientes">
+    <i class="fas fa-comments"></i>
+    <span class="fab-badge" id="cwFabBadge" hidden>0</span>
+</button>
+<div class="chat-widget-panel" id="cwPanel">
+    <div class="cw-head">
+        <h4><i class="fas fa-comments"></i> <span id="cwHeadTitle">Conversas</span></h4>
+        <div class="cw-head-actions">
+            <button id="cwBackBtn" onclick="cwMostrarLista()" hidden title="Voltar"><i class="fas fa-arrow-left"></i></button>
+            <button onclick="toggleChatWidget()" title="Fechar"><i class="fas fa-xmark"></i></button>
+        </div>
+    </div>
+    <div class="cw-body" id="cwBody"></div>
+</div>
+
+<script>
+// ============================================================
+// A API fica hospedada junto do banco, na Empresa — esta tela
+// pode ficar em qualquer domínio (ex: SEU-DOMINIO) e consome
+// a API via CORS.
+// ============================================================
+const API_URL = 'api/api_pedidos.php';
+const STATUS_ORDER = ['insercao', 'financeiro', 'cgp', 'producao', 'expedicao', 'concluido'];
+const STATUS_LABEL = { insercao: 'Inserção', financeiro: 'Financeiro', cgp: 'CGP', producao: 'Produção', expedicao: 'Expedição', concluido: 'Concluído', cancelado: 'Cancelado' };
+
+// ============================================================
+// ACESSO — rastreio.html roda dentro do mesmo hub do CGP (index.html),
+// carregado num iframe como qualquer outro módulo, então enxerga o
+// mesmo sessionStorage de quem já fez login lá (igual chamado.html,
+// tarefas.html, etc). Sem login feito no CGP nessa aba = tela bloqueada.
+// ============================================================
+function lerSessionStorage(chave) { try { return sessionStorage.getItem(chave); } catch (e) { return null; } }
+const USUARIO = lerSessionStorage('USUARIO_ATUAL') || '';
+const ROLE = (lerSessionStorage('USUARIO_ROLE') || 'user').toLowerCase();
+
+function acessoLiberado() { return !!USUARIO; }
+function mostrarBloqueio() {
+    document.getElementById('accessLoading').hidden = true;
+    document.getElementById('appRoot').hidden = true;
+    document.getElementById('accessGate').classList.add('show');
+}
+
+// ---- tema (claro/escuro) — dentro do hub, quem manda é o index.html ----
+function aplicarTema(t) {
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    try { localStorage.setItem('theme', t === 'dark' ? 'dark' : 'light'); } catch (e) {}
+}
+window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'setTheme') aplicarTema(e.data.theme);
+});
+
+// ---- confirmação genérica (substitui confirm() nativo) ----
+function confirmarAcao(mensagem, aoConfirmar) {
+    document.getElementById('confirmarMsg').textContent = mensagem;
+    const btn = document.getElementById('confirmarBtnOk');
+    const novoBtn = btn.cloneNode(true); // limpa listeners antigos
+    btn.parentNode.replaceChild(novoBtn, btn);
+    novoBtn.addEventListener('click', () => { fechar('mConfirmar'); aoConfirmar(); });
+    abrir('mConfirmar');
+}
+
+// ---- copiar texto (com fallback — writeText rejeita async se bloqueado por permissions policy) ----
+function copiarTexto(texto) {
+    if (!texto) return;
+    function fallback() {
+        const ta = document.createElement('textarea');
+        ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Link copiado!', 'success'); }
+        catch (e2) { toast('Não foi possível copiar automaticamente. Selecione e copie manualmente.', 'warning'); }
+        ta.remove();
+    }
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(() => toast('Link copiado!', 'success')).catch(fallback);
+        } else { fallback(); }
+    } catch (e) { fallback(); }
+}
+
+let TODOS = [];
+let filtro = 'todos';
+let detId = null;
+let ultimoHash = null;
+
+async function api(route, method = 'GET', body = null) {
+    const opt = { method, headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO, 'X-User-Role': ROLE } };
+    if (body) opt.body = JSON.stringify(body);
+    const r = await fetch(`${API_URL}?route=${route}`, opt);
+    let data = null;
+    try { data = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((data && data.error) || ('HTTP ' + r.status));
+    return data;
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+function fmtData(d) {
+    if (!d) return '—';
+    const x = new Date(d.replace(' ', 'T'));
+    if (isNaN(x)) return '—';
+    return x.toLocaleDateString('pt-BR') + ' ' + x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+function fmtDataCurta(d) {
+    if (!d) return '—';
+    const x = new Date(d.includes('T') ? d : d + 'T00:00:00');
+    if (isNaN(x)) return '—';
+    return x.toLocaleDateString('pt-BR');
+}
+function abrir(id) { document.getElementById(id).classList.add('open'); }
+function fechar(id) { document.getElementById(id).classList.remove('open'); }
+function abrirImagemChat(src) { document.getElementById('lightboxChatImg').src = src; document.getElementById('lightboxChat').classList.add('open'); }
+function fecharImagemChat() { document.getElementById('lightboxChat').classList.remove('open'); }
+function toast(msg, tipo = 'info') {
+    const c = document.getElementById('toasts');
+    const t = document.createElement('div');
+    t.className = 'toast ' + tipo;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.classList.add('fade'); setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+// beep suave sem precisar de arquivo de áudio
+function tocarBeep() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sine'; osc.frequency.value = 740;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.31);
+    } catch (e) {}
+}
+
+function renderStepper(status) {
+    if (status === 'cancelado') return `<div class="stepper cancelado"><i class="fas fa-ban"></i> Pedido cancelado</div>`;
+    const idx = STATUS_ORDER.indexOf(status);
+    return `<div class="stepper">${STATUS_ORDER.map((s, i) => {
+        const cls = i < idx ? 'done' : (i === idx ? 'current' : 'future');
+        const step = `<div class="step ${cls}"><div class="dot">${i < idx ? '<i class="fas fa-check"></i>' : (i + 1)}</div><div class="lbl">${STATUS_LABEL[s]}</div></div>`;
+        const line = i < STATUS_ORDER.length - 1 ? `<div class="line ${i < idx ? 'done' : ''}"></div>` : '';
+        return step + line;
+    }).join('')}</div>`;
+}
+
+function prazoHtml(p) {
+    if (p.status === 'cancelado') {
+        return `<div class="cancel-info"><i class="fas fa-ban"></i> Cancelado em ${fmtData(p.cancelado_em)}${p.motivo_cancelamento ? ' — ' + esc(p.motivo_cancelamento) : ''}</div>`;
+    }
+    if (!p.prazo_data) {
+        return `<div class="sem-prazo"><span><i class="fas fa-calendar-xmark"></i> Prazo não definido</span>
+            <button class="btn-outline" onclick="event.stopPropagation();abrirPrazo(${p.id})"><i class="fas fa-calendar-plus"></i> Definir prazo</button></div>`;
+    }
+    let restText;
+    if (p.status === 'concluido') {
+        if (p.conclusao_status === 'antecipado') restText = `Concluído ${p.dias_diferenca_prazo}d antes do prazo`;
+        else if (p.conclusao_status === 'no_prazo') restText = 'Concluído no prazo';
+        else if (p.conclusao_status === 'atrasado') restText = `Concluído com ${Math.abs(p.dias_diferenca_prazo)}d de atraso`;
+        else restText = 'Concluído';
+    } else {
+        restText = p.atrasado ? `Atrasado ${Math.abs(p.dias_restantes)} dia(s)` : `${p.dias_restantes} dia(s) restante(s)`;
+    }
+    return `<div class="prazo-bar-wrap">
+        <div class="prazo-bar-track"><div class="prazo-bar-fill ${p.atrasado ? 'atrasado' : ''}" style="width:${p.prazo_percentual}%;"></div></div>
+        <div class="prazo-info"><span>Prazo: <strong>${fmtDataCurta(p.prazo_data)}</strong></span><span class="pct">${restText}</span></div>
+    </div>`;
+}
+
+// identificação de quão bem o pedido concluído bateu com o prazo prometido
+function conclusaoBadgeHtml(p) {
+    if (p.status !== 'concluido' || !p.conclusao_status) return '';
+    if (p.conclusao_status === 'antecipado') return `<span class="badge b-antecipado"><i class="fas fa-bolt"></i> ${p.dias_diferenca_prazo}d antes</span>`;
+    if (p.conclusao_status === 'no_prazo') return `<span class="badge b-noprazo"><i class="fas fa-check"></i> No prazo</span>`;
+    if (p.conclusao_status === 'atrasado') return `<span class="badge b-atrasadoconclusao"><i class="fas fa-clock"></i> ${Math.abs(p.dias_diferenca_prazo)}d de atraso</span>`;
+    return '';
+}
+function itensResumo(p) {
+    const partes = [];
+    if (p.qtd_portas_normais > 0) partes.push(`${p.qtd_portas_normais}x Porta normal`);
+    if (p.qtd_portas_correr > 0) partes.push(`${p.qtd_portas_correr}x Porta de correr`);
+    return partes.join(' · ');
+}
+
+// ============================================================
+// 📋 COLAR ORÇAMENTO — reconhece o texto copiado do sistema de vendas
+// ("Grupo: NOME" + tabela de produtos) e reorganiza em grupos limpos,
+// além de já contar quantas portas normais/de correr tem no pedido.
+// ============================================================
+function classificarPorta(nome, contexto) {
+    const n = nome.toUpperCase();
+    // acessórios/serviços que citam "porta" mas não são a porta em si
+    if (/DOBRADIÇA|FECHADURA|PUXADOR|TRAVA|CAIXILHO|USINAGEM|INSTALA[ÇC][ÃA]O|FERRAGEM|ESPUMA|SILICONE|ADESIVO/.test(n)) return null;
+    // linha WPC R-Line (revestida PVC) usa nome próprio sem "PORTA" nem
+    // "CORRER": "KIT WPC RLINE 4,5CM ESP - 80CM X CX 18CM X VISTAS 8CM..."
+    // (giro) ou "PORTA INTERNA WPC RLINE ESP 4,5CM - 90CM" (correr) — sem
+    // reconhecer "KIT WPC"/"WPC RLINE" ela ficava de fora da contagem.
+    if (!/KIT\s*PORTA|PORTA\s*INTERNA|PORTA\s*PINHAL|KIT\s*WPC|WPC\s*RLINE/.test(n)) return null;
+    // a palavra "CORRER" às vezes só aparece no nome do GRUPO ou em itens
+    // vizinhos (trilho, kit de ferragens de correr) — não na porta em si,
+    // então usa o contexto (nome do grupo + itens dele) como pista extra.
+    if (/CORRER/.test(n) || /CORRER/.test(contexto || '')) return 'correr';
+    return 'normal';
+}
+
+function parsearOrcamentoColado(texto) {
+    const linhas = texto.split(/\r?\n/).map(l => l.trim());
+    const grupos = [];
+    let grupoAtual = null;
+    let itemAtual = null;
+    let linhasDesdeNovoItem = 99;
+    let aguardandoDescricaoItem = false;
+    // pedido sem NENHUM "Grupo:" (ex.: venda de insumos avulsos tipo madeira
+    // serrada) — sem isso, um item encontrado antes de qualquer "Grupo:"
+    // não tinha onde entrar e o pedido inteiro era descartado.
+    function grupoAtivo() {
+        if (!grupoAtual) { grupoAtual = { nome: '(sem grupo)', itens: [] }; grupos.push(grupoAtual); }
+        return grupoAtual;
+    }
+
+    for (const linha of linhas) {
+        linhasDesdeNovoItem++;
+        if (!linha) continue;
+
+        const mGrupo = linha.match(/^Grupo:\s*(.+)$/i);
+        if (mGrupo) {
+            grupoAtual = { nome: mGrupo[1].trim(), itens: [] };
+            grupos.push(grupoAtual);
+            itemAtual = null;
+            aguardandoDescricaoItem = false;
+            continue;
+        }
+        // cabeçalho da tabela — varia entre "cópia do site" e exportação em PDF
+        if (/^(Produto\/servi[çc]o|Item)\b/i.test(linha) && /(Subtotal|Qtd)/i.test(linha)) continue;
+        // rodapé de totais do grupo no PDF — "Qtd: 4 Subtotal: R$1.507,01"
+        if (/^Qtd:\s*\d+\s*Subtotal:/i.test(linha)) continue;
+
+        // item cujo nome e preço vieram na MESMA linha (comum quando o nome é curto no PDF)
+        const mItemComPreco = linha.match(/^(\d+(?:\.\d+)?)\s*-\s*(.+?)\s+(\S+)\s+R\$\s*([\d.,]+)\s+(\d+)\s+R\$\s*([\d.,]+)$/);
+        if (mItemComPreco) {
+            itemAtual = { codigo: mItemComPreco[1], nome: mItemComPreco[2].trim(), obs: null, qtd: parseInt(mItemComPreco[5], 10) };
+            grupoAtivo().itens.push(itemAtual);
+            linhasDesdeNovoItem = 0;
+            aguardandoDescricaoItem = false;
+            continue;
+        }
+
+        const mItem = linha.match(/^(\d+(?:\.\d+)?)\s*-\s*(.+)$/);
+        if (mItem) {
+            itemAtual = { codigo: mItem[1], nome: mItem[2].trim(), obs: null, qtd: 1 };
+            grupoAtivo().itens.push(itemAtual);
+            linhasDesdeNovoItem = 0;
+            aguardandoDescricaoItem = false;
+            continue;
+        }
+        if (!grupoAtual) continue;
+
+        // "Descrição do item:" no PDF vem numa linha, o texto em si na linha seguinte
+        if (/^Descri[çc][ãa]o do item:?$/i.test(linha)) { aguardandoDescricaoItem = true; continue; }
+        if (aguardandoDescricaoItem && itemAtual) {
+            itemAtual.obs = (itemAtual.obs ? itemAtual.obs + ' ' : '') + linha;
+            aguardandoDescricaoItem = false;
+            continue;
+        }
+
+        const mObs = linha.match(/^Obs\.?:?\s*(.+)$/i);
+        if (mObs && itemAtual) { itemAtual.obs = mObs[1].trim(); continue; }
+
+        if (/R\$/.test(linha) && itemAtual) {
+            // linha de preço isolada no formato do PDF: "UN R$1.152,00 1 R$1.152,00"
+            const mPdf = linha.match(/^(\S+)\s+R\$\s*([\d.,]+)\s+(\d+)\s+R\$\s*([\d.,]+)$/);
+            if (mPdf) { itemAtual.qtd = parseInt(mPdf[3], 10); continue; }
+
+            let tokens = linha.split(/\t+/).map(s => s.trim()).filter(Boolean);
+            if (tokens.length < 2) tokens = linha.split(/\s{2,}/).map(s => s.trim()).filter(Boolean);
+            if (tokens.length >= 3) {
+                const qtdToken = tokens[2].replace(/\./g, '');
+                if (/^\d+$/.test(qtdToken)) itemAtual.qtd = parseInt(qtdToken, 10);
+            }
+            continue;
+        }
+
+        // nome do item quebrado em 2 linhas pelo PDF — só cola se vier logo após o item começar
+        if (itemAtual && linhasDesdeNovoItem <= 1) {
+            itemAtual.nome += ' ' + linha;
+        }
+    }
+
+    let totalNormais = 0, totalCorrer = 0;
+    grupos.forEach(g => {
+        const contexto = g.nome + ' ' + g.itens.map(it => it.nome).join(' ');
+        g.itens.forEach(it => {
+            const tipo = classificarPorta(it.nome, contexto);
+            if (tipo === 'normal') totalNormais += it.qtd;
+            else if (tipo === 'correr') totalCorrer += it.qtd;
+        });
+    });
+
+    const descricaoFormatada = grupos.map(g => {
+        const emoji = g.nome === '(sem grupo)' ? '📦' : '🚪';
+        const linhasItens = g.itens.map(it => {
+            let l = '• ' + it.nome;
+            if (it.qtd && it.qtd !== 1) l += ` (Qtd: ${it.qtd})`;
+            if (it.obs) l += `\n   Obs.: ${it.obs}`;
+            return l;
+        }).join('\n');
+        return `${emoji} ${g.nome}\n${linhasItens}`;
+    }).join('\n\n');
+
+    return { grupos, totalNormais, totalCorrer, descricaoFormatada };
+}
+
+// Detecta se um texto colado/importado é um pedido da Sensio, mesmo quando
+// não tem NENHUM "Grupo:" (ex.: venda avulsa de insumos/madeira) — nesse
+// caso confirma pelo "Número do pedido:" + pelo menos uma linha de item no
+// formato "código - nome" que a Sensio sempre usa.
+function pareceOrcamentoColado(texto) {
+    if (!texto) return false;
+    if (/Grupo:\s*\S/i.test(texto)) return true;
+    return /N[uú]mero do pedido/i.test(texto) && /^\d+(?:\.\d+)?\s*-\s*.+$/m.test(texto);
+}
+
+function handleDescricaoPaste(e, prefixo) {
+    const texto = (e.clipboardData || window.clipboardData).getData('text');
+    if (!pareceOrcamentoColado(texto)) return; // não é o formato do orçamento — cola normal
+    const resultado = parsearOrcamentoColado(texto);
+    if (!resultado.grupos.length) return;
+    e.preventDefault();
+    e.target.value = resultado.descricaoFormatada;
+    const campoNormais = document.getElementById(prefixo + 'QtdNormais');
+    const campoCorrer = document.getElementById(prefixo + 'QtdCorrer');
+    if (campoNormais) campoNormais.value = resultado.totalNormais;
+    if (campoCorrer) campoCorrer.value = resultado.totalCorrer;
+    toast(`Descrição organizada! ${resultado.totalNormais} porta(s) normal(is) e ${resultado.totalCorrer} de correr detectadas.`, 'success');
+}
+
+// ---- Importar PDF do pedido (extrai texto e reaproveita o mesmo parser do "colar") ----
+if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+async function extrairTextoPdf(arrayBuffer) {
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let textoCompleto = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        let linhaAtual = '';
+        let yAnterior = null;
+        content.items.forEach(item => {
+            const y = item.transform[5];
+            if (yAnterior !== null && Math.abs(y - yAnterior) > 2) {
+                textoCompleto += linhaAtual.trim() + '\n';
+                linhaAtual = '';
+            }
+            linhaAtual += item.str + ' ';
+            yAnterior = y;
+        });
+        textoCompleto += linhaAtual.trim() + '\n';
+    }
+    return textoCompleto;
+}
+async function handleImportarPdf(e, prefixo) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    toast('Lendo o PDF...', 'info');
+    try {
+        const buffer = await file.arrayBuffer();
+        const texto = await extrairTextoPdf(buffer);
+        if (!pareceOrcamentoColado(texto)) {
+            toast('Não consegui identificar os itens do pedido nesse PDF. Cole o texto manualmente na descrição.', 'warning');
+            return;
+        }
+        const resultado = parsearOrcamentoColado(texto);
+        if (!resultado.grupos.length) {
+            toast('Não consegui organizar os itens desse PDF automaticamente.', 'warning');
+            return;
+        }
+        document.getElementById(prefixo + 'Descricao').value = resultado.descricaoFormatada;
+        const campoNormais = document.getElementById(prefixo + 'QtdNormais');
+        const campoCorrer = document.getElementById(prefixo + 'QtdCorrer');
+        if (campoNormais) campoNormais.value = resultado.totalNormais;
+        if (campoCorrer) campoCorrer.value = resultado.totalCorrer;
+        toast(`PDF lido! ${resultado.totalNormais} porta(s) normal(is) e ${resultado.totalCorrer} de correr detectadas.`, 'success');
+    } catch (err) {
+        toast('Não foi possível ler esse PDF: ' + err.message, 'error');
+    }
+}
+
+function cardHtml(p) {
+    const idx = STATUS_ORDER.indexOf(p.status);
+    const podeVoltar = p.status !== 'cancelado' && idx > 0;
+    const podeAvancar = p.status !== 'cancelado' && idx >= 0 && idx < STATUS_ORDER.length - 1;
+    return `<div class="card s-${p.status}" onclick="abrirDetalhe(${p.id})">
+        <div class="top">
+            <div>
+                <div class="titulo">${esc(p.cliente_nome)}</div>
+                <div class="cid">${esc(p.cliente_id || '—')}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                ${p.mensagens_nao_lidas > 0 ? `<span class="card-badge-msg"><i class="fas fa-comment-dots"></i> ${p.mensagens_nao_lidas}</span>` : ''}
+                ${p.atrasado ? '<span class="badge b-atrasado"><i class="fas fa-triangle-exclamation"></i> Atrasado</span>' : ''}
+                ${conclusaoBadgeHtml(p)}
+                <span class="badge b-${p.status}">${p.status_label}</span>
+            </div>
+        </div>
+        ${itensResumo(p) ? `<div class="itens-resumo"><i class="fas fa-door-closed"></i> ${itensResumo(p)}</div>` : ''}
+        ${p.descricao ? `<div class="desc-prev">${esc(p.descricao)}</div>` : ''}
+        ${renderStepper(p.status)}
+        ${prazoHtml(p)}
+        <div class="foot">
+            <button class="btn-outline" ${podeVoltar ? '' : 'disabled'} onclick="event.stopPropagation();voltarEtapa(${p.id})"><i class="fas fa-arrow-left"></i> Voltar</button>
+            <button class="btn-outline" ${podeAvancar ? '' : 'disabled'} onclick="event.stopPropagation();avancarEtapa(${p.id})">Avançar <i class="fas fa-arrow-right"></i></button>
+            <button class="btn-outline" onclick="event.stopPropagation();abrirDetalhe(${p.id})"><i class="fas fa-circle-info"></i> Detalhes</button>
+        </div>
+    </div>`;
+}
+
+function renderDash() {
+    const comMensagem = TODOS.filter(p => p.mensagens_nao_lidas > 0).length;
+    const ativos = TODOS.filter(p => p.status !== 'concluido' && p.status !== 'cancelado').length;
+    const atrasados = TODOS.filter(p => p.atrasado).length;
+    const semPrazo = TODOS.filter(p => !p.prazo_data && p.status !== 'concluido' && p.status !== 'cancelado').length;
+    const concluidosArr = TODOS.filter(p => p.status === 'concluido');
+    const cancelados = TODOS.filter(p => p.status === 'cancelado').length;
+    const mediaDias = concluidosArr.length
+        ? concluidosArr.reduce((s, p) => s + (Number(p.dias_para_concluir) || 0), 0) / concluidosArr.length
+        : null;
+    const defs = [
+        ['mensagens', 'Mensagens Novas', comMensagem, 'comment-dots', comMensagem > 0],
+        ['ativos', 'Pedidos Ativos', ativos, 'inbox', false],
+        ['atrasados', 'Atrasados', atrasados, 'triangle-exclamation', false],
+        ['sememprazo', 'Sem Prazo Definido', semPrazo, 'calendar-xmark', false],
+        ['concluido', 'Concluídos', concluidosArr.length, 'circle-check', false],
+        ['cancelado', 'Cancelados', cancelados, 'ban', false]
+    ];
+    let html = defs.map(([f, lbl, num, icon, piscar]) =>
+        `<div class="dash-card d-${f} ${filtro === f ? 'active' : ''} ${piscar ? 'tem-novas' : ''}" onclick="setFiltro('${f}')">
+            <i class="fas fa-${icon}"></i>
+            <div class="num">${num}</div>
+            <div class="lbl">${lbl}</div>
+        </div>`).join('');
+    html += `<div class="dash-card dash-card-info d-media">
+        <i class="fas fa-stopwatch"></i>
+        <div class="num">${mediaDias !== null ? mediaDias.toFixed(1) : '—'}</div>
+        <div class="lbl">Média de Dias p/ Concluir</div>
+    </div>`;
+    document.getElementById('dash').innerHTML = html;
+}
+
+function setFiltro(f) {
+    filtro = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+    renderDash();
+    renderLista();
+}
+
+function aplicarFiltro(arr) {
+    switch (filtro) {
+        case 'todos': return arr;
+        case 'mensagens': return arr.filter(p => p.mensagens_nao_lidas > 0);
+        case 'ativos': return arr.filter(p => p.status !== 'concluido' && p.status !== 'cancelado');
+        case 'atrasados': return arr.filter(p => p.atrasado);
+        case 'sememprazo': return arr.filter(p => !p.prazo_data && p.status !== 'concluido' && p.status !== 'cancelado');
+        default: return arr.filter(p => p.status === filtro);
+    }
+}
+
+function renderLista() {
+    let arr = aplicarFiltro(TODOS);
+    const busca = document.getElementById('busca').value.trim().toLowerCase();
+    if (busca) {
+        arr = arr.filter(p => (p.cliente_nome || '').toLowerCase().includes(busca)
+            || (p.cliente_id || '').toLowerCase().includes(busca)
+            || (p.numero_pedido || '').toLowerCase().includes(busca)
+            || (p.descricao || '').toLowerCase().includes(busca));
+    }
+    const lista = document.getElementById('lista');
+    if (!arr.length) {
+        lista.innerHTML = `<div class="vazio"><i class="fas fa-inbox"></i>Nenhum pedido encontrado.</div>`;
+        return;
+    }
+    lista.innerHTML = arr.map(cardHtml).join('');
+}
+
+async function carregar(manual) {
+    try {
+        TODOS = await api('pedidos');
+        renderDash();
+        renderLista();
+        if (manual) toast('Lista atualizada!', 'success');
+    } catch (e) {
+        document.getElementById('lista').innerHTML = `<div class="vazio"><i class="fas fa-triangle-exclamation"></i>${esc(e.message)}</div>`;
+    }
+}
+
+// ---- Novo pedido ----
+function abrirNovo() {
+    document.getElementById('nClienteId').value = '';
+    document.getElementById('nCliente').value = '';
+    document.getElementById('nContato').value = '';
+    document.getElementById('nQtdNormais').value = 0;
+    document.getElementById('nQtdCorrer').value = 0;
+    document.getElementById('nDescricao').value = '';
+    document.getElementById('nObs').value = '';
+    abrir('mNovo');
+}
+async function salvarNovo() {
+    const cliente_id = document.getElementById('nClienteId').value.trim();
+    const cliente_nome = document.getElementById('nCliente').value.trim();
+    if (!cliente_id) { toast('Informe o ID do cliente.', 'warning'); return; }
+    if (!cliente_nome) { toast('Informe o nome do cliente.', 'warning'); return; }
+    try {
+        await api('pedidos', 'POST', {
+            cliente_id,
+            cliente_nome,
+            cliente_contato: document.getElementById('nContato').value.trim(),
+            qtd_portas_normais: parseInt(document.getElementById('nQtdNormais').value) || 0,
+            qtd_portas_correr: parseInt(document.getElementById('nQtdCorrer').value) || 0,
+            descricao: document.getElementById('nDescricao').value.trim(),
+            observacoes: document.getElementById('nObs').value.trim()
+        });
+        toast('Pedido ' + cliente_id + ' criado!', 'success');
+        fechar('mNovo');
+        await carregar();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Prazo ----
+let prazoAlvo = null;
+function abrirPrazo(id) {
+    prazoAlvo = id;
+    const p = TODOS.find(x => x.id === id);
+    document.getElementById('prazoPedidoInfo').textContent = p ? `${p.cliente_id} — ${p.cliente_nome}` : '';
+    document.getElementById('prazoData').value = p && p.prazo_data ? p.prazo_data : '';
+    abrir('mPrazo');
+}
+async function salvarPrazo() {
+    const data = document.getElementById('prazoData').value;
+    if (!data) { toast('Escolha uma data.', 'warning'); return; }
+    try {
+        await api(`pedidos/${prazoAlvo}/prazo`, 'POST', { prazo_data: data });
+        toast('Prazo definido!', 'success');
+        fechar('mPrazo');
+        await carregar();
+        if (detId === prazoAlvo) abrirDetalhe(detId);
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Recalcular previsão (imprevisto) ----
+let recalcularAlvo = null;
+function abrirRecalcular(id) {
+    recalcularAlvo = id;
+    const p = TODOS.find(x => x.id === id);
+    document.getElementById('recalcularPedidoInfo').textContent = p ? `${p.cliente_id} — ${p.cliente_nome}` : '';
+    document.getElementById('recalcularData').value = p && p.prazo_data ? p.prazo_data : '';
+    document.getElementById('recalcularMensagem').value = '';
+    abrir('mRecalcular');
+}
+async function salvarRecalculo() {
+    const data = document.getElementById('recalcularData').value;
+    if (!data) { toast('Escolha a nova data.', 'warning'); return; }
+    try {
+        await api(`pedidos/${recalcularAlvo}/recalcular_prazo`, 'POST', {
+            prazo_data: data,
+            mensagem: document.getElementById('recalcularMensagem').value.trim()
+        });
+        toast('Previsão recalculada!', 'success');
+        fechar('mRecalcular');
+        await carregar();
+        if (detId === recalcularAlvo) abrirDetalhe(recalcularAlvo);
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Avançar / Voltar ----
+async function avancarEtapa(id) {
+    try { await api(`pedidos/${id}/avancar`, 'POST'); toast('Etapa avançada!', 'success'); await carregar(); if (detId === id) abrirDetalhe(id); }
+    catch (e) { toast(e.message, 'error'); }
+}
+async function voltarEtapa(id) {
+    try { await api(`pedidos/${id}/voltar`, 'POST'); toast('Etapa anterior restaurada.', 'success'); await carregar(); if (detId === id) abrirDetalhe(id); }
+    catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Editar dados ----
+let editAlvo = null;
+function abrirEditar(id) {
+    editAlvo = id;
+    const p = TODOS.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('eClienteId').value = p.cliente_id || '';
+    document.getElementById('eCliente').value = p.cliente_nome || '';
+    document.getElementById('eContato').value = p.cliente_contato || '';
+    document.getElementById('eQtdNormais').value = p.qtd_portas_normais || 0;
+    document.getElementById('eQtdCorrer').value = p.qtd_portas_correr || 0;
+    document.getElementById('eDescricao').value = p.descricao || '';
+    document.getElementById('eObs').value = p.observacoes || '';
+    abrir('mEditar');
+}
+async function salvarEdicao() {
+    const cliente_id = document.getElementById('eClienteId').value.trim();
+    const cliente_nome = document.getElementById('eCliente').value.trim();
+    if (!cliente_id) { toast('Informe o ID do cliente.', 'warning'); return; }
+    if (!cliente_nome) { toast('Informe o nome do cliente.', 'warning'); return; }
+    try {
+        await api(`pedidos/${editAlvo}`, 'PUT', {
+            cliente_id,
+            cliente_nome,
+            cliente_contato: document.getElementById('eContato').value.trim(),
+            qtd_portas_normais: parseInt(document.getElementById('eQtdNormais').value) || 0,
+            qtd_portas_correr: parseInt(document.getElementById('eQtdCorrer').value) || 0,
+            descricao: document.getElementById('eDescricao').value.trim(),
+            observacoes: document.getElementById('eObs').value.trim()
+        });
+        toast('Pedido atualizado!', 'success');
+        fechar('mEditar');
+        await carregar();
+        if (detId === editAlvo) abrirDetalhe(detId);
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Cancelar ----
+let cancelAlvo = null;
+function abrirCancelar(id) { cancelAlvo = id; document.getElementById('cMotivo').value = ''; abrir('mCancelar'); }
+async function confirmarCancelar() {
+    const motivo = document.getElementById('cMotivo').value.trim();
+    if (!motivo) { toast('Informe o motivo do cancelamento.', 'warning'); return; }
+    try {
+        await api(`pedidos/${cancelAlvo}/cancelar`, 'POST', { motivo });
+        toast('Pedido cancelado.', 'success');
+        fechar('mCancelar');
+        fechar('mDet');
+        await carregar();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Link público ----
+function regerarLinkPublico(id) {
+    confirmarAcao('Gerar um novo link invalida o link atual — quem já tiver esse link antigo não vai mais conseguir acompanhar. Continuar?', async () => {
+        try {
+            await api(`pedidos/${id}/regerar_token`, 'POST');
+            toast('Novo link gerado!', 'success');
+            if (detId === id) abrirDetalhe(id);
+        } catch (e) { toast(e.message, 'error'); }
+    });
+}
+
+// ---- Atualizações em tempo real ----
+async function postarAtualizacao(id) {
+    const campo = document.getElementById('novaAtualizacao');
+    const mensagem = campo.value.trim();
+    if (!mensagem) { toast('Escreva a atualização.', 'warning'); return; }
+    try {
+        await api(`pedidos/${id}/atualizacao`, 'POST', { mensagem });
+        campo.value = '';
+        toast('Atualização postada!', 'success');
+        if (detId === id) abrirDetalhe(id);
+        await carregar();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- editar uma atualização já postada ----
+function editarAtualizacao(pedidoId, atualizacaoId) {
+    const msgEl = document.getElementById(`upd-msg-${atualizacaoId}`);
+    const original = msgEl.getAttribute('data-original');
+    msgEl.outerHTML = `<div class="u-edit-box" id="upd-msg-${atualizacaoId}">
+        <textarea id="upd-input-${atualizacaoId}">${esc(original)}</textarea>
+        <div class="u-edit-actions">
+            <button class="btn-cancel" onclick="abrirDetalhe(${pedidoId})">Cancelar</button>
+            <button class="btn-save" onclick="salvarEdicaoAtualizacao(${pedidoId}, ${atualizacaoId})"><i class="fas fa-check"></i> Salvar</button>
+        </div>
+    </div>`;
+    document.getElementById(`upd-input-${atualizacaoId}`).focus();
+}
+async function salvarEdicaoAtualizacao(pedidoId, atualizacaoId) {
+    const mensagem = document.getElementById(`upd-input-${atualizacaoId}`).value.trim();
+    if (!mensagem) { toast('Escreva alguma coisa.', 'warning'); return; }
+    try {
+        await api(`pedidos/${pedidoId}/atualizacao/${atualizacaoId}`, 'PUT', { mensagem });
+        toast('Atualização editada!', 'success');
+        await abrirDetalhe(pedidoId);
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Mensagens com o cliente ----
+async function enviarMensagemCliente(id) {
+    const campo = document.getElementById('novaMensagemCliente');
+    const mensagem = campo.value.trim();
+    if (!mensagem) { toast('Escreva a mensagem.', 'warning'); return; }
+    try {
+        await api(`pedidos/${id}/mensagem`, 'POST', { mensagem });
+        campo.value = '';
+        toast('Mensagem enviada!', 'success');
+        if (detId === id) abrirDetalhe(id);
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Excluir ----
+function excluirPedido(id) {
+    confirmarAcao('Excluir este pedido? Ele sai da lista para todos (o histórico é mantido no banco).', async () => {
+        try { await api(`pedidos/${id}`, 'DELETE'); toast('Pedido excluído.', 'success'); fechar('mDet'); await carregar(); }
+        catch (e) { toast(e.message, 'error'); }
+    });
+}
+
+// ---- Detalhe ----
+async function abrirDetalhe(id) {
+    detId = id;
+    document.getElementById('detTitulo').textContent = '';
+    document.getElementById('detBody').innerHTML = '<div class="vazio"><i class="fas fa-spinner fa-spin"></i></div>';
+    document.getElementById('detFoot').innerHTML = '';
+    abrir('mDet');
+    let p;
+    try { p = await api('pedidos/' + id); }
+    catch (e) { document.getElementById('detBody').innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+
+    // abrir o detalhe já marca as mensagens do cliente como lidas no servidor —
+    // reflete isso na lista local na hora, sem esperar o próximo poll
+    const local = TODOS.find(x => x.id === id);
+    if (local && local.mensagens_nao_lidas) { local.mensagens_nao_lidas = 0; renderDash(); renderLista(); }
+
+    document.getElementById('detTitulo').textContent = p.cliente_id + ' — ' + p.cliente_nome;
+    const head = document.getElementById('detHead');
+    head.className = 'modal-head' + (p.status === 'cancelado' ? ' no' : '');
+
+    const hist = (p.historico || []).map(h => `<div>
+        <span class="h-quem">${esc(h.usuario)}</span> — ${esc(h.acao)}
+        <div class="h-quando">${fmtData(h.data_criacao)}</div>
+    </div>`).join('') || '<div style="color:var(--gray-400);">Sem histórico.</div>';
+
+    const updates = (p.atualizacoes || []).slice().reverse().map(a => `<div class="update-item" id="upd-${a.id}">
+        <button class="u-edit-btn" onclick="editarAtualizacao(${p.id}, ${a.id})" title="Editar"><i class="fas fa-pen"></i></button>
+        <div class="u-etapa">${esc(STATUS_LABEL[a.etapa] || a.etapa)}</div>
+        <div class="u-msg" id="upd-msg-${a.id}" data-original="${esc(a.mensagem)}">${esc(a.mensagem)}</div>
+        <div class="u-data">${fmtData(a.data_criacao)}${a.editado_em ? ' · editado' : ''}</div>
+    </div>`).join('') || '<div class="chat-vazio">Nenhuma atualização postada ainda.</div>';
+
+    const chat = (p.mensagens || []).map(msg => {
+        const img = msg.imagem ? `<img class="chat-img" src="${msg.imagem}" onclick="event.stopPropagation();abrirImagemChat(this.src)">` : '';
+        if (msg.tipo === 'aviso') return `<div class="chat-msg aviso">${msg.mensagem ? esc(msg.mensagem) : ''}${img}<div class="c-quando">${fmtData(msg.data_criacao)}</div></div>`;
+        const cls = msg.remetente === 'cliente' ? 'cliente' : 'equipe';
+        return `<div class="chat-msg ${cls}">${msg.mensagem ? esc(msg.mensagem) : ''}${img}<div class="c-quando">${fmtData(msg.data_criacao)}</div></div>`;
+    }).join('') || '<div class="chat-vazio">Nenhuma mensagem ainda.</div>';
+
+    document.getElementById('detBody').innerHTML = `
+        <div class="dt-grid">
+            <div class="dt-item"><div class="k">Cliente</div><div class="v">${esc(p.cliente_nome)}</div></div>
+            <div class="dt-item"><div class="k">ID do Cliente</div><div class="v">${esc(p.cliente_id || '—')}</div></div>
+            <div class="dt-item"><div class="k">Contato</div><div class="v">${esc(p.cliente_contato || '—')}</div></div>
+            <div class="dt-item"><div class="k">Criado em</div><div class="v">${fmtData(p.data_criacao)}</div></div>
+            <div class="dt-item"><div class="k">Criado por</div><div class="v">${esc(p.criado_por || '—')}</div></div>
+            ${itensResumo(p) ? `<div class="dt-item"><div class="k">Itens do Pedido</div><div class="v">${itensResumo(p)}</div></div>` : ''}
+        </div>
+        ${conclusaoBadgeHtml(p) ? `<div style="margin-bottom:14px;">${conclusaoBadgeHtml(p)}</div>` : ''}
+        ${renderStepper(p.status)}
+        ${prazoHtml(p)}
+        <div class="dt-block" style="margin-top:16px;">
+            <h4><i class="fas fa-link"></i> Link público para o cliente acompanhar</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input readonly id="linkPublicoInput" value="${esc(p.link_rastreio_url || '')}" style="flex:1;min-width:220px;font-size:.78rem;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--gray-50);color:var(--gray-700);">
+                <button class="btn-outline" onclick="copiarTexto(document.getElementById('linkPublicoInput').value)"><i class="fas fa-copy"></i> Copiar</button>
+                <button class="btn-outline" onclick="regerarLinkPublico(${p.id})" title="Invalida o link atual e gera um novo"><i class="fas fa-rotate"></i> Gerar novo link</button>
+            </div>
+        </div>
+        ${p.descricao ? `<div class="dt-block"><h4>Descrição do pedido</h4><div class="txt">${esc(p.descricao)}</div></div>` : ''}
+        ${p.observacoes ? `<div class="dt-block"><h4>Observações internas</h4><div class="txt">${esc(p.observacoes)}</div></div>` : ''}
+        <div class="dt-block">
+            <h4><i class="fas fa-bullhorn"></i> Atualizações em tempo real</h4>
+            <div class="update-list">${updates}</div>
+            <div class="add-row">
+                <textarea id="novaAtualizacao" placeholder="Ex: Cortando as peças, pintura em andamento..."></textarea>
+                <button class="btn-outline" onclick="postarAtualizacao(${p.id})"><i class="fas fa-paper-plane"></i> Postar</button>
+            </div>
+        </div>
+        <div class="dt-block">
+            <h4><i class="fas fa-comments"></i> Mensagens com o cliente</h4>
+            <div class="chat-box">${chat}</div>
+            <div class="add-row">
+                <textarea id="novaMensagemCliente" placeholder="Escreva uma mensagem para o cliente..."></textarea>
+                <button class="btn-outline" onclick="enviarMensagemCliente(${p.id})"><i class="fas fa-paper-plane"></i> Enviar</button>
+            </div>
+        </div>
+        <div class="dt-block"><h4>Histórico</h4><div class="hist-list">${hist}</div></div>
+    `;
+
+    const idx = STATUS_ORDER.indexOf(p.status);
+    const podeVoltar = p.status !== 'cancelado' && idx > 0;
+    const podeAvancar = p.status !== 'cancelado' && idx >= 0 && idx < STATUS_ORDER.length - 1;
+    let foot = `<button class="btn-outline" onclick="abrirEditar(${p.id})"><i class="fas fa-pen"></i> Editar dados</button>`;
+    foot += `<button class="btn-outline" onclick="abrirPrazo(${p.id})"><i class="fas fa-calendar-days"></i> ${p.prazo_data ? 'Alterar prazo' : 'Definir prazo'}</button>`;
+    if (p.status !== 'cancelado') foot += `<button class="btn-outline" style="border-color:var(--warning);color:#B45309;" onclick="abrirRecalcular(${p.id})"><i class="fas fa-triangle-exclamation"></i> Recalcular previsão</button>`;
+    foot += `<button class="btn-outline" ${podeVoltar ? '' : 'disabled'} onclick="voltarEtapa(${p.id})"><i class="fas fa-arrow-left"></i> Voltar etapa</button>`;
+    foot += `<button class="btn-outline" ${podeAvancar ? '' : 'disabled'} onclick="avancarEtapa(${p.id})">Avançar etapa <i class="fas fa-arrow-right"></i></button>`;
+    if (p.status !== 'cancelado') foot += `<button class="btn-danger" onclick="abrirCancelar(${p.id})"><i class="fas fa-ban"></i> Cancelar pedido</button>`;
+    foot += `<button class="btn-cancel" style="color:var(--danger);border-color:var(--danger-light);" onclick="excluirPedido(${p.id})"><i class="fas fa-trash"></i> Excluir</button>`;
+    document.getElementById('detFoot').innerHTML = foot;
+}
+
+// ============================================================
+// POLLING
+// ============================================================
+let pedidosComMensagemAnterior = null;
+function verificarMensagensNovas(pendentes) {
+    const idsAtuais = new Set((pendentes || []).map(x => x.pedido_id));
+    if (pedidosComMensagemAnterior === null) { pedidosComMensagemAnterior = idsAtuais; return; }
+    const novos = (pendentes || []).filter(x => !pedidosComMensagemAnterior.has(x.pedido_id));
+    if (novos.length) {
+        tocarBeep();
+        novos.forEach(n => toast(`💬 ${n.cliente_id || n.pedido_id} — ${n.cliente_nome} mandou uma mensagem`, 'warning'));
+        cwNotificarNovaMensagem();
+    }
+    pedidosComMensagemAnterior = idsAtuais;
+}
+
+// ============================================================
+// 💬 BALÃO FLUTUANTE — todas as conversas com clientes em aberto
+// ============================================================
+let CONVERSAS = [];
+let cwAberto = false;
+let cwConversaAtual = null;
+
+function toggleChatWidget() {
+    cwAberto = !cwAberto;
+    document.getElementById('cwPanel').classList.toggle('open', cwAberto);
+    if (cwAberto) cwMostrarLista();
+}
+
+function cwNotificarNovaMensagem() {
+    const fab = document.getElementById('cwFab');
+    fab.classList.remove('bounce'); void fab.offsetWidth; fab.classList.add('bounce');
+    if (!cwAberto) toggleChatWidget();
+}
+
+function atualizarFabBadge() {
+    const total = CONVERSAS.reduce((s, c) => s + Number(c.nao_lidas || 0), 0);
+    const badge = document.getElementById('cwFabBadge');
+    if (total > 0) { badge.textContent = total > 9 ? '9+' : total; badge.hidden = false; }
+    else badge.hidden = true;
+}
+
+async function carregarConversas() {
+    try {
+        CONVERSAS = await api('pedidos/conversas');
+        atualizarFabBadge();
+        if (cwAberto && cwConversaAtual === null) renderCwLista();
+    } catch (e) {}
+}
+
+function cwMostrarLista() {
+    cwConversaAtual = null;
+    document.getElementById('cwBackBtn').hidden = true;
+    document.getElementById('cwHeadTitle').textContent = 'Conversas';
+    renderCwLista();
+}
+
+function renderCwLista() {
+    const body = document.getElementById('cwBody');
+    if (!CONVERSAS.length) { body.innerHTML = '<div class="cw-vazio">Nenhuma conversa em aberto no momento.</div>'; return; }
+    body.innerHTML = CONVERSAS.map(c => `
+        <div class="cw-list-item" onclick="cwAbrirConversa(${c.pedido_id})">
+            <div class="cw-avatar">${esc((c.cliente_nome || '?').charAt(0).toUpperCase())}</div>
+            <div class="cw-info">
+                <div class="cw-nome"><span>${esc(c.cliente_id || c.pedido_id)} — ${esc(c.cliente_nome || '')}</span> ${c.nao_lidas > 0 ? `<span class="cw-unread-dot">${c.nao_lidas}</span>` : ''}</div>
+                <div class="cw-prev">${c.ultima_mensagem ? esc(c.ultima_mensagem) : (c.ultima_imagem ? '📷 Foto' : '')}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function montarChatWidget(mensagens) {
+    return (mensagens || []).map(msg => {
+        const img = msg.imagem ? `<img class="chat-img" src="${msg.imagem}" onclick="event.stopPropagation();abrirImagemChat(this.src)">` : '';
+        const cls = msg.tipo === 'aviso' ? 'aviso' : (msg.remetente === 'cliente' ? 'cliente' : 'equipe');
+        const autor = (msg.remetente === 'equipe' && msg.tipo !== 'aviso' && msg.usuario) ? `<div class="cw-msg-autor">${esc(msg.usuario)}</div>` : '';
+        return `<div class="chat-msg ${cls}">${autor}${msg.mensagem ? esc(msg.mensagem) : ''}${img}<div class="c-quando">${fmtData(msg.data_criacao)}</div></div>`;
+    }).join('') || '<div class="cw-vazio">Nenhuma mensagem ainda.</div>';
+}
+
+async function cwAbrirConversa(pedidoId) {
+    cwConversaAtual = pedidoId;
+    document.getElementById('cwBackBtn').hidden = false;
+    const body = document.getElementById('cwBody');
+    body.innerHTML = '<div class="cw-vazio"><i class="fas fa-spinner fa-spin"></i></div>';
+    let p;
+    try { p = await api('pedidos/' + pedidoId); }
+    catch (e) { body.innerHTML = `<div class="cw-vazio">${esc(e.message)}</div>`; return; }
+
+    document.getElementById('cwHeadTitle').textContent = (p.cliente_id || pedidoId) + ' — ' + p.cliente_nome;
+    body.innerHTML = `
+        <div class="cw-thread">
+            <div class="cw-thread-msgs" id="cwThreadMsgs">${montarChatWidget(p.mensagens)}</div>
+            <div class="cw-thread-input">
+                <textarea id="cwInput" placeholder="Responder..."></textarea>
+                <button onclick="cwEnviar(${pedidoId})"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="cw-encerrar">
+                <button class="btn-cancel" onclick="cwEncerrar(${pedidoId})"><i class="fas fa-circle-check"></i> Encerrar conversa</button>
+            </div>
+        </div>
+    `;
+    const msgsEl = document.getElementById('cwThreadMsgs');
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+
+    const localConv = CONVERSAS.find(c => c.pedido_id === pedidoId);
+    if (localConv) localConv.nao_lidas = 0;
+    atualizarFabBadge();
+    const localTodo = TODOS.find(x => x.id === pedidoId);
+    if (localTodo) { localTodo.mensagens_nao_lidas = 0; renderDash(); renderLista(); }
+}
+
+async function cwEnviar(pedidoId) {
+    const campo = document.getElementById('cwInput');
+    const mensagem = campo.value.trim();
+    if (!mensagem) return;
+    campo.value = '';
+    try {
+        await api(`pedidos/${pedidoId}/mensagem`, 'POST', { mensagem });
+        await cwAbrirConversa(pedidoId);
+        await carregarConversas();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+function cwEncerrar(pedidoId) {
+    confirmarAcao('Encerrar esta conversa? Ela volta a aparecer aqui automaticamente se o cliente mandar outra mensagem.', async () => {
+        try {
+            await api(`pedidos/${pedidoId}/encerrar_conversa`, 'POST');
+            toast('Conversa encerrada.', 'success');
+            cwMostrarLista();
+            await carregarConversas();
+        } catch (e) { toast(e.message, 'error'); }
+    });
+}
+
+async function polling() {
+    try {
+        const c = await api('pedidos/check');
+        verificarMensagensNovas(c.mensagens_pendentes);
+        if (ultimoHash && c.ultima_atualizacao !== ultimoHash) {
+            const abertoDet = document.getElementById('mDet').classList.contains('open');
+            await carregar();
+            if (abertoDet && detId) abrirDetalhe(detId);
+            if (cwConversaAtual !== null) await cwAbrirConversa(cwConversaAtual);
+        }
+        ultimoHash = c.ultima_atualizacao;
+        await carregarConversas();
+    } catch (e) {}
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(async function init() {
+    if (!acessoLiberado()) { mostrarBloqueio(); return; }
+
+    document.getElementById('accessLoading').hidden = true;
+    document.getElementById('appRoot').hidden = false;
+    document.getElementById('userTag').textContent = USUARIO;
+    document.getElementById('busca').addEventListener('input', () => renderLista());
+    document.getElementById('nDescricao').addEventListener('paste', (e) => handleDescricaoPaste(e, 'n'));
+    document.getElementById('eDescricao').addEventListener('paste', (e) => handleDescricaoPaste(e, 'e'));
+    document.getElementById('nPdfInput').addEventListener('change', (e) => handleImportarPdf(e, 'n'));
+    document.getElementById('ePdfInput').addEventListener('change', (e) => handleImportarPdf(e, 'e'));
+    await carregar();
+    await carregarConversas();
+
+    // 🔎 abre direto o pedido quando vem de um link da busca global
+    // (tarefas.html?...&buscar=ID -> rastreio.html?buscar=ID)
+    const buscarId = new URLSearchParams(location.search).get('buscar');
+    if (buscarId) abrirDetalhe(parseInt(buscarId));
+
+    setInterval(polling, 10000);
+})();
+</script>
+</body>
+</html>

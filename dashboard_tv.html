@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>📺 Dashboard CGP - TV de Gestão</title>
+    <!-- Fonte vem de CDN mas NÃO bloqueia a tela (aparelho novo/rede lenta): a página já abre com a fonte do sistema. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #1A3A5C;
+            --accent: #4A8BB7;
+            --accent-light: #6AAFD4;
+            --success: #38A169;
+            --success-light: #48BB78;
+            --warning: #D69E2E;
+            --danger: #E53E3E;
+            --purple: #9B6DB5;
+            --gold: #D4AF37;
+            --gold-light: #F0D060;
+            --bg-body: #0A1322;
+            --bg-stage: #0F1A2E;
+            --bg-card: #1A2A44;
+            --bg-card-2: #14223A;
+            --text-primary: #F0F4F8;
+            --text-secondary: #A9B8CC;
+            --border-color: #2F4166;
+            --m: #5A9BC7;
+            --u: #B07DCB;
+            --c: #E0AE78;
+        }
+
+        html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-body); }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            color: var(--text-primary);
+        }
+
+        body.sem-cursor, body.sem-cursor * { cursor: none !important; }
+
+        /* ============================================================
+           PALCO FIXO 1920x1080 — o JS ajusta a escala para caber na tela
+           (qualquer TV/monitor: 42" Full HD, 4K, janela pequena...)
+           Textos grandes: pensados para leitura a ~3 metros da TV.
+           ============================================================ */
+        .stage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1920px;
+            height: 1080px;
+            transform-origin: top left;
+            background: var(--bg-stage);
+            padding: 16px 28px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        /* ---------- cabeçalho ---------- */
+        .hd {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+            flex-shrink: 0;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .hd-title { display: flex; align-items: center; gap: 18px; }
+        .hd-title h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; }
+        .hd-title h1 span { color: var(--accent-light); font-weight: 300; }
+        .badge-tv {
+            background: var(--accent);
+            color: #fff;
+            padding: 4px 18px;
+            border-radius: 24px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .hd-mid { font-size: 20px; color: var(--text-secondary); text-align: center; line-height: 1.3; }
+        .hd-mid .off { color: #FC8181; font-weight: 800; display: block; }
+
+        .hd-right { display: flex; align-items: center; gap: 22px; }
+        .hd-date { text-align: right; }
+        .hd-date .d { font-size: 24px; color: var(--text-secondary); font-weight: 600; text-transform: capitalize; line-height: 1.1; }
+        .hd-date .t { font-size: 44px; font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1; }
+
+        .fs-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fs-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .fs-btn.on { background: var(--success); color: #fff; border-color: var(--success); }
+
+        /* ---------- seções ---------- */
+        .sec { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        .sec.grow { flex: 1; min-height: 0; flex-shrink: 1; }
+
+        .sec-t {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent-light);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            line-height: 1.1;
+        }
+        .sec-t::before { content: ''; width: 9px; height: 28px; border-radius: 4px; background: var(--accent); }
+        .sec-t.tarefas::before { background: var(--purple); }
+        .sec-t.tarefas { color: #D3B5E6; }
+        .sec-t.mov::before { background: var(--gold); }
+        .sec-t.mov { color: var(--gold-light); }
+        .sec-t.semana::before { background: var(--success-light); }
+        .sec-t.semana { color: #8EE0AB; }
+        .sec-t small { font-size: 20px; font-weight: 500; letter-spacing: 0.3px; color: var(--text-secondary); text-transform: none; }
+
+        /* ---------- cards de indicadores (produção) ---------- */
+        .cards { display: grid; gap: 16px; }
+        .cards.c4 { grid-template-columns: repeat(4, 1fr); }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 10px solid var(--accent);
+            border-radius: 18px;
+            padding: 10px 18px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+        .cards.c4 .card { height: 200px; }
+
+        .card .lab { font-size: 25px; font-weight: 700; color: #C3D0E0; letter-spacing: 0.2px; line-height: 1.15; }
+        .card .num { font-size: 92px; font-weight: 900; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+        .card .num small { font-size: 34px; font-weight: 700; letter-spacing: 0; margin-left: 6px; color: var(--text-secondary); }
+        .card .sub { font-size: 23px; font-weight: 600; color: var(--text-secondary); min-height: 28px; line-height: 1.2; }
+        .card .sub b { color: var(--text-primary); }
+        .card .sub .red { color: #FC8181; font-weight: 800; }
+        .card .sub .amber { color: #F6C453; font-weight: 800; }
+
+        .card.k-marc { border-left-color: var(--warning); }
+        .card.k-marc .num { color: #F6C453; }
+        .card.k-exp { border-left-color: var(--accent-light); }
+        .card.k-exp .num { color: var(--accent-light); }
+        .card.k-tmarc { border-left-color: var(--c); }
+        .card.k-tmarc .num { color: #EBC08F; }
+        .card.k-texp { border-left-color: var(--m); }
+        .card.k-texp .num { color: #94CBEC; }
+
+        /* ---------- linha do meio: tarefas (esq.) + semana vigente (dir.) ---------- */
+        .row2 { display: grid; grid-template-columns: 960px 1fr; gap: 24px; flex-shrink: 0; }
+        .row2 .sec { min-width: 0; }
+
+        .t-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 10px; height: 210px; }
+        .t-grid .card.t { padding: 4px 12px 2px 14px; border-left-width: 8px; align-items: flex-start; min-width: 0; }
+        .t-grid .card.t .lab { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .t-grid .card.t .num { font-size: 56px; }
+        .card.t.fila { border-left-color: var(--fc); }
+        .card.t.fila .num { color: var(--fc); color: color-mix(in srgb, var(--fc) 55%, #fff); }
+        .card.t-atr { border-left-color: var(--danger); }
+        .card.t-atr .num { color: #FC8181; }
+        .card.t-atr.zero .num { color: var(--success-light); }
+        .card.t-atr.zero { border-left-color: var(--success); }
+
+        .card.t-total { border-left-color: #fff; }
+        .card.t-and { border-left-color: var(--warning); }
+        .card.t-and .num { color: #F6C453; }
+        .card.t-ni { border-left-color: var(--accent-light); }
+        .card.t-ni .num { color: var(--accent-light); }
+        .card.t-pau { border-left-color: var(--danger); }
+        .card.t-pau .num { color: #FC8181; }
+        .card.t-con { border-left-color: var(--success); }
+        .card.t-con .num { color: var(--success-light); }
+
+        .sem-dias { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 142px; }
+
+        .dia {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 5px 6px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 0;
+            position: relative;
+        }
+        .dia .dn { font-size: 21px; font-weight: 800; letter-spacing: 1.5px; color: var(--text-secondary); white-space: nowrap; }
+        .dia .dd { font-size: 52px; font-weight: 900; line-height: 1; }
+        .dia .dt { font-size: 30px; font-weight: 800; line-height: 1; }
+        .dia .dt small { font-size: 17px; font-weight: 600; color: var(--text-secondary); margin-left: 3px; }
+        .dia .barra { width: 100%; height: 10px; border-radius: 6px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .dia .barra i { display: block; height: 100%; border-radius: 6px; background: var(--success-light); }
+        .dia.alerta .barra i { background: var(--warning); }
+        .dia.sobrecarga .barra i { background: var(--danger); }
+        .dia.alerta .dt { color: #F6C453; }
+        .dia.sobrecarga .dt { color: #FC8181; }
+        .dia.ok .dt { color: var(--success-light); }
+        .dia.vazio .dt { color: var(--text-secondary); }
+        .dia.passado { opacity: 0.45; }
+        .dia.hoje { border-color: var(--accent-light); box-shadow: 0 0 0 3px rgba(106, 175, 212, 0.3); }
+        .dia.hoje .dn { color: var(--accent-light); }
+        .dia.reco { border-color: var(--success-light); }
+        .dia.sab { border-style: dashed; }
+        .dia.sab .dn::after { content: ' ⚡'; }
+        .dia .estrela { position: absolute; top: 3px; right: 6px; font-size: 22px; }
+
+        .sem-reco {
+            height: 58px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            background: rgba(72, 187, 120, 0.14);
+            border: 2px solid rgba(72, 187, 120, 0.5);
+            border-radius: 14px;
+            padding: 0 12px;
+        }
+        .sem-reco.cheia { background: rgba(229, 62, 62, 0.14); border-color: rgba(229, 62, 62, 0.55); }
+        .sem-reco .rt { font-size: 20px; font-weight: 800; color: var(--success-light); flex-shrink: 0; line-height: 1.1; }
+        .sem-reco.cheia .rt { color: #FC8181; }
+        .sem-reco .chip {
+            background: var(--success);
+            color: #fff;
+            font-size: 25px;
+            font-weight: 800;
+            padding: 4px 14px;
+            border-radius: 30px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .sem-reco .chip small { font-size: 16px; font-weight: 600; opacity: 0.95; margin-left: 5px; }
+        .sem-reco .chip.melhor { background: var(--gold); color: #1A202C; box-shadow: 0 0 14px rgba(212, 175, 55, 0.55); }
+        .sem-reco .txt { font-size: 21px; font-weight: 600; color: #C3D0E0; }
+
+        /* ---------- últimas movimentações (3 colunas) ---------- */
+        .mov-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .mov-grid .panel-h { font-size: 23px; gap: 6px; padding: 8px 10px; }
+        .mov-grid .panel-h .tag { font-size: 15px; }
+        .mov-grid .panel-h .pill { font-size: 19px; padding: 2px 11px; }
+
+        .panel {
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .panel-h {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            font-size: 27px;
+            font-weight: 800;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            white-space: nowrap;
+            line-height: 1.1;
+        }
+        .panel-h .tag { font-size: 19px; font-weight: 600; color: var(--text-secondary); }
+        .panel-h .sp { flex: 1; min-width: 0; }
+
+        .pill {
+            font-size: 21px;
+            font-weight: 800;
+            padding: 2px 14px;
+            border-radius: 24px;
+            background: var(--accent);
+            color: #fff;
+        }
+        .pill.red { background: var(--danger); animation: pulse 1.6s ease-in-out infinite; }
+        .pill.amber { background: var(--warning); color: #1A202C; }
+        .pill.green { background: var(--success); }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+        .p-list {
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .p-vazio {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 28px;
+            padding: 50px 10px;
+        }
+
+        .it {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 8px solid var(--accent);
+            border-radius: 12px;
+            padding: 6px 12px 7px;
+            min-width: 0;
+            flex-shrink: 0;
+        }
+        .it.atrasado { border-left-color: var(--danger); background: #3F1F29; border-color: #8A3342; }
+        .it.justificado { border-left-color: var(--warning); background: #3D3621; border-color: #8A7324; }
+        .it.marc { border-left-color: var(--warning); }
+        .it.marc.atrasado { border-left-color: var(--danger); }
+        .it.conc { border-left-color: var(--success-light); }
+        .it.lib { border-left-color: var(--accent-light); }
+        .it.lib .it-bot { color: var(--accent-light); font-weight: 800; }
+
+        .it-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+        .it-id { font-size: 30px; font-weight: 900; color: var(--accent-light); flex-shrink: 0; }
+        .it-cli { font-size: 26px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .it-mid { display: flex; justify-content: space-between; gap: 10px; font-size: 23px; font-weight: 800; margin-top: 1px; min-width: 0; }
+        .it-mid .muc .m { color: var(--m); }
+        .it-mid .muc .u { color: var(--u); }
+        .it-mid .muc .c { color: var(--c); }
+        .it-mid .vend { color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .it-bot {
+            font-size: 22px;
+            font-weight: 600;
+            color: #BCC9DA;
+            margin-top: 1px;
+            line-height: 1.2;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .it.atrasado .it-bot { color: #FEC5C5; font-weight: 800; }
+        .it.justificado .it-bot { color: #F8DE8A; font-weight: 700; }
+        .it.conc .it-bot { color: #A8EBC0; }
+
+        /* ============================================================
+           POP-UP DE TELA CHEIA (pedido separado / pedido concluído)
+           Fica fora do palco: usa clamp() com vh/vw e se ajusta sozinho.
+           ============================================================ */
+        #overlayNotificacao {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9998;
+            transition: all 0.3s ease;
+        }
+
+        .notificacao-concluido {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: clamp(24px, 5vh, 90px) clamp(28px, 5vw, 110px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(24px, 3.2vw, 70px);
+            width: 100vw;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .notificacao-concluido .icon { font-size: clamp(70px, 20vh, 320px); color: var(--success); flex-shrink: 0; }
+        .notificacao-concluido .texto { display: flex; flex-direction: column; gap: clamp(14px, 2.8vh, 40px); width: 100%; min-width: 0; }
+        .notificacao-concluido .texto .mensagem { font-size: clamp(24px, 7vh, 100px); color: var(--success); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+        .notificacao-concluido .texto .pedido-id { font-size: clamp(48px, 15vh, 260px); color: var(--accent); font-weight: 900; letter-spacing: 2px; line-height: 1; }
+        .notificacao-concluido .texto .pedido-cliente { font-size: clamp(28px, 10vh, 170px); color: var(--text-secondary); font-weight: 700; line-height: 1.1; }
+        .notificacao-concluido .texto .muc-detalhes {
+            font-size: clamp(20px, 7vh, 120px);
+            font-weight: 800;
+            display: flex;
+            gap: clamp(16px, 2.5vw, 48px);
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: clamp(6px, 1vh, 15px);
+            padding: clamp(12px, 2.5vh, 36px) clamp(24px, 3vw, 60px);
+            background: rgba(255,255,255,0.05);
+            border-radius: clamp(14px, 2vh, 28px);
+            border: 2px solid var(--border-color);
+        }
+        .notificacao-concluido .texto .muc-detalhes .m { color: #4A8BB7; }
+        .notificacao-concluido .texto .muc-detalhes .u { color: #9B6DB5; }
+        .notificacao-concluido .texto .muc-detalhes .c { color: #D4A06A; }
+        .notificacao-concluido .texto .muc-detalhes .total { color: var(--success); font-weight: 800; }
+        .notificacao-concluido .texto .badge-vendedor {
+            background: var(--gold);
+            color: #1A202C;
+            padding: clamp(10px, 1.8vh, 26px) clamp(24px, 3.2vw, 72px);
+            border-radius: 60px;
+            font-size: clamp(18px, 5.5vh, 90px);
+            font-weight: 800;
+            display: inline-block;
+            margin-top: clamp(6px, 1vh, 15px);
+            letter-spacing: 2px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            border: 3px solid var(--gold-light);
+        }
+        .notificacao-concluido .badge-success {
+            background: var(--success);
+            color: #fff;
+            padding: clamp(10px, 1.5vh, 22px) clamp(24px, 3.2vw, 72px);
+            border-radius: 60px;
+            font-size: clamp(16px, 5vh, 80px);
+            font-weight: 800;
+            display: inline-block;
+            margin-top: clamp(6px, 1vh, 15px);
+            letter-spacing: 2px;
+        }
+        .notificacao-concluido .contador { position: absolute; bottom: clamp(12px, 2.8vh, 38px); right: clamp(14px, 2.2vw, 48px); font-size: clamp(16px, 4vh, 65px); color: var(--text-secondary); opacity: 0.8; font-weight: 700; }
+        .notificacao-concluido .timer-bar { position: absolute; bottom: 0; left: 0; height: clamp(7px, 1.2vh, 16px); background: var(--success); width: 100%; }
+
+        @keyframes timerBar { from { width: 100%; } to { width: 0%; } }
+        @keyframes notificacaoFadeOut { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+        .notificacao-concluido.notif-separado .icon,
+        .notificacao-concluido.notif-separado .texto .mensagem { color: var(--accent-light); }
+        .notificacao-concluido.notif-separado .badge-success,
+        .notificacao-concluido.notif-separado .timer-bar { background: var(--accent); }
+        .notificacao-concluido.notif-separado .texto .muc-detalhes .total { color: var(--accent-light); }
+        .notificacao-concluido.fade-out { animation: notificacaoFadeOut 0.5s ease forwards; }
+    </style>
+</head>
+<body>
+
+    <div class="stage" id="stage">
+
+        <!-- CABEÇALHO -->
+        <div class="hd">
+            <div class="hd-title">
+                <h1>📊 DASHBOARD <span>CGP</span></h1>
+                <span class="badge-tv">TV GESTÃO</span>
+            </div>
+            <div class="hd-mid">
+                Atualizado: <span id="ultimaAtualizacao">Aguardando...</span>
+                <span id="statusConexao"></span>
+            </div>
+            <div class="hd-right">
+                <button class="fs-btn" id="fsBtn" onclick="alternarTelaCheia()" title="Tela cheia">⛶</button>
+                <div class="hd-date">
+                    <div class="d" id="tvDate">Carregando...</div>
+                    <div class="t" id="tvTime">--:--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUÇÃO -->
+        <div class="sec">
+            <div class="sec-t">Produção</div>
+            <div class="cards c4">
+                <div class="card k-marc">
+                    <div class="lab">🏭 Serviços pendentes na marcenaria</div>
+                    <div class="num" id="kMarcServ">–</div>
+                    <div class="sub" id="kMarcSub">&nbsp;</div>
+                </div>
+                <div class="card k-exp">
+                    <div class="lab">📦 Pedidos a separar na expedição</div>
+                    <div class="num" id="kExpQtd">–</div>
+                    <div class="sub" id="kExpSub">&nbsp;</div>
+                </div>
+                <div class="card k-tmarc">
+                    <div class="lab">⏱️ Tempo médio de conclusão da marcenaria</div>
+                    <div class="num" id="kTMarc">–</div>
+                    <div class="sub" id="kTMarcSub">últimos 30 dias</div>
+                </div>
+                <div class="card k-texp">
+                    <div class="lab">⏱️ Tempo médio de separação da expedição</div>
+                    <div class="num" id="kTExp">–</div>
+                    <div class="sub" id="kTExpSub">últimos 30 dias</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PEDIDOS POR FILA + SEMANA VIGENTE -->
+        <div class="row2">
+            <div class="sec">
+                <div class="sec-t tarefas">Pedidos <small>por fila • atrasado = marcenaria +2 dias ou expedição +24h</small></div>
+                <div class="t-grid" id="pedGrid">
+                    <div class="card t t-total"><div class="lab">⏳ Carregando...</div><div class="num">–</div></div>
+                </div>
+            </div>
+
+            <div class="sec">
+                <div class="sec-t semana">Semana <small id="semanaPeriodo">carga de serviços por dia</small></div>
+                <div class="sem-dias" id="semanaDias"></div>
+                <div class="sem-reco" id="semanaReco"></div>
+            </div>
+        </div>
+
+        <!-- ÚLTIMAS MOVIMENTAÇÕES -->
+        <div class="sec grow">
+            <div class="sec-t mov">Últimas movimentações</div>
+            <div class="mov-grid">
+                <div class="panel">
+                    <div class="panel-h">
+                        <span>📦 Expedição</span><span class="tag">a separar</span>
+                        <span class="pill" id="expCount">0</span>
+                        <span class="sp"></span>
+                        <span class="pill red" id="expAtrasados" style="display:none;"></span>
+                        <span class="pill amber" id="expJustificados" style="display:none;"></span>
+                    </div>
+                    <div class="p-list" id="listaExp"><div class="p-vazio">⏳ Carregando...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-h">
+                        <span>🏭 Marcenaria</span><span class="tag">em produção</span>
+                        <span class="pill" id="marcCount">0</span>
+                        <span class="sp"></span>
+                        <span class="pill red" id="marcAtrasados" style="display:none;"></span>
+                    </div>
+                    <div class="p-list" id="listaMarc"><div class="p-vazio">⏳ Carregando...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-h">
+                        <span>🚚 Pedidos p/ Liberar entrega</span>
+                        <span class="pill amber" id="libCount">0</span>
+                    </div>
+                    <div class="p-list" id="listaLib"><div class="p-vazio">⏳ Carregando...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-h">
+                        <span>✅ Concluídos</span><span class="tag">na semana</span>
+                        <span class="pill green" id="concCount">0</span>
+                        <span class="sp"></span>
+                        <span class="pill green" id="concServ" style="display:none;"></span>
+                    </div>
+                    <div class="p-list" id="listaConc"><div class="p-vazio">⏳ Carregando...</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP -->
+    <div id="overlayNotificacao"></div>
+    <div class="notificacao-concluido" id="notificacaoConcluido">
+        <div class="icon" id="notifIcon">✅</div>
+        <div class="texto">
+            <div class="mensagem" id="notifMensagem">🎉 PEDIDO CONCLUÍDO!</div>
+            <div class="pedido-id" id="notifPedidoId">#0000</div>
+            <div class="pedido-cliente" id="notifCliente">Cliente</div>
+            <div class="muc-detalhes" id="notifMucDetalhes"></div>
+            <div class="badge-vendedor" id="notifVendedor">👤 VENDEDOR: NÃO INFORMADO</div>
+            <div class="badge-success" id="notifBadge">✔️ FINALIZADO</div>
+        </div>
+        <div class="timer-bar" id="notifTimerBar"></div>
+        <div class="contador" id="notifContador">10s</div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURAÇÃO (páginas públicas de leitura — não pedem login)
+        // ============================================================
+        var API_URL = 'api/api_proxy.php';
+        var API_PRODUCAO_URL = 'api/api_proxy_producao.php';
+
+        var INTERVALO_PRODUCAO_MS = 10000;   // pedidos / pop-ups
+        var INTERVALO_TAREFAS_MS = 60000;    // pedidos por fila (resposta grande, muda pouco)
+        var API_FILAS_URL = 'api/api_filas.php';
+        var API_EXPEDICAO_URL = 'api/api_expedicao.php';
+        var FILA_LIMITE_H = { marcenaria: 48 };          // horas na fila antes de contar como atrasado (mesma regra do pedidos.html)
+        var EXPEDICAO_LIMITE_MIN = 24 * 60;              // separação da expedição: 24h úteis (mesma regra do producao.html)
+        var FILA_FINAL_PADRAO = 'concluido_cgp';
+        var DIAS_MEDIA = 30;
+        var LIMITE_SEPARACAO_MIN = 24 * 60;  // prazo de separação: 24h ÚTEIS
+
+        var dadosProducao = {};
+        var carregouProducao = false;
+        var falhasProducao = 0;
+        var audioContext = null;
+        var notificacaoTimeout = null;
+        var bipInterval = null;
+        var notificacaoAtiva = false;
+        var filaNotificacoes = [];
+        var estadoRepeticoesConcluido = {};
+        var horariosRepeticaoAgendados = [];
+
+        // ============================================================
+        // PALCO 1920x1080 ESCALADO PARA CABER NA TELA
+        // ============================================================
+        function ajustarEscala() {
+            var w = window.innerWidth, h = window.innerHeight;
+            var s = Math.min(w / 1920, h / 1080);
+            var stage = document.getElementById('stage');
+            stage.style.transform = 'scale(' + s + ')';
+            stage.style.left = ((w - 1920 * s) / 2) + 'px';
+            stage.style.top = ((h - 1080 * s) / 2) + 'px';
+        }
+        window.addEventListener('resize', ajustarEscala);
+        ajustarEscala();
+
+        // ============================================================
+        // TELA CHEIA + cursor some após 3s parado + tela sempre ligada
+        // ============================================================
+        function alternarTelaCheia() {
+            var el = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (el.requestFullscreen) el.requestFullscreen();
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        function aoMudarTelaCheia() {
+            var ligada = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            document.getElementById('fsBtn').classList.toggle('on', ligada);
+            setTimeout(ajustarEscala, 150);
+        }
+        document.addEventListener('fullscreenchange', aoMudarTelaCheia);
+        document.addEventListener('webkitfullscreenchange', aoMudarTelaCheia);
+
+        var timerCursor = null;
+        document.addEventListener('mousemove', function () {
+            document.body.classList.remove('sem-cursor');
+            clearTimeout(timerCursor);
+            timerCursor = setTimeout(function () { document.body.classList.add('sem-cursor'); }, 3000);
+        });
+
+        var wakeLock = null;
+        function manterTelaLigada() {
+            try {
+                if (navigator.wakeLock && navigator.wakeLock.request) {
+                    navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
+                }
+            } catch (e) {}
+        }
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') manterTelaLigada();
+        });
+        manterTelaLigada();
+
+        // O navegador só libera o som depois de um toque/clique: libera no primeiro.
+        document.addEventListener('click', function () {
+            try {
+                if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') audioContext.resume();
+            } catch (e) {}
+        });
+
+        // ============================================================
+        // RELÓGIO
+        // ============================================================
+        function atualizarRelogio() {
+            var now = new Date();
+            document.getElementById('tvDate').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+            document.getElementById('tvTime').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(atualizarRelogio, 1000);
+        atualizarRelogio();
+
+        // ============================================================
+        // FUNÇÕES AUXILIARES
+        // ============================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"]/g, function (m) {
+                return m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : '&quot;';
+            });
+        }
+
+        function p2(n) { return (n < 10 ? '0' : '') + n; }
+
+        // "2026-10-05 11:15:09" -> ms "de relógio de parede" (sem fuso). O servidor está em Brasília.
+        function parseHoraServidor(s) {
+            var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s || ''));
+            return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : NaN;
+        }
+
+        function agoraBrasilMs() {
+            try {
+                var t = {};
+                new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date()).forEach(function (x) { t[x.type] = x.value; });
+                return Date.UTC(+t.year, +t.month - 1, +t.day, (+t.hour) % 24, +t.minute, +t.second);
+            } catch (e) {
+                var d = new Date();
+                return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+            }
+        }
+
+        // Minutos ÚTEIS entre dois instantes: domingo 0, sábado só 9h–13h, seg–sex 24h (feriados não descontados).
+        function minutosUteis(ini, fim) {
+            if (!(fim > ini)) return 0;
+            var DIA = 86400000, H = 3600000, total = 0;
+            for (var d = Math.floor(ini / DIA) * DIA; d < fim; d += DIA) {
+                var dow = new Date(d).getUTCDay();
+                if (dow === 0) continue;
+                var a = dow === 6 ? d + 9 * H : d;
+                var b = dow === 6 ? d + 13 * H : d + DIA;
+                var i2 = Math.max(a, ini), f2 = Math.min(b, fim);
+                if (f2 > i2) total += f2 - i2;
+            }
+            return total / 60000;
+        }
+
+        function formatarMinutos(min) {
+            min = Math.max(0, Math.round(min));
+            var h = Math.floor(min / 60), m = min % 60;
+            if (h === 0) return m + 'min';
+            return h + 'h' + (m ? ' ' + p2(m) + 'min' : '');
+        }
+
+        // Média para os cards: abaixo de 24h úteis em horas/minutos; acima, em dias úteis.
+        function formatarMedia(min) {
+            if (min === null || isNaN(min)) return '–';
+            if (min >= 24 * 60) return (min / 1440).toFixed(1).replace('.', ',') + '<small>dias</small>';
+            min = Math.round(min);
+            var h = Math.floor(min / 60), m = min % 60;
+            if (h === 0) return m + '<small>min</small>';
+            return h + '<small>h</small>' + (m ? ' ' + m + '<small>min</small>' : '');
+        }
+
+        // Para tempos longos nas listas: "5d 3h" em vez de "123h 26min"
+        function formatarTempoCurto(min) {
+            min = Math.max(0, Math.round(min));
+            if (min >= 24 * 60) {
+                var d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60);
+                return d + 'd' + (h ? ' ' + h + 'h' : '');
+            }
+            return formatarMinutos(min);
+        }
+
+        function fmtHoraParede(ms) {
+            if (isNaN(ms)) return '';
+            var d = new Date(ms);
+            return p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
+        }
+
+        function formatarDataAgendada(dataStr) {
+            var partes = String(dataStr || '').split('-');
+            return partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : '';
+        }
+
+        function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+
+        // ---------- leitura do histórico do pedido ----------
+        function historicoValido(p) {
+            var h = p.status_history || [], r = [];
+            for (var i = 0; i < h.length; i++) if (h[i] && h[i].status) r.push(h[i]);
+            return r;
+        }
+
+        function vagaConclusao(p) {
+            var h = p.status_history || [];
+            for (var i = h.length - 1; i >= 0; i--) {
+                if (h[i] && h[i].status === 'CONCLUIDO') return h[i].vaga || '';
+            }
+            return '';
+        }
+
+        function separadoEmProducao(p) {
+            if (p.status !== 'PRODUZINDO' && p.status !== 'PARADO' && p.status !== 'PAUSADO') return false;
+            var h = p.status_history || [];
+            for (var i = 0; i < h.length; i++) if (h[i] && h[i].status === 'EXPEDICAO') return true;
+            return false;
+        }
+
+        // Quando o pedido entrou na marcenaria na passagem atual: 1º PRODUZINDO depois da última entrada na expedição.
+        function entradaMarcenaria(p) {
+            var h = historicoValido(p), iE = -1, i;
+            for (i = 0; i < h.length; i++) if (h[i].status === 'EXPEDICAO') iE = i;
+            for (i = iE + 1; i < h.length; i++) if (h[i].status === 'PRODUZINDO') return h[i].data_hora;
+            return '';
+        }
+
+        function ultimaConclusao(p) {
+            var h = historicoValido(p), r = '';
+            for (var i = 0; i < h.length; i++) if (h[i].status === 'CONCLUIDO') r = h[i].data_hora;
+            return r;
+        }
+
+        // Ciclo da marcenaria de um pedido concluído: entrada na marcenaria -> conclusão.
+        function cicloMarcenaria(p) {
+            var ini = entradaMarcenaria(p);
+            if (!ini) return null;
+            var h = historicoValido(p), fim = '';
+            for (var i = 0; i < h.length; i++) {
+                if (h[i].status === 'CONCLUIDO' && parseHoraServidor(h[i].data_hora) >= parseHoraServidor(ini)) fim = h[i].data_hora;
+            }
+            return fim ? { ini: ini, fim: fim } : null;
+        }
+
+        // Justificativa de atraso na expedição (falta de material etc.): vale para a passagem atual; justificado:false remove.
+        function justificativaAtual(p) {
+            var h = p.status_history || [], just = null;
+            for (var i = 0; i < h.length; i++) {
+                if (!h[i]) continue;
+                if (h[i].status === 'EXPEDICAO') just = null;
+                else if (h[i].status === 'JUSTIFICATIVA') just = (h[i].justificado === false) ? null : { motivo: h[i].motivo || '', usuario: h[i].usuario || '' };
+            }
+            return just;
+        }
+
+        // ============================================================
+        // POP-UP DE TELA CHEIA (mesmo do producao_tv): separado / concluído
+        // ============================================================
+        var CONFIG_NOTIFICACAO = {
+            concluido: { classe: '', icone: '✅', mensagem: '🎉 PEDIDO CONCLUÍDO!', selo: '✔️ FINALIZADO', segundos: 10, bips: 3 },
+            separado: { classe: 'notif-separado', icone: '📦', mensagem: '📦 PEDIDO SEPARADO!', selo: '✔️ ENVIADO PARA A PRODUÇÃO', segundos: 5, bips: 2 },
+            liberar: { classe: 'notif-separado', icone: '🚚', mensagem: '🚚 LIBERAR P/ ENTREGA!', selo: '⚠️ MARCENARIA OK — LIBERAR PARA A EXPEDIÇÃO', segundos: 5, bips: 3 }
+        };
+
+        function iniciarBip(qtd) {
+            try {
+                if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') audioContext.resume();
+                if (bipInterval) { clearInterval(bipInterval); bipInterval = null; }
+
+                var tocar = function () {
+                    try {
+                        var osc = audioContext.createOscillator(), gain = audioContext.createGain();
+                        osc.connect(gain); gain.connect(audioContext.destination);
+                        osc.frequency.value = 880; osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.25, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                        osc.start(audioContext.currentTime); osc.stop(audioContext.currentTime + 0.15);
+                        setTimeout(function () {
+                            try {
+                                var o2 = audioContext.createOscillator(), g2 = audioContext.createGain();
+                                o2.connect(g2); g2.connect(audioContext.destination);
+                                o2.frequency.value = 1100; o2.type = 'sine';
+                                g2.gain.setValueAtTime(0.2, audioContext.currentTime);
+                                g2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.12);
+                                o2.start(audioContext.currentTime); o2.stop(audioContext.currentTime + 0.12);
+                            } catch (e) {}
+                        }, 80);
+                    } catch (e) {}
+                };
+
+                tocar();
+                var tocados = 1;
+                if (qtd > 1) {
+                    bipInterval = setInterval(function () {
+                        tocar(); tocados++;
+                        if (tocados >= qtd) { clearInterval(bipInterval); bipInterval = null; }
+                    }, 800);
+                }
+            } catch (e) { /* sem áudio */ }
+        }
+
+        function pararBip() {
+            if (bipInterval) { clearInterval(bipInterval); bipInterval = null; }
+        }
+
+        function mostrarNotificacao(pedido, tipo) {
+            var cfg = CONFIG_NOTIFICACAO[tipo] || CONFIG_NOTIFICACAO.concluido;
+            var notif = document.getElementById('notificacaoConcluido');
+            var overlay = document.getElementById('overlayNotificacao');
+
+            notif.classList.remove('notif-separado', 'active', 'fade-out');
+            if (cfg.classe) notif.classList.add(cfg.classe);
+            notif.style.display = 'none';
+            overlay.style.display = 'none';
+            if (notificacaoTimeout) { clearTimeout(notificacaoTimeout); notificacaoTimeout = null; }
+            pararBip();
+
+            document.getElementById('notifIcon').textContent = cfg.icone;
+            document.getElementById('notifMensagem').textContent = cfg.mensagem;
+            var vaga = tipo === 'concluido' ? vagaConclusao(pedido) : '';
+            document.getElementById('notifBadge').textContent = cfg.selo + (vaga ? '  •  📍 ' + String(vaga).toUpperCase() : '');
+            document.getElementById('notifPedidoId').textContent = '#' + pedido.id;
+            document.getElementById('notifCliente').textContent = pedido.cliente;
+
+            var m = pedido.m || 0, u = pedido.u || 0, c = pedido.c || 0;
+            document.getElementById('notifMucDetalhes').innerHTML =
+                '<span class="m">M: ' + m + '</span><span class="u">U: ' + u + '</span><span class="c">C: ' + c + '</span>' +
+                '<span class="total">🏭 TOTAL: ' + (m + u + c) + '</span>';
+            document.getElementById('notifVendedor').textContent = '👤 VENDEDOR: ' + (pedido.vendedor || 'NÃO INFORMADO');
+
+            overlay.style.display = 'block';
+            overlay.style.opacity = '0';
+            setTimeout(function () { overlay.style.opacity = '1'; }, 50);
+
+            notif.style.display = 'flex';
+            notif.classList.add('active');
+            notificacaoAtiva = true;
+            iniciarBip(cfg.bips);
+
+            var barra = document.getElementById('notifTimerBar');
+            barra.style.animation = 'none';
+            void barra.offsetWidth;
+            barra.style.animation = 'timerBar ' + cfg.segundos + 's linear forwards';
+
+            var contador = document.getElementById('notifContador');
+            var restantes = cfg.segundos;
+            contador.textContent = restantes + 's';
+            var contadorInterval = setInterval(function () {
+                restantes--;
+                contador.textContent = (restantes > 0 ? restantes : 0) + 's';
+                if (restantes <= 0) clearInterval(contadorInterval);
+            }, 1000);
+
+            notificacaoTimeout = setTimeout(function () {
+                notif.classList.remove('active');
+                notif.classList.add('fade-out');
+                notificacaoAtiva = false;
+                overlay.style.opacity = '0';
+                setTimeout(function () { overlay.style.display = 'none'; }, 500);
+                pararBip();
+                setTimeout(function () {
+                    notif.style.display = 'none';
+                    notif.classList.remove('fade-out');
+                    processarFila();   // se tiver outro esperando, mostra agora
+                }, 500);
+                clearInterval(contadorInterval);
+            }, cfg.segundos * 1000);
+        }
+
+        function processarFila() {
+            if (notificacaoAtiva || filaNotificacoes.length === 0) return;
+            var proximo = filaNotificacoes.shift();
+            mostrarNotificacao(proximo.pedido, proximo.tipo);
+        }
+
+        function enfileirar(pedido, tipo) {
+            filaNotificacoes.push({ pedido: pedido, tipo: tipo });
+            processarFila();
+        }
+
+        // ---------- detecção (compara o ciclo anterior com o atual) ----------
+        function detectarNovosConcluidos(antigos, novos) {
+            var jaConcluidos = {}, saida = [], d, i;
+            for (d in antigos) for (i = 0; i < antigos[d].length; i++) {
+                if (antigos[d][i].status === 'CONCLUIDO') jaConcluidos[antigos[d][i].id + '-' + antigos[d][i].cliente] = true;
+            }
+            for (d in novos) for (i = 0; i < novos[d].length; i++) {
+                var p = novos[d][i];
+                if (p.status === 'CONCLUIDO' && !jaConcluidos[p.id + '-' + p.cliente]) saida.push(p);
+            }
+            return saida;
+        }
+
+        // Estava em EXPEDICAO no ciclo anterior e agora está em PRODUZINDO = foi separado (link público ou troca manual).
+        function detectarNovosSeparados(antigos, novos) {
+            var emExpedicaoAntes = {}, saida = [], d, i;
+            for (d in antigos) for (i = 0; i < antigos[d].length; i++) {
+                if (antigos[d][i].status === 'EXPEDICAO') emExpedicaoAntes[antigos[d][i].producao_id] = true;
+            }
+            for (d in novos) for (i = 0; i < novos[d].length; i++) {
+                var p = novos[d][i];
+                if (p.status === 'PRODUZINDO' && emExpedicaoAntes[p.producao_id]) saida.push(p);
+            }
+            return saida;
+        }
+
+        function diaLocal(data) { return data.getFullYear() + '-' + p2(data.getMonth() + 1) + '-' + p2(data.getDate()); }
+
+        function resolverConflitoHorario(h) {
+            while (horariosRepeticaoAgendados.indexOf(h) !== -1) h += 60 * 1000;
+            return h;
+        }
+
+        // Concluído: 1 pop-up na hora + 3 repetições a cada 1h, sempre dentro do dia da conclusão (igual ao producao_tv).
+        function registrarNovoConcluido(pedido) {
+            var key = pedido.id + '-' + pedido.cliente, agora = new Date();
+            estadoRepeticoesConcluido[key] = { contagem: 1, dia: diaLocal(agora) };
+            enfileirar(pedido, 'concluido');
+            agendarRepeticao(pedido, key, agora.getTime());
+        }
+
+        function agendarRepeticao(pedido, key, base) {
+            var estado = estadoRepeticoesConcluido[key];
+            if (!estado || estado.contagem >= 4) return;
+            var alvo = resolverConflitoHorario(base + 60 * 60 * 1000);
+            if (diaLocal(new Date(alvo)) !== estado.dia) return;
+            horariosRepeticaoAgendados.push(alvo);
+            setTimeout(function () {
+                var idx = horariosRepeticaoAgendados.indexOf(alvo);
+                if (idx !== -1) horariosRepeticaoAgendados.splice(idx, 1);
+                estado.contagem++;
+                enfileirar(pedido, 'concluido');
+                agendarRepeticao(pedido, key, alvo);
+            }, Math.max(0, alvo - Date.now()));
+        }
+
+        // Liberar p/ entrega: 1 pop-up na hora + 10 repetições a cada 30 min, enquanto o pedido continuar esperando a liberação.
+        var LIBERAR_REPETICOES = 10, LIBERAR_INTERVALO_MS = 30 * 60 * 1000;
+        var pedidosLiberar = {};        // numero -> {id, cliente, desde}  (atual, vindo do pedidos.html)
+        var carregouLiberar = false;
+        var estadoLiberar = {};         // numero -> {contagem}
+
+        function pedidoParaPopup(item) {
+            var d, i, achado = null;
+            for (d in dadosProducao) for (i = 0; i < dadosProducao[d].length; i++) {
+                if (String(dadosProducao[d][i].id) === String(item.id)) achado = dadosProducao[d][i];
+            }
+            return achado || { id: item.id, cliente: item.cliente, m: 0, u: 0, c: 0, vendedor: 'NÃO INFORMADO', status_history: [] };
+        }
+
+        function registrarNovoLiberar(item) {
+            var estado = estadoLiberar[item.id] = { contagem: 1 };
+            enfileirar(pedidoParaPopup(item), 'liberar');
+            agendarLembreteLiberar(item, estado, Date.now());
+        }
+
+        function agendarLembreteLiberar(item, estado, base) {
+            if (estado.contagem > LIBERAR_REPETICOES) return;   // 1 inicial + 10 lembretes
+            var alvo = resolverConflitoHorario(base + LIBERAR_INTERVALO_MS);
+            horariosRepeticaoAgendados.push(alvo);
+            setTimeout(function () {
+                var idx = horariosRepeticaoAgendados.indexOf(alvo);
+                if (idx !== -1) horariosRepeticaoAgendados.splice(idx, 1);
+                if (!pedidosLiberar[item.id]) { delete estadoLiberar[item.id]; return; }   // já foi liberado: para de lembrar
+                estado.contagem++;
+                enfileirar(pedidoParaPopup(pedidosLiberar[item.id]), 'liberar');
+                agendarLembreteLiberar(item, estado, alvo);
+            }, Math.max(0, alvo - Date.now()));
+        }
+
+        function atualizarLiberar(novos) {
+            // pop-up só para quem ENTROU depois da abertura da página (na abertura ninguém é "novo")
+            if (carregouLiberar) {
+                for (var k in novos) if (!pedidosLiberar[k]) registrarNovoLiberar(novos[k]);
+            }
+            pedidosLiberar = novos;
+            carregouLiberar = true;
+            renderLiberar();
+        }
+
+        function renderLiberar() {
+            var agora = agoraBrasilMs(), arr = [], k;
+            for (k in pedidosLiberar) arr.push(pedidosLiberar[k]);
+            arr.sort(function (a, b) { return (a.desde || Infinity) - (b.desde || Infinity); });
+            var html = '';
+            for (var j = 0; j < arr.length; j++) {
+                var pl = pedidoParaPopup(arr[j]);
+                html += '<div class="it lib">' +
+                    '<div class="it-top"><span class="it-id">#' + escapeHtml(pl.id) + '</span><span class="it-cli">' + escapeHtml(pl.cliente) + '</span></div>' +
+                    '<div class="it-mid"><span class="muc">M <span class="m">' + pl.m + '</span> · U <span class="u">' + pl.u + '</span> · C <span class="c">' + pl.c + '</span></span>' +
+                    '<span class="vend">👤 ' + escapeHtml(pl.vendedor) + '</span></div>' +
+                    '<div class="it-bot">🚚 Liberar p/ expedição' + (arr[j].desde ? ' • há ' + formatarTempoCurto(minutosUteis(arr[j].desde, agora)) + ' úteis' : '') + '</div></div>';
+            }
+            document.getElementById('listaLib').innerHTML = html || '<div class="p-vazio">✅ Nada esperando liberação</div>';
+            document.getElementById('libCount').textContent = arr.length;
+        }
+
+        // ============================================================
+        // API
+        // ============================================================
+        function buscarJson(url, timeoutMs) {
+            return new Promise(function (resolve, reject) {
+                var controle = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var relogio = controle ? setTimeout(function () { controle.abort(); }, timeoutMs || 20000) : null;
+                var cfg = { headers: { 'Accept': 'application/json' }, cache: 'no-store' };   // TV nunca pode mostrar resposta velha do cache
+                if (controle) cfg.signal = controle.signal;
+                fetch(url, cfg).then(function (r) { return r.json(); }).then(function (data) {
+                    if (relogio) clearTimeout(relogio);
+                    if (data && data.error) reject(new Error(data.error)); else resolve(data);
+                }).catch(function (e) {
+                    if (relogio) clearTimeout(relogio);
+                    reject(e);
+                });
+            });
+        }
+
+        // ============================================================
+        // PRODUÇÃO (pedidos) — cards, tempos médios e listas
+        // ============================================================
+        function normalizarProducoes(lista) {
+            var dados = {};
+            for (var i = 0; i < lista.length; i++) {
+                var it = lista[i], dataStr = it.data_producao, hist = [];
+                if (!dados[dataStr]) dados[dataStr] = [];
+                try {
+                    if (it.status_history) hist = typeof it.status_history === 'string' ? JSON.parse(it.status_history) : it.status_history;
+                } catch (e) { hist = []; }
+                dados[dataStr].push({
+                    id: it.id_pedido || '',
+                    cliente: it.cliente || '',
+                    m: it.montagem || 0,
+                    u: it.usinagem || 0,
+                    c: it.corte || 0,
+                    status: it.status || 'NAO_INICIADO',
+                    producao_id: it.id,
+                    created_at: it.created_at,
+                    updated_at: it.updated_at,
+                    status_history: hist || [],
+                    vendedor: it.vendedor || 'NÃO INFORMADO'
+                });
+            }
+            return dados;
+        }
+
+        function atualizarProducao() {
+            var agora = agoraBrasilMs();
+            var corte30 = agora - DIAS_MEDIA * 86400000;
+            var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+
+            var expedicao = [];     // aguardando separação agora
+            var separados = [];     // ciclos de separação concluídos (última passagem)
+            var marcenaria = [];    // em produção na marcenaria
+            var ciclosMarc = [];    // ciclos de conclusão da marcenaria
+            var concSemana = [];    // concluídos na marcenaria desde a segunda-feira da semana
+            // segunda-feira 00:00 da semana vigente (domingo ainda mostra a semana que acabou de fechar)
+            var diaMs = Math.floor(agora / 86400000) * 86400000;
+            var inicioSemana = diaMs - ((new Date(diaMs).getUTCDay() + 6) % 7) * 86400000;
+
+            for (var dataStr in dadosProducao) {
+                var partes = dataStr.split('-');
+                var dataObj = new Date(+partes[0], +partes[1] - 1, +partes[2]);
+                dataObj.setHours(0, 0, 0, 0);
+                var dataJaChegou = dataObj <= hoje;
+                var pedidos = dadosProducao[dataStr];
+
+                for (var i = 0; i < pedidos.length; i++) {
+                    var p = pedidos[i];
+                    var h = historicoValido(p), inicio = null, ciclo = null, just = null;
+
+                    for (var k = 0; k < h.length; k++) {
+                        var e = h[k];
+                        if (e.status === 'EXPEDICAO') { inicio = e.data_hora; just = null; }
+                        else if (e.status === 'JUSTIFICATIVA') { if (inicio) just = (e.justificado === false) ? null : { motivo: e.motivo || '' }; }
+                        else if (e.status === 'PRODUZINDO' || e.status === 'CONCLUIDO') {
+                            if (inicio) { ciclo = { ini: inicio, fim: e.data_hora, just: just }; inicio = null; just = null; }
+                        } else if (e.status === 'NAO_INICIADO' || e.status === 'PARADO' || e.status === 'PAUSADO') { inicio = null; just = null; }
+                    }
+
+                    if (p.status === 'EXPEDICAO') {
+                        var ini = parseHoraServidor(inicio || p.updated_at || p.created_at);
+                        if (!isNaN(ini)) {
+                            var uteis = minutosUteis(ini, agora), jus = justificativaAtual(p);
+                            expedicao.push({ p: p, ini: ini, uteis: uteis, just: jus, atrasado: !jus && uteis > LIMITE_SEPARACAO_MIN });
+                        }
+                    } else if (ciclo) {
+                        var ci = parseHoraServidor(ciclo.ini), cf = parseHoraServidor(ciclo.fim);
+                        if (!isNaN(ci) && !isNaN(cf)) separados.push({ fim: cf, uteis: minutosUteis(ci, cf), just: ciclo.just });
+                    }
+
+                    if (p.status === 'CONCLUIDO') {
+                        var cm = cicloMarcenaria(p), levou = NaN;
+                        if (cm) {
+                            var mi = parseHoraServidor(cm.ini), mf = parseHoraServidor(cm.fim);
+                            if (!isNaN(mi) && !isNaN(mf)) { levou = minutosUteis(mi, mf); ciclosMarc.push({ fim: mf, uteis: levou }); }
+                        }
+                        // concluídos na semana: momento da conclusão = último evento CONCLUIDO (senão, última atualização)
+                        var fimConc = parseHoraServidor(cm ? cm.fim : ultimaConclusao(p));
+                        if (isNaN(fimConc)) fimConc = parseHoraServidor(p.updated_at);
+                        if (!isNaN(fimConc) && fimConc >= inicioSemana) concSemana.push({ p: p, fim: fimConc, levou: levou });
+                    } else if (p.status !== 'EXPEDICAO') {
+                        // mesma regra da barra lateral do producao_tv: data chegou OU já foi separado pela expedição
+                        if (dataJaChegou || separadoEmProducao(p)) {
+                            marcenaria.push({ p: p, dataStr: dataStr, atrasado: dataObj < hoje, desde: parseHoraServidor(entradaMarcenaria(p)) });
+                        }
+                    }
+                }
+            }
+
+            // ---- médias dos últimos 30 dias ----
+            var sepRecentes = [], sepNaMedia = [], mc = [], t, soma;
+            for (t = 0; t < separados.length; t++) if (separados[t].fim >= corte30) sepRecentes.push(separados[t]);
+            for (t = 0; t < sepRecentes.length; t++) if (!sepRecentes[t].just) sepNaMedia.push(sepRecentes[t]);   // justificado não conta
+            for (t = 0; t < ciclosMarc.length; t++) if (ciclosMarc[t].fim >= corte30) mc.push(ciclosMarc[t]);
+
+            soma = 0; for (t = 0; t < sepNaMedia.length; t++) soma += sepNaMedia[t].uteis;
+            var mediaExp = sepNaMedia.length ? soma / sepNaMedia.length : null;
+            soma = 0; for (t = 0; t < mc.length; t++) soma += mc[t].uteis;
+            var mediaMarc = mc.length ? soma / mc.length : null;
+
+            // ---- ordenações ----
+            expedicao.sort(function (a, b) { return b.uteis - a.uteis; });
+            marcenaria.sort(function (a, b) {
+                if (a.dataStr !== b.dataStr) return a.dataStr.localeCompare(b.dataStr);
+                return String(a.p.id).localeCompare(String(b.p.id));
+            });
+
+            // ---- cards ----
+            var totM = 0, totU = 0, totC = 0;
+            for (t = 0; t < marcenaria.length; t++) { totM += marcenaria[t].p.m; totU += marcenaria[t].p.u; totC += marcenaria[t].p.c; }
+            var atrasMarc = 0; for (t = 0; t < marcenaria.length; t++) if (marcenaria[t].atrasado) atrasMarc++;
+            var atrasExp = 0, justExp = 0;
+            for (t = 0; t < expedicao.length; t++) { if (expedicao[t].atrasado) atrasExp++; if (expedicao[t].just) justExp++; }
+
+            document.getElementById('kMarcServ').textContent = totM + totU + totC;
+            document.getElementById('kMarcSub').innerHTML = '<b>' + plural(marcenaria.length, 'pedido', 'pedidos') + '</b> • M ' + totM + ' · U ' + totU + ' · C ' + totC;
+
+            document.getElementById('kExpQtd').textContent = expedicao.length;
+            document.getElementById('kExpSub').innerHTML = (atrasExp || justExp)
+                ? (atrasExp ? '<span class="red">⚠️ ' + plural(atrasExp, 'atrasado', 'atrasados') + '</span>' : '') +
+                  (atrasExp && justExp ? ' • ' : '') +
+                  (justExp ? '<span class="amber">🟡 ' + plural(justExp, 'justificado', 'justificados') + '</span>' : '')
+                : (expedicao.length ? 'todos dentro do prazo' : 'nenhum pedido esperando');
+
+            document.getElementById('kTMarc').innerHTML = formatarMedia(mediaMarc);
+            document.getElementById('kTMarcSub').innerHTML = mc.length
+                ? 'últimos 30 dias • <b>' + plural(mc.length, 'pedido', 'pedidos') + '</b> • úteis'
+                : 'últimos 30 dias • sem dados';
+
+            document.getElementById('kTExp').innerHTML = formatarMedia(mediaExp);
+            document.getElementById('kTExpSub').innerHTML = sepNaMedia.length
+                ? 'últimos 30 dias • <b>' + plural(sepNaMedia.length, 'pedido', 'pedidos') + '</b> • úteis'
+                : 'últimos 30 dias • sem dados';
+
+            // ---- lista: expedição a separar ----
+            var html = '', j;
+            for (j = 0; j < expedicao.length; j++) {
+                var x = expedicao[j], pe = x.p, linha;
+                if (x.just) linha = '🟡 ATRASO JUSTIFICADO • ' + formatarMinutos(x.uteis) + ' úteis' + (x.just.motivo ? ' • ' + escapeHtml(x.just.motivo) : '');
+                else linha = (x.atrasado ? '⚠️ ATRASADO ' : '⏱️ ') + formatarMinutos(x.uteis) + ' úteis • desde ' + fmtHoraParede(x.ini);
+                html += '<div class="it' + (x.atrasado ? ' atrasado' : (x.just ? ' justificado' : '')) + '">' +
+                    '<div class="it-top"><span class="it-id">#' + escapeHtml(pe.id) + '</span><span class="it-cli">' + escapeHtml(pe.cliente) + '</span></div>' +
+                    '<div class="it-mid"><span class="muc">M <span class="m">' + pe.m + '</span> · U <span class="u">' + pe.u + '</span> · C <span class="c">' + pe.c + '</span></span>' +
+                    '<span class="vend">👤 ' + escapeHtml(pe.vendedor) + '</span></div>' +
+                    '<div class="it-bot">' + linha + '</div></div>';
+            }
+            document.getElementById('listaExp').innerHTML = html || '<div class="p-vazio">🎉 Nenhum pedido esperando separação</div>';
+            document.getElementById('expCount').textContent = expedicao.length;
+            mostrarPill('expAtrasados', atrasExp, '⚠️ ' + atrasExp + ' atras.');
+            mostrarPill('expJustificados', justExp, '🟡 ' + justExp);
+
+            // ---- lista: marcenaria em produção ----
+            html = '';
+            for (j = 0; j < marcenaria.length; j++) {
+                var mm = marcenaria[j], pm = mm.p;
+                var chip = pm.status === 'PARADO' ? '⏸️ PARADO • ' : (pm.status === 'PAUSADO' ? '⏹️ PAUSADO • ' : '');
+                var info = !isNaN(mm.desde)
+                    ? '🔨 desde ' + fmtHoraParede(mm.desde) + ' • há ' + formatarTempoCurto(minutosUteis(mm.desde, agora)) + ' úteis'
+                    : '📅 ' + formatarDataAgendada(mm.dataStr);
+                html += '<div class="it marc' + (mm.atrasado ? ' atrasado' : '') + '">' +
+                    '<div class="it-top"><span class="it-id">#' + escapeHtml(pm.id) + '</span><span class="it-cli">' + escapeHtml(pm.cliente) + '</span></div>' +
+                    '<div class="it-mid"><span class="muc">M <span class="m">' + pm.m + '</span> · U <span class="u">' + pm.u + '</span> · C <span class="c">' + pm.c + '</span></span>' +
+                    '<span class="vend">👤 ' + escapeHtml(pm.vendedor) + '</span></div>' +
+                    '<div class="it-bot">' + chip + info + (mm.atrasado ? ' • 🔴 ATRASADO' : '') + '</div></div>';
+            }
+            document.getElementById('listaMarc').innerHTML = html || '<div class="p-vazio">✅ Nenhum pedido em produção</div>';
+            document.getElementById('marcCount').textContent = marcenaria.length;
+            mostrarPill('marcAtrasados', atrasMarc, '🔴 ' + atrasMarc + ' atras.');
+
+            // ---- lista: concluídos na marcenaria (semana) — os mais recentes primeiro ----
+            concSemana.sort(function (a, b) { return b.fim - a.fim; });
+            html = '';
+            var servConc = 0;
+            for (j = 0; j < concSemana.length; j++) {
+                var cc = concSemana[j], pc = cc.p, vaga = vagaConclusao(pc);
+                servConc += pc.m + pc.u + pc.c;
+                html += '<div class="it conc">' +
+                    '<div class="it-top"><span class="it-id">#' + escapeHtml(pc.id) + '</span><span class="it-cli">' + escapeHtml(pc.cliente) + '</span></div>' +
+                    '<div class="it-mid"><span class="muc">M <span class="m">' + pc.m + '</span> · U <span class="u">' + pc.u + '</span> · C <span class="c">' + pc.c + '</span></span>' +
+                    '<span class="vend">👤 ' + escapeHtml(pc.vendedor) + '</span></div>' +
+                    '<div class="it-bot">✅ ' + fmtHoraParede(cc.fim) + (vaga ? ' • 📍 ' + escapeHtml(vaga) : '') +
+                    (isNaN(cc.levou) ? '' : ' • levou ' + formatarTempoCurto(cc.levou) + ' úteis') + '</div></div>';
+            }
+            document.getElementById('listaConc').innerHTML = html || '<div class="p-vazio">📭 Nada concluído nesta semana</div>';
+            document.getElementById('concCount').textContent = concSemana.length;
+            mostrarPill('concServ', servConc, '🏭 ' + servConc + ' serv.');
+        }
+
+        // ============================================================
+        // SEMANA VIGENTE (seg–sáb) + DIAS RECOMENDADOS PARA NOVOS SERVIÇOS
+        // Mesma conta do calendário do producao_tv: carga do dia = soma de M+U+C dos pedidos agendados pra aquele dia.
+        // Capacidade (definida pela gestão): até 45 serviços/dia = OK e recomendado • 46 a 50 = alerta • acima de 50 = sobrecarga.
+        // Recomendado = próximos 3 dias (hoje em diante, seg–sex, NUNCA sábado) com carga <= 45, passando para a semana seguinte se preciso.
+        // ============================================================
+        var CAPACIDADE_MAXIMA = 50;
+        var CAPACIDADE_OK = 45;
+        var NOMES_DIA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+        var UM_DIA_MS = 86400000;
+
+        function dataStrDeMs(ms) {
+            var d = new Date(ms);
+            return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
+        }
+
+        // Segunda a sábado da semana de "hojeMs" (domingo já mostra a semana que começa amanhã)
+        function diasDaSemana(hojeMs) {
+            var dow = new Date(hojeMs).getUTCDay();
+            var seg = hojeMs + (dow === 0 ? 1 : 1 - dow) * UM_DIA_MS;
+            var dias = [];
+            for (var i = 0; i < 6; i++) dias.push(seg + i * UM_DIA_MS);
+            return dias;
+        }
+
+        function cargaDoDia(ms) {
+            var pedidos = dadosProducao[dataStrDeMs(ms)] || [], total = 0;
+            for (var i = 0; i < pedidos.length; i++) total += (pedidos[i].m || 0) + (pedidos[i].u || 0) + (pedidos[i].c || 0);
+            return total;
+        }
+
+        function nomeDia(ms) {
+            var d = new Date(ms);
+            return NOMES_DIA[d.getUTCDay()] + ' ' + p2(d.getUTCDate());
+        }
+
+        // Próximos dias (em ordem de data) com folga para novos serviços: de hoje em diante, atravessando para as semanas
+        // seguintes se preciso. SÁBADO NUNCA entra (expediente curto: só urgências) — ex.: QUI, SEX, SEG (da outra semana).
+        function proximosRecomendados(hojeMs, qtd) {
+            var lista = [], semana0 = diasDaSemana(hojeMs)[0];
+            for (var s = 0; s < 4 && lista.length < qtd; s++) {
+                var dias = diasDaSemana(semana0 + s * 7 * UM_DIA_MS);
+                for (var i = 0; i < dias.length && lista.length < qtd; i++) {
+                    if (dias[i] < hojeMs) continue;
+                    if (new Date(dias[i]).getUTCDay() === 6) continue;
+                    var total = cargaDoDia(dias[i]);
+                    if (total <= CAPACIDADE_OK) lista.push({ ms: dias[i], livre: CAPACIDADE_OK - total, daSemana: s === 0 });
+                }
+            }
+            return lista;
+        }
+
+        function atualizarSemana() {
+            var agora = agoraBrasilMs();
+            var hojeMs = Math.floor(agora / UM_DIA_MS) * UM_DIA_MS;
+            var dias = diasDaSemana(hojeMs);
+            var reco = proximosRecomendados(hojeMs, 3);   // cronológico; pode passar para a semana seguinte
+
+            // a estrela vai para o dia com mais folga entre os recomendados (empate: o mais cedo)
+            var melhor = null, recoSemana = {}, temNaSemana = false;
+            for (var r = 0; r < reco.length; r++) {
+                if (!melhor || reco[r].livre > melhor.livre) melhor = reco[r];
+                if (reco[r].daSemana) { recoSemana[reco[r].ms] = true; temNaSemana = true; }
+            }
+
+            var html = '';
+            for (var i = 0; i < dias.length; i++) {
+                var ms = dias[i], total = cargaDoDia(ms);
+                var status = total > CAPACIDADE_MAXIMA ? 'sobrecarga' : (total > CAPACIDADE_OK ? 'alerta' : 'ok');
+                var pct = Math.min(100, Math.round(total / CAPACIDADE_MAXIMA * 100));
+                var ehSabado = new Date(ms).getUTCDay() === 6;
+                var classes = 'dia ' + status + (total === 0 ? ' vazio' : '') + (ms < hojeMs ? ' passado' : '') + (ms === hojeMs ? ' hoje' : '') + (recoSemana[ms] ? ' reco' : '') + (ehSabado ? ' sab' : '');
+                var estrela = (melhor && melhor.ms === ms) ? '<span class="estrela">⭐</span>' : '';
+                html += '<div class="' + classes + '">' + estrela +
+                    '<div class="dn">' + NOMES_DIA[new Date(ms).getUTCDay()] + (ms === hojeMs ? ' • HOJE' : '') + '</div>' +
+                    '<div class="dd">' + p2(new Date(ms).getUTCDate()) + '</div>' +
+                    '<div class="dt">' + total + '<small>serv.</small></div>' +
+                    '<div class="barra"><i style="width:' + pct + '%"></i></div></div>';
+            }
+            document.getElementById('semanaDias').innerHTML = html;
+
+            var d0 = new Date(dias[0]), d5 = new Date(dias[5]);
+            document.getElementById('semanaPeriodo').textContent =
+                p2(d0.getUTCDate()) + '/' + p2(d0.getUTCMonth() + 1) + ' a ' + p2(d5.getUTCDate()) + '/' + p2(d5.getUTCMonth() + 1) + ' • ideal até ' + CAPACIDADE_OK + '/dia • sábado só urgências';
+
+            var box = document.getElementById('semanaReco');
+            var chips = '';
+            for (var k = 0; k < reco.length; k++) {
+                var eMelhor = melhor && melhor.ms === reco[k].ms;
+                chips += '<span class="chip' + (eMelhor ? ' melhor' : '') + '">' + (eMelhor ? '⭐ ' : '') + nomeDia(reco[k].ms) + '<small>cabem +' + reco[k].livre + '</small></span>';
+            }
+
+            if (reco.length && temNaSemana) {
+                box.className = 'sem-reco';
+                box.innerHTML = '<span class="rt">✅ DIAS RECOMENDADOS<br>para novos serviços</span>' + chips;
+            } else if (reco.length) {
+                box.className = 'sem-reco cheia';
+                box.innerHTML = '<span class="rt">⚠️ SEMANA CHEIA<br>próximos dias:</span>' + chips;
+            } else {
+                box.className = 'sem-reco cheia';
+                box.innerHTML = '<span class="rt">⚠️ SEM DIA COM FOLGA</span><span class="txt">as próximas semanas já passam de ' + CAPACIDADE_OK + ' serviços/dia</span>';
+            }
+        }
+
+        function mostrarPill(id, qtd, texto) {
+            var el = document.getElementById(id);
+            el.style.display = qtd ? '' : 'none';
+            if (qtd) el.textContent = texto;
+        }
+
+        function carregarProducao() {
+            return buscarJson(API_PRODUCAO_URL + '?route=producoes', 20000).then(function (lista) {
+                if (!lista || !lista.length) { falhasProducao = 0; return false; }
+                var novos = normalizarProducoes(lista);
+
+                // pop-ups só a partir do 2º ciclo (na abertura da página ninguém é "novo")
+                // (em try/catch: um erro nos pop-ups não pode impedir a atualização dos dados — senão a TV fica congelada com a lista antiga)
+                if (carregouProducao) {
+                    try {
+                        var concluidos = detectarNovosConcluidos(dadosProducao, novos), n;
+                        for (n = 0; n < concluidos.length; n++) registrarNovoConcluido(concluidos[n]);
+                        var separados = detectarNovosSeparados(dadosProducao, novos);
+                        for (n = 0; n < separados.length; n++) enfileirar(separados[n], 'separado');
+                    } catch (ePop) { console.error('Erro nos pop-ups (dados seguem atualizando):', ePop); }
+                }
+
+                dadosProducao = novos;
+                carregouProducao = true;
+                falhasProducao = 0;
+                atualizarProducao();
+                atualizarSemana();
+                renderLiberar();
+                marcarAtualizacao();
+                return true;
+            }).catch(function (e) {
+                falhasProducao++;
+                console.error('Erro ao carregar produção:', e);
+                marcarAtualizacao();   // mantém o que já está na tela e avisa se a falha persistir
+                return false;
+            });
+        }
+
+        function marcarAtualizacao() {
+            var agora = new Date();
+            document.getElementById('ultimaAtualizacao').textContent =
+                p2(agora.getDate()) + '/' + p2(agora.getMonth() + 1) + '/' + agora.getFullYear() + ' ' + agora.toLocaleTimeString('pt-BR');
+            var st = document.getElementById('statusConexao');
+            if (falhasProducao >= 3) { st.className = 'off'; st.textContent = '⚠️ Sem conexão com o servidor — exibindo os últimos dados'; }
+            else { st.className = ''; st.textContent = ''; }
+        }
+
+        // ============================================================
+        // PEDIDOS POR FILA (todos os pedidos; mesmas filas e regras de atraso do pedidos.html)
+        // Fila do pedido = registro em api_filas (pedidos antigos sem registro: Produção, ou Concluído CGP se já concluído).
+        // Atrasado = na fila Marcenaria há mais de 2 dias OU, estando nela, aguardando separação da expedição há mais de 24h úteis.
+        // ============================================================
+        function cartaoPedido(rotulo, valor, classe, cor) {
+            return '<div class="card t ' + classe + '"' + (cor ? ' style="--fc:' + cor + '"' : '') + '><div class="lab">' + rotulo + '</div><div class="num">' + valor + '</div></div>';
+        }
+
+        function carregarTarefas() {
+            return Promise.all([
+                buscarJson(API_URL + '?route=tarefas', 30000),
+                buscarJson(API_FILAS_URL + '?route=config', 20000).catch(function () { return null; }),
+                buscarJson(API_FILAS_URL + '?route=estados', 20000).catch(function () { return null; }),
+                buscarJson(API_EXPEDICAO_URL + '?route=marcenaria_situacoes', 20000).catch(function () { return null; })
+            ]).then(function (r) {
+                var pedidos = (r[0] || []).filter(function (t) { return t && t.tipo_tarefa === 'pedido' && t.status !== 'Arquivado'; });
+                var abertos = pedidos.filter(function (t) { return t.status !== 'Concluído'; });
+                var agora = agoraBrasilMs();
+                var seteDias = Date.now() - 7 * 86400000;
+                var concSemana = pedidos.filter(function (t) {
+                    return t.status === 'Concluído' && t.data_conclusao && new Date(t.data_conclusao).getTime() >= seteDias;
+                }).length;
+
+                var filas = (r[1] && r[1].filas) || [];
+                var principais = filas.filter(function (f) { return f.tipo === 'principal' && parseInt(f.ativo, 10) === 1; })
+                    .sort(function (a, b) { return (a.ordem - b.ordem) || (a.id - b.id); });
+                var html = cartaoPedido('📋 Em aberto', abertos.length, 't-total');
+
+                if (!principais.length || !r[2]) {
+                    // servidor das filas fora do ar: mostra pelo status do pedido, como antes
+                    var cont = { 'Em Andamento': 0, 'Não iniciado': 0, 'Pausado': 0 };
+                    abertos.forEach(function (t) { if (cont[t.status] !== undefined) cont[t.status]++; });
+                    html += cartaoPedido('⚙️ Em andamento', cont['Em Andamento'], 't-and') +
+                        cartaoPedido('🆕 Não iniciados', cont['Não iniciado'], 't-ni') +
+                        cartaoPedido('⏸️ Pausados', cont['Pausado'], 't-pau') +
+                        cartaoPedido('✅ Concluídos (7 dias)', concSemana, 't-con');
+                    document.getElementById('pedGrid').innerHTML = html;
+                    return true;
+                }
+
+                var estados = {};
+                ((r[2] && r[2].estados) || []).forEach(function (e) { estados[e.tarefa_id] = e; });
+                var situ = {};
+                ((r[3] && r[3].situacoes) || []).forEach(function (x) {
+                    var k = String(x.id_pedido);
+                    if (!situ[k] || x.id > situ[k].id) situ[k] = x;
+                });
+                var situOk = !!r[3];
+
+                var final = null;
+                for (var i = 0; i < principais.length; i++) { if (principais[i].chave === FILA_FINAL_PADRAO) final = principais[i].chave; }
+                if (!final) final = principais[principais.length - 1].chave;
+
+                // Pedido que foi para "Concluído CGP" (o status vira Concluído sozinho) e VOLTOU para outra fila (ex.: Marcenaria) continua
+                // com o status Concluído: antes ele era descartado aqui e sumia dos números e da lista "Liberar p/ entrega". Vale a fila, não o status.
+                var voltouDaConclusao = function (t) { var ev = estados[t.id]; return t.status === 'Concluído' && !!ev && ev.fila_chave !== final; };
+                abertos = pedidos.filter(function (t) { return t.status !== 'Concluído' || voltouDaConclusao(t); });
+                concSemana = pedidos.filter(function (t) {
+                    return t.status === 'Concluído' && !voltouDaConclusao(t) && t.data_conclusao && new Date(t.data_conclusao).getTime() >= seteDias;
+                }).length;
+                html = cartaoPedido('📋 Em aberto', abertos.length, 't-total');
+
+                var porFila = {}, instalacao = 0, atrasados = 0, liberar = {};
+                abertos.forEach(function (t) {
+                    var e = estados[t.id];
+                    var fila = e ? e.fila_chave : 'producao';   // pedido antigo, ainda sem registro de fila
+                    porFila[fila] = (porFila[fila] || 0) + 1;
+                    if (e && e.subfila_chave === 'instalacao_loja' && e.subfila_status !== 'concluida') instalacao++;
+                    // Marcenaria Ok, Liberar Exp: na fila Marcenaria, com a marcenaria concluída (marceneiro e vaga) e ainda sem o "Liberado para expedição"
+                    if (fila === 'marcenaria' && situOk && t.id_pedido) {
+                        var sl = situ[String(t.id_pedido)];
+                        if (sl && sl.status === 'CONCLUIDO' && sl.completo) {
+                            var num = String(t.id_pedido).trim();
+                            liberar[num] = { id: num, cliente: t.cliente || t.titulo || '', desde: parseHoraServidor(sl.desde) };
+                        }
+                    }
+                    if (!e) return;
+                    var atrasado = false, lim = FILA_LIMITE_H[fila];
+                    var desde = parseHoraServidor(e.fila_desde || e.atualizado_em);
+                    if (lim && !isNaN(desde) && (agora - desde) > lim * 3600000) atrasado = true;
+                    if (fila === 'marcenaria' && situOk && t.id_pedido) {
+                        var sit = situ[String(t.id_pedido)];
+                        if (sit && (sit.status === 'EXPEDICAO' || sit.status === 'NAO_INICIADO') && !sit.justificado) {
+                            var ini = parseHoraServidor(sit.desde);
+                            if (!isNaN(ini) && minutosUteis(ini, agora) > EXPEDICAO_LIMITE_MIN) atrasado = true;
+                        }
+                    }
+                    if (atrasado) atrasados++;
+                });
+
+                // uma carta por fila (menos a final, que são os concluídos); com mais de 4 filas, as últimas viram "Outras filas"
+                var etapas = principais.filter(function (f) { return f.chave !== final; });
+                var mostradas = etapas.length > 4 ? etapas.slice(0, 3) : etapas, outras = etapas.length > 4 ? etapas.slice(3) : [];
+                mostradas.forEach(function (f) {
+                    html += cartaoPedido(escapeHtml(f.nome), porFila[f.chave] || 0, 'fila', escapeHtml(f.cor || '#3B7BDB'));
+                });
+                if (outras.length) {
+                    var soma = 0;
+                    outras.forEach(function (f) { soma += porFila[f.chave] || 0; });
+                    html += cartaoPedido('Outras filas', soma, 'fila', '#94A3B8');
+                }
+                var subs = filas.filter(function (f) { return f.chave === 'instalacao_loja' && parseInt(f.ativo, 10) === 1; });
+                if (subs.length) html += cartaoPedido('🏪 ' + escapeHtml(subs[0].nome.replace(/ pela loja$/i, '')), instalacao, 'fila', escapeHtml(subs[0].cor || '#14B8A6'));
+                html += '<div class="card t t-atr' + (atrasados ? '' : ' zero') + '"><div class="lab">' + (atrasados ? '🔴' : '✅') + ' Atrasados</div><div class="num">' + atrasados + '</div></div>';
+                html += cartaoPedido('✅ Concluídos 7d', concSemana, 't-con');
+                document.getElementById('pedGrid').innerHTML = html;
+                if (situOk) atualizarLiberar(liberar);
+                return true;
+            }).catch(function (e) {
+                console.error('Erro ao carregar pedidos:', e);   // mantém os números da tela
+                return false;
+            });
+        }
+
+        // ============================================================
+        // ROLAGEM AUTOMÁTICA DAS LISTAS (quando tem mais pedidos que cabem)
+        // ============================================================
+        function criarRolagemAutomatica(el) {
+            // setInterval (e não requestAnimationFrame) para continuar rolando mesmo se a aba ficar em segundo plano
+            var st = { pos: 0, dir: 1, pausa: 4, ultimo: 0 };
+            setInterval(function () {
+                var ts = Date.now();
+                var max = el.scrollHeight - el.clientHeight;
+                if (max > 4) {
+                    if (!st.ultimo) st.ultimo = ts;
+                    var dt = Math.min((ts - st.ultimo) / 1000, 0.5);
+                    st.ultimo = ts;
+                    if (st.pausa > 0) st.pausa -= dt;
+                    else {
+                        st.pos += st.dir * 30 * dt;
+                        if (st.pos >= max) { st.pos = max; st.dir = -1; st.pausa = 4; }
+                        else if (st.pos <= 0) { st.pos = 0; st.dir = 1; st.pausa = 4; }
+                    }
+                    el.scrollTop = st.pos;
+                } else {
+                    st.pos = 0; st.dir = 1; st.pausa = 4; st.ultimo = ts;
+                    if (el.scrollTop) el.scrollTop = 0;
+                }
+            }, 50);
+        }
+
+        // ============================================================
+        // INICIAR
+        // ============================================================
+        function iniciar() {
+            // Quando roda dentro do iframe da Empresa (wrapper), avisa que já abriu: a tela de "Carregando" de fora some na hora.
+            try {
+                if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'iframeReady' }, '*');
+            } catch (e) { /* sem iframe */ }
+
+            criarRolagemAutomatica(document.getElementById('listaExp'));
+            criarRolagemAutomatica(document.getElementById('listaMarc'));
+            criarRolagemAutomatica(document.getElementById('listaLib'));
+            criarRolagemAutomatica(document.getElementById('listaConc'));
+
+            // 1ª carga com até 5 tentativas: aparelho novo/rede instável não fica com o painel vazio
+            var tentativa = 0;
+            function tentar() {
+                carregarProducao().then(function (ok) {
+                    if (!ok && !carregouProducao && tentativa < 5) {
+                        tentativa++;
+                        setTimeout(tentar, 3000 * tentativa);
+                    }
+                });
+            }
+            tentar();
+            carregarTarefas();
+
+            setInterval(carregarProducao, INTERVALO_PRODUCAO_MS);
+            setInterval(carregarTarefas, INTERVALO_TAREFAS_MS);
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+        else iniciar();
+    </script>
+</body>
+</html>

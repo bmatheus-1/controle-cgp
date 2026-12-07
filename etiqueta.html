@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏷️ Etiquetas - Minha Empresa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+	<script src="protecao.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #F5F7FA 0%, #E8EEF5 100%);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            color: #0F3B5C;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 i {
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            padding: 10px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-padrao {
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+            font-size: 0.85rem;
+        }
+
+        .btn-padrao:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 59, 92, 0.3);
+            filter: brightness(1.05);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27AE60, #1E8449);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #1E8449, #27AE60);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #E67E22, #D35400);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #D35400, #E67E22);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #E74C3C, #C0392B);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #C0392B, #E74C3C);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #8E44AD, #6C3483);
+        }
+
+        .btn-purple:hover {
+            background: linear-gradient(135deg, #6C3483, #8E44AD);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+        }
+
+        .btn-edit-item {
+            background: none;
+            border: none;
+            color: #0F3B5C;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .btn-edit-item:hover {
+            background: #E8F0FE;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .preview-panel h2 {
+            font-size: 1rem;
+            color: #0F3B5C;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-container {
+            background: #F9FAFB;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            border: 2px dashed #D1D5DB;
+            position: relative;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ============================================
+           ETIQUETA - LAYOUT DK-11202 100x62mm (idêntico ao
+           que sai em imprimirEtiquetas(), só escopado em
+           #etiquetaPreview pra não vazar pra outras telas)
+           ============================================ */
+        #etiquetaPreview.etq {
+            width: 94mm;
+            height: 56mm;
+            background: white;
+            border: 0.4mm solid #000000;
+            border-radius: 1.5mm;
+            padding: 2mm 3mm;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, 'Segoe UI', sans-serif;
+            overflow: hidden;
+            color: #000000;
+        }
+
+        #etiquetaPreview .topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 2mm;
+        }
+
+        #etiquetaPreview .logo-img {
+            width: 34mm;
+            height: 9mm;
+            object-fit: contain;
+            object-position: left top;
+        }
+
+        #etiquetaPreview .num-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.8mm;
+        }
+
+        #etiquetaPreview .num {
+            border: 0.5mm solid #000;
+            border-radius: 1mm;
+            padding: 1.5mm 3mm;
+            font-weight: 700;
+            font-size: 9mm;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        #etiquetaPreview .vol {
+            font-weight: 900;
+            font-size: 4.2mm;
+            letter-spacing: 0.2mm;
+            white-space: nowrap;
+        }
+
+        #etiquetaPreview .linha {
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        #etiquetaPreview .info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            min-height: 0;
+            margin-top: 1mm;
+        }
+
+        #etiquetaPreview .cliente {
+            font-size: 5.4mm;
+        }
+
+        #etiquetaPreview .ambiente {
+            font-size: 6.4mm;
+            border: 0.8mm solid #000;
+            border-radius: 1.2mm;
+            text-align: center;
+            padding: 1mm 2mm;
+        }
+
+        #etiquetaPreview .specs {
+            font-size: 5mm;
+        }
+
+        #etiquetaPreview .specs b {
+            font-size: 5.8mm;
+        }
+
+        #etiquetaPreview .sep {
+            padding: 0 1mm;
+        }
+
+        /* ============================================
+           PAINEL DE PERSONALIZAÇÃO DO LAYOUT
+           ============================================ */
+        .layout-customizer {
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .layout-customizer h3 {
+            font-size: 0.8rem;
+            color: #0F3B5C;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .layout-customizer h3 i {
+            transition: transform 0.3s;
+        }
+
+        .layout-customizer h3.collapsed i {
+            transform: rotate(-90deg);
+        }
+
+        .layout-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+        }
+
+        .layout-fields .campo-layout {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .layout-fields .campo-layout label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #6B7280;
+            min-width: 70px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .layout-fields .campo-layout input,
+        .layout-fields .campo-layout select {
+            flex: 1;
+            padding: 4px 8px;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: inherit;
+            background: white;
+        }
+
+        .layout-fields .campo-layout input:focus,
+        .layout-fields .campo-layout select:focus {
+            outline: none;
+            border-color: #0F3B5C;
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1);
+        }
+
+        .layout-fields .campo-layout input[type="color"] {
+            padding: 2px;
+            width: 36px;
+            min-width: 36px;
+            height: 30px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .layout-fields .campo-layout .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            color: #374151;
+            cursor: pointer;
+            min-width: auto;
+        }
+
+        .layout-fields .campo-layout .checkbox-label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #0F3B5C;
+            cursor: pointer;
+        }
+
+        .layout-fields-full {
+            grid-column: 1 / -1;
+        }
+
+        .controls-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .controls-panel h2 {
+            font-size: 1rem;
+            color: #0F3B5C;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #6B7280;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0F3B5C;
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Estilo para campos ocultos */
+        .form-group.oculto {
+            display: none !important;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn-group .btn-padrao {
+            flex: 1;
+            justify-content: center;
+            min-width: 80px;
+        }
+
+        .font-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .font-control.oculto {
+            display: none !important;
+        }
+
+        .font-control label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #6B7280;
+            min-width: 60px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .font-control input[type="range"] {
+            flex: 1;
+            accent-color: #0F3B5C;
+            height: 4px;
+        }
+
+        .font-control .font-value {
+            min-width: 32px;
+            text-align: center;
+            font-weight: 600;
+            color: #0F3B5C;
+            font-size: 0.75rem;
+        }
+
+        .etiquetas-impressao {
+            margin-top: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 8px;
+            background: #F9FAFB;
+        }
+
+        .etiqueta-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            border: 1px solid #E5E7EB;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .etiqueta-item:hover {
+            background: #F3F4F6;
+        }
+
+        .etiqueta-item .info {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .etiqueta-item .info:hover {
+            background: #E8F0FE;
+        }
+
+        .etiqueta-item .info span {
+            color: #374151;
+        }
+
+        .etiqueta-item .info .num {
+            font-weight: 700;
+            color: #0F3B5C;
+        }
+
+        .etiqueta-item .actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .etiqueta-item .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            transition: all 0.2s;
+        }
+
+        .etiqueta-item .actions .btn-edit-item {
+            color: #0F3B5C;
+        }
+
+        .etiqueta-item .actions .btn-edit-item:hover {
+            background: #E8F0FE;
+        }
+
+        .etiqueta-item .actions .remove-btn {
+            color: #E74C3C;
+        }
+
+        .etiqueta-item .actions .remove-btn:hover {
+            background: #FDEDEC;
+        }
+
+        .badge-count {
+            background: #0F3B5C;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1F2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            animation: fadeInOut 3s ease forwards;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); visibility: hidden; }
+        }
+
+        .toast i {
+            margin-right: 8px;
+        }
+
+        .footer {
+            margin-top: 32px;
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 12px;
+            padding: 16px;
+        }
+
+        /* ============================================
+           IMPRESSÃO - BORDA 6px E QUADRO NO NÚMERO
+           ============================================ */
+        @page {
+            size: 95mm 63mm;
+            margin: 0;
+        }
+
+        @media print {
+            html, body {
+                margin: 0;
+                padding: 0;
+                background: white;
+                height: 100%;
+                width: 100%;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .etiqueta {
+                border: 6px solid #000000 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                page-break-inside: avoid;
+                margin: 0;
+                padding: 4mm 5mm !important;
+                width: 95mm;
+                height: 63mm;
+                border-radius: 0 !important;
+                position: relative;
+                display: flex !important;
+                flex-direction: column !important;
+                background: white !important;
+                color: #000000 !important;
+            }
+
+            .etiqueta-wrapper {
+                page-break-after: always;
+                page-break-inside: avoid;
+                margin: 0;
+                padding: 0;
+                width: 95mm;
+                height: 63mm;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+            }
+
+            .etiqueta-wrapper:last-child {
+                page-break-after: avoid;
+            }
+
+            .preview-container {
+                border: none !important;
+                padding: 0 !important;
+                background: white !important;
+                min-height: auto !important;
+                display: block !important;
+            }
+
+            .preview-panel {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+
+            .main-grid {
+                display: block !important;
+                gap: 0 !important;
+            }
+
+            .header, .controls-panel, .footer, .no-print {
+                display: none !important;
+            }
+
+            .etiqueta-logo img {
+                height: 100% !important;
+                width: auto !important;
+                max-width: 100% !important;
+                object-fit: contain !important;
+                filter: grayscale(100%) !important;
+            }
+
+            .etiqueta-numero-wrapper {
+                border: 4px solid #000000 !important;
+                padding: 2px 8px !important;
+                display: inline-block !important;
+                text-align: center !important;
+                min-width: 60px !important;
+                background: white !important;
+            }
+
+            .etiqueta-numero {
+                font-size: 26px !important;
+                color: #000000 !important;
+                font-family: 'Malgun Gothic', 'Segoe UI', sans-serif !important;
+                line-height: 1.1 !important;
+                text-align: center !important;
+            }
+
+            .etiqueta-numero.multilinha {
+                font-size: 22px !important;
+                line-height: 1.2 !important;
+                white-space: normal !important;
+            }
+
+            .etiqueta-linha {
+                font-size: 17px !important;
+                line-height: 1.4 !important;
+                color: #000000 !important;
+                margin-bottom: 4px !important;
+            }
+
+            .etiqueta-linha:last-child {
+                margin-bottom: 0 !important;
+            }
+
+            .etiqueta-linha.multilinha {
+                white-space: normal !important;
+                line-height: 1.3 !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+                margin-bottom: 4px !important;
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+            }
+
+            .etiqueta-linha .label {
+                color: #000000 !important;
+            }
+
+            .etiqueta-linha-detalhes {
+                font-size: 15px !important;
+                line-height: 1.4 !important;
+                color: #000000 !important;
+                margin-top: 4px !important;
+            }
+
+            .etiqueta-linha-detalhes .label {
+                color: #000000 !important;
+            }
+
+            .etiqueta-topo {
+                border-bottom: 1px solid #000000 !important;
+                margin-bottom: 3px !important;
+                padding-bottom: 3px !important;
+            }
+
+            .etiqueta {
+                border-top: 6px solid #000000 !important;
+                border-bottom: 6px solid #000000 !important;
+                border-left: 6px solid #000000 !important;
+                border-right: 6px solid #000000 !important;
+            }
+        }
+
+        .modal-download {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-download-content {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-download-content h2 {
+            color: #0F3B5C;
+            margin-bottom: 16px;
+        }
+
+        .modal-download-content .modal-icon {
+            font-size: 3rem;
+            color: #27AE60;
+            margin-bottom: 16px;
+        }
+
+        .modal-download-content .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .modal-download-content .btn-group .btn-padrao {
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .modal-download-content .badge-download {
+            background: #F3F4F6;
+            padding: 8px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            font-size: 0.8rem;
+            color: #374151;
+            margin: 8px 0;
+        }
+
+        .progress-bar-container {
+            margin: 16px 0;
+            background: #E5E7EB;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 8px;
+            display: none;
+        }
+
+        .progress-bar-container .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #27AE60, #1E8449);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            font-size: 0.75rem;
+            color: #6B7280;
+            display: none;
+        }
+
+        .text-input-area {
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 12px;
+            background: #FAFBFC;
+            margin-bottom: 12px;
+        }
+
+        .text-input-area textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            min-height: 200px;
+            background: white;
+            line-height: 1.6;
+        }
+
+        .text-input-area textarea:focus {
+            outline: none;
+            border-color: #0F3B5C;
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1);
+        }
+
+        .text-input-area .btn-group {
+            margin-top: 8px;
+        }
+
+        .pdf-status {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            display: none;
+        }
+
+        .pdf-status.success {
+            display: block;
+            background: #D5F5E3;
+            color: #1E8449;
+        }
+
+        .pdf-status.error {
+            display: block;
+            background: #FDEDEC;
+            color: #C0392B;
+        }
+
+        .pdf-status.info {
+            display: block;
+            background: #EBF5FB;
+            color: #1A5276;
+        }
+
+        .pdf-status .details {
+            font-size: 0.65rem;
+            color: #6B7280;
+            margin-top: 4px;
+        }
+
+        .modal-edit {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2001;
+        }
+
+        .modal-edit-content {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            text-align: left;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-edit-content h2 {
+            color: #0F3B5C;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-edit-content .form-group {
+            margin-bottom: 12px;
+        }
+
+        .modal-edit-content .btn-group {
+            margin-top: 16px;
+        }
+
+        .modal-edit-content .btn-group .btn-padrao {
+            flex: 1;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 16px; }
+            .form-row { flex-direction: column; gap: 0; }
+            #etiquetaPreview { transform: scale(0.7); transform-origin: center; }
+            .header { flex-direction: column; align-items: stretch; text-align: center; }
+            .header-buttons { justify-content: center; }
+            .layout-fields { grid-template-columns: 1fr; }
+        }
+		
+		/* Oculta botões de ação e bloqueia edições no modo leitura */
+    	body.modo-leitura .btn-add,
+    	body.modo-leitura .btn-edit,
+    	body.modo-leitura .btn-delete,
+    	body.modo-leitura .btn-excluir-item,
+    	body.modo-leitura .btn-import,
+    	body.modo-leitura .btn-submit,
+    	body.modo-leitura .btn-transfer,
+    	body.modo-leitura .btn-responsavel,
+    	body.modo-leitura .action-btns button:not(.btn-detail),
+    	body.modo-leitura .btn-modal-primary {
+        	display: none !important;
+    	}
+    
+    	/* Bloqueia cliques em inputs e selects */
+    	body.modo-leitura input, 
+    	body.modo-leitura select, 
+    	body.modo-leitura textarea {
+        	pointer-events: none !important;
+        	background-color: #f3f4f6 !important;
+    	}
+		
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header no-print">
+        <h1><i class="fas fa-tag"></i> Etiquetas - Minha Empresa</h1>
+        <div class="header-buttons">
+            <button class="btn-padrao" onclick="window.location.href='hub.html'">
+                <i class="fas fa-home"></i> Voltar
+            </button>
+            <button class="btn-padrao btn-purple" onclick="abrirModalDownload()">
+                <i class="fas fa-download"></i> Baixar Etiqueta
+            </button>
+            <button class="btn-padrao btn-success" onclick="imprimirEtiquetas()">
+                <i class="fas fa-print"></i> Imprimir (<span id="headerCount">0</span>)
+            </button>
+            <button class="btn-padrao btn-warning" onclick="adicionarEtiqueta()">
+                <i class="fas fa-plus"></i> Adicionar
+            </button>
+            <button class="btn-padrao btn-danger btn-sm" onclick="limparTodas()">
+                <i class="fas fa-trash"></i> Limpar
+            </button>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="preview-panel">
+            <h2><i class="fas fa-eye"></i> Pré-visualização</h2>
+            <div class="preview-container" id="previewContainer">
+                <div class="etq" id="etiquetaPreview">
+                    <div class="topo">
+                        <img class="logo-img" src="logo_empresa.png" alt="Minha Empresa" id="logoImage">
+                        <div class="num-col" id="numCol">
+                            <div class="num" id="pedidoDisplay">N° 27795</div>
+                            <div class="vol" id="volDisplay">VOL: 1/1</div>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <div class="linha cliente" id="clienteDisplay">CLIENTE: OLAVO ZELLMANN</div>
+                        <div class="linha ambiente" id="ambienteDisplay">AMBIENTE: QUARTO DE VISITA</div>
+                        <div class="linha specs" id="detalhesDisplay">PORTA: <b>80CM</b><span class="sep">|</span>CX: <b>18CM</b><span class="sep">|</span>AB: <b>ESQUERDA</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-panel no-print">
+            <h2><i class="fas fa-sliders-h"></i> Dados da Etiqueta</h2>
+
+            <!-- ============================================
+                 PAINEL DE PERSONALIZAÇÃO DO LAYOUT
+                 ============================================ -->
+            <div class="layout-customizer">
+                <h3 onclick="toggleLayoutCustomizer(this)" class="collapsed">
+                    <i class="fas fa-chevron-down"></i>
+                    <span>🎨 Personalizar Layout da Etiqueta</span>
+                    <span style="font-size:0.6rem; color:#9CA3AF; font-weight:400; margin-left:auto;">
+                        <i class="fas fa-edit"></i> Clique para expandir
+                    </span>
+                </h3>
+                <div class="layout-fields" id="layoutFields" style="display:none;">
+                    <!-- Linha 1: Nº Pedido -->
+                    <div class="campo-layout layout-fields-full">
+                        <label>Nº PEDIDO</label>
+                        <input type="text" id="layoutLabelPedido" value="N°" placeholder="Rótulo do pedido">
+                        <input type="number" id="layoutFontPedido" value="26" min="14" max="48" style="max-width:60px;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutOcultarPedido"> Ocultar
+                        </label>
+                    </div>
+
+                    <!-- Linha 2: Cliente -->
+                    <div class="campo-layout layout-fields-full">
+                        <label>CLIENTE</label>
+                        <input type="text" id="layoutLabelCliente" value="CLIENTE:" placeholder="Rótulo do cliente">
+                        <input type="number" id="layoutFontCliente" value="17" min="10" max="30" style="max-width:60px;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutClienteQuebra" checked> Quebrar
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutOcultarCliente"> Ocultar
+                        </label>
+                    </div>
+
+                    <!-- Linha 3: Ambiente -->
+                    <div class="campo-layout layout-fields-full">
+                        <label>AMBIENTE</label>
+                        <input type="text" id="layoutLabelAmbiente" value="AMBIENTE:" placeholder="Rótulo do ambiente">
+                        <input type="number" id="layoutFontAmbiente" value="17" min="10" max="30" style="max-width:60px;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutAmbienteQuebra"> Quebrar
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutOcultarAmbiente"> Ocultar
+                        </label>
+                    </div>
+
+                    <!-- Detalhes: Porta, CX, AB -->
+                    <div class="campo-layout layout-fields-full">
+                        <label>DETALHES</label>
+                        <input type="number" id="layoutFontDetalhes" value="15" min="10" max="26" style="max-width:60px;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutMostrarDetalhes" checked> Mostrar
+                        </label>
+                    </div>
+
+                    <!-- Rótulos dos detalhes -->
+                    <div class="campo-layout">
+                        <label>PORTA</label>
+                        <input type="text" id="layoutLabelPorta" value="PORTA:" placeholder="Rótulo">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutOcultarPorta"> Ocultar
+                        </label>
+                    </div>
+                    <div class="campo-layout">
+                        <label>CX</label>
+                        <input type="text" id="layoutLabelCx" value="CX:" placeholder="Rótulo">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutOcultarCx"> Ocultar
+                        </label>
+                    </div>
+                    <div class="campo-layout">
+                        <label>AB</label>
+                        <input type="text" id="layoutLabelAb" value="AB:" placeholder="Rótulo">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="layoutOcultarAb"> Ocultar
+                        </label>
+                    </div>
+
+                    <!-- Cor da borda e largura -->
+                    <div class="campo-layout">
+                        <label>Cor Borda</label>
+                        <input type="color" id="layoutBorderColor" value="#000000">
+                    </div>
+                    <div class="campo-layout">
+                        <label>Largura Borda</label>
+                        <input type="number" id="layoutBorderWidth" value="6" min="2" max="12" style="max-width:60px;">
+                        <span style="font-size:0.6rem; color:#9CA3AF;">px</span>
+                    </div>
+                    <div class="campo-layout">
+                        <label>Cor Texto</label>
+                        <input type="color" id="layoutTextColor" value="#000000">
+                    </div>
+
+                    <!-- Ordem das linhas -->
+                    <div class="campo-layout layout-fields-full">
+                        <label style="min-width:auto;">Ordem das linhas</label>
+                        <select id="layoutOrdemLinhas" style="flex:1;">
+                            <option value="cliente,ambiente,detalhes">Cliente → Ambiente → Detalhes</option>
+                            <option value="ambiente,cliente,detalhes">Ambiente → Cliente → Detalhes</option>
+                            <option value="cliente,detalhes,ambiente">Cliente → Detalhes → Ambiente</option>
+                            <option value="ambiente,detalhes,cliente">Ambiente → Detalhes → Cliente</option>
+                            <option value="pedido,cliente,ambiente,detalhes">Pedido → Cliente → Ambiente → Detalhes</option>
+                        </select>
+                    </div>
+
+                    <div style="grid-column:1/-1; display:flex; gap:8px; margin-top:4px;">
+                        <button class="btn-padrao btn-sm" onclick="salvarLayoutPersonalizado()" style="flex:1; justify-content:center;">
+                            <i class="fas fa-save"></i> Salvar Layout
+                        </button>
+                        <button class="btn-padrao btn-sm" onclick="resetarLayoutPadrao()" style="flex:1; justify-content:center; background:#6B7280;">
+                            <i class="fas fa-undo"></i> Padrão
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-input-area">
+                <label style="font-size:0.7rem; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:6px;">
+                    <i class="fas fa-file-alt"></i> Cole o texto do PDF aqui
+                </label>
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+                    <input type="file" id="pdfArquivoInput" accept="application/pdf,.pdf" style="display:none;" onchange="lerPdfArquivo(this)">
+                    <button class="btn-padrao btn-purple" onclick="document.getElementById('pdfArquivoInput').click()" style="flex:1; justify-content:center;">
+                        <i class="fas fa-file-pdf"></i> Escolher PDF do Sensio (gera todas as etiquetas)
+                    </button>
+                </div>
+                <textarea id="textoPdfInput" placeholder="Cole aqui o conteúdo do PDF...">#25382 KARLA FABIANE ESTERNACK DE ANDRADE
+Vendedor: Dayane Ribeiro • Data: 19/02/2026
+MINHA EMPRESA
+ORDEM DE PRODUÇÃO
+Página 1/2
+1
+ABERTURA
+GIRO
+AMBIENTE
+WC (EDÍCULA)
+LADO ABERTURA
+ESQUERDA
+MODELO
+PORTA INTERNA PINHAL LISA PINTURA UV 60CM
+DOBRADIÇA
+SOBREPOR ESC.
+CAIXILHO
+CAIXILHO PINHAL REVESTIDO PET PVC GIRO 14CM A 16,5CM
+MÁQ.
+40mm
+MODELO FECHADURA
+COPA PADO BWC
+VÃO: 67 x 215 PAREDE: 15 FOLHA: 60 CX: 14CM A 16,5CM
+SERVIÇOS: MONT KIT R$ 45</textarea>
+                <div class="btn-group">
+                    <button class="btn-padrao btn-success" onclick="processarTextoPdf()" style="flex:1; justify-content:center;">
+                        <i class="fas fa-play"></i> Processar Texto
+                    </button>
+                    <button class="btn-padrao btn-sm" onclick="limparTextoPdf()" style="background:#6B7280;">
+                        <i class="fas fa-eraser"></i> Limpar
+                    </button>
+                </div>
+                <div class="pdf-status" id="textStatus">
+                    <span id="textStatusText"></span>
+                    <div class="details" id="textStatusDetails"></div>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 12px 0;">
+
+            <!-- CAMPO PEDIDO -->
+            <div class="form-group" id="grupoPedido">
+                <label><i class="fas fa-hashtag"></i> Nº PEDIDO</label>
+                <input type="text" id="pedidoInput" value="N° 25382" oninput="atualizarPreview()">
+            </div>
+
+            <!-- CAMPO CLIENTE -->
+            <div class="form-group" id="grupoCliente">
+                <label><i class="fas fa-user"></i> CLIENTE</label>
+                <input type="text" id="clienteInput" value="KARLA FABIANE ESTERNACK DE ANDRADE" oninput="atualizarPreview()">
+            </div>
+
+            <!-- CAMPO AMBIENTE -->
+            <div class="form-group" id="grupoAmbiente">
+                <label><i class="fas fa-tree"></i> AMBIENTE</label>
+                <input type="text" id="ambienteInput" value="WC (EDÍCULA)" oninput="atualizarPreview()">
+            </div>
+
+            <!-- CAMPOS DETALHES -->
+            <div class="form-row" id="grupoDetalhes">
+                <div class="form-group" id="grupoPorta">
+                    <label><i class="fas fa-door-open"></i> PORTA</label>
+                    <input type="text" id="portaInput" value="60CM" oninput="atualizarPreview()">
+                </div>
+                <div class="form-group" id="grupoCx">
+                    <label><i class="fas fa-box"></i> CX</label>
+                    <input type="text" id="cxInput" value="14CM" oninput="atualizarPreview()">
+                </div>
+                <div class="form-group" id="grupoAb">
+                    <label><i class="fas fa-cube"></i> AB</label>
+                    <input type="text" id="abInput" value="ESQUERDA" oninput="atualizarPreview()">
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 12px 0;">
+
+            <!-- CONTROLES DE FONTE -->
+            <div class="font-control" id="fontGrupoPedido">
+                <label>Nº Pedido</label>
+                <input type="range" id="fontPedido" min="14" max="48" value="26" oninput="atualizarPreview()">
+                <span class="font-value" id="fontPedidoValue">26</span>
+            </div>
+
+            <div class="font-control" id="fontGrupoCliente">
+                <label>Cliente</label>
+                <input type="range" id="fontCliente" min="10" max="30" value="17" step="0.5" oninput="atualizarPreview()">
+                <span class="font-value" id="fontClienteValue">17</span>
+            </div>
+
+            <div class="font-control" id="fontGrupoAmbiente">
+                <label>Ambiente</label>
+                <input type="range" id="fontAmbiente" min="10" max="30" value="17" step="0.5" oninput="atualizarPreview()">
+                <span class="font-value" id="fontAmbienteValue">17</span>
+            </div>
+
+            <div class="font-control" id="fontGrupoDetalhes">
+                <label>Detalhes</label>
+                <input type="range" id="fontDetalhes" min="10" max="26" value="15" step="0.5" oninput="atualizarPreview()">
+                <span class="font-value" id="fontDetalhesValue">15</span>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 12px 0;">
+
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> URL da Logo</label>
+                <div class="form-row">
+                    <input type="text" id="logoUrl" value="logo_empresa.png" placeholder="URL da imagem" oninput="atualizarPreview()" style="flex:1;">
+                    <button class="btn-padrao btn-sm" onclick="resetarLogo()" style="padding:8px 12px; background:#6B7280;">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                </div>
+                <div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn-padrao btn-sm" onclick="setLogo('logo_empresa.png')" style="padding:4px 10px; font-size:0.65rem; background:#0F3B5C;">
+                        <i class="fas fa-check"></i> Logo Padrão
+                    </button>
+                    <button class="btn-padrao btn-sm" onclick="setLogo('')" style="padding:4px 10px; font-size:0.65rem; background:#E74C3C;">
+                        <i class="fas fa-times"></i> Remover Logo
+                    </button>
+                </div>
+
+                <!-- Tamanho e posição da logo (afeta preview e impressão) -->
+                <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 2px;">
+                    <div class="font-control" id="logoLarguraGrupo">
+                        <label>Largura</label>
+                        <input type="range" id="logoLargura" min="15" max="60" value="34" step="1" oninput="atualizarPreview()">
+                        <span class="font-value" id="logoLarguraValue">34mm</span>
+                    </div>
+                    <div class="font-control" id="logoAlturaGrupo">
+                        <label>Altura</label>
+                        <input type="range" id="logoAltura" min="5" max="25" value="14" step="1" oninput="atualizarPreview()">
+                        <span class="font-value" id="logoAlturaValue">14mm</span>
+                    </div>
+                    <div class="font-control" id="logoPosXGrupo">
+                        <label>Pos. ↔</label>
+                        <input type="range" id="logoPosX" min="-20" max="20" value="0" step="1" oninput="atualizarPreview()">
+                        <span class="font-value" id="logoPosXValue">0mm</span>
+                    </div>
+                    <div class="font-control" id="logoPosYGrupo">
+                        <label>Pos. ↕</label>
+                        <input type="range" id="logoPosY" min="-15" max="15" value="0" step="1" oninput="atualizarPreview()">
+                        <span class="font-value" id="logoPosYValue">0mm</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 12px 0;">
+
+            <div class="btn-group">
+                <button class="btn-padrao btn-purple" onclick="baixarEtiquetaUnica()">
+                    <i class="fas fa-download"></i> Baixar Esta
+                </button>
+                <button class="btn-padrao btn-success" onclick="adicionarEtiqueta()">
+                    <i class="fas fa-plus"></i> Adicionar à Lista
+                </button>
+                <button class="btn-padrao" onclick="limparCampos()">
+                    <i class="fas fa-eraser"></i> Limpar
+                </button>
+            </div>
+
+            <div style="margin-top: 16px;">
+                <label style="font-size:0.7rem; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-list"></i> Etiquetas para Imprimir
+                    <span class="badge-count" id="etiquetasCount">0</span>
+                </label>
+                <div class="etiquetas-impressao" id="etiquetasList">
+                    <div style="text-align:center; padding:16px; color:#9CA3AF; font-size:0.75rem;">
+                        <i class="fas fa-inbox"></i> Nenhuma etiqueta adicionada
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 12px;">
+                <button class="btn-padrao btn-sm" onclick="baixarCSV()" style="width:100%; justify-content:center; background:#6C3483;">
+                    <i class="fas fa-file-csv"></i> Baixar CSV para P-touch Editor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer no-print">
+        🏷️ Sistema de Etiquetas | Impressão: 100×62mm (DK-11202)
+    </div>
+</div>
+
+<div id="modalDownload" class="modal-download" onclick="if(event.target===this) fecharModalDownload()">
+    <div class="modal-download-content">
+        <div class="modal-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>📥 Baixar Etiqueta(s)</h2>
+        <p style="color: #6B7280; margin-bottom: 8px;">
+            Escolha o formato para baixar:
+        </p>
+
+        <div class="badge-download" id="downloadBadge">
+            <i class="fas fa-tag"></i> 
+            <span id="downloadCount">1</span> etiqueta(s) disponível(is)
+        </div>
+
+        <div class="progress-bar-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">Gerando imagens... 0%</div>
+
+        <div style="background: #F9FAFB; padding: 12px; border-radius: 8px; margin: 12px 0; text-align: left;">
+            <p style="font-size:0.75rem; color:#374151;">
+                <i class="fas fa-info-circle" style="color:#0F3B5C;"></i>
+                <strong>PNG (Imagem):</strong> Importe no P-touch Editor como imagem base<br>
+                <small style="color:#6B7280;">P-touch Editor suporta: PNG, JPG, BMP, GIF</small>
+            </p>
+            <p style="font-size:0.75rem; color:#374151; margin-top:4px;">
+                <i class="fas fa-info-circle" style="color:#0F3B5C;"></i>
+                <strong>CSV (Dados):</strong> Importe como banco de dados no P-touch Editor<br>
+                <small style="color:#6B7280;">Vá em [Arquivo] → [Banco de Dados] → [Conectar...]</small>
+            </p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-padrao btn-success" onclick="baixarPNG()">
+                <i class="fas fa-image"></i> PNG
+            </button>
+            <button class="btn-padrao" onclick="baixarJPG()" style="background:#0F3B5C;">
+                <i class="fas fa-file-image"></i> JPG
+            </button>
+            <button class="btn-padrao" onclick="fecharModalDownload(); baixarCSV();" style="background:#6C3483;">
+                <i class="fas fa-file-csv"></i> CSV
+            </button>
+        </div>
+
+        <div class="btn-group" style="margin-top:8px; border-top:1px solid #E5E7EB; padding-top:12px;">
+            <button class="btn-padrao btn-warning" onclick="baixarTodasPNG()" style="flex:1; background:linear-gradient(135deg, #E67E22, #D35400);">
+                <i class="fas fa-file-archive"></i> Baixar TODAS (ZIP)
+            </button>
+        </div>
+
+        <div class="btn-group" style="margin-top:8px;">
+            <button class="btn-padrao btn-sm" onclick="fecharModalDownload()" style="background:#6B7280; flex:1;">
+                Cancelar
+            </button>
+        </div>
+        <p style="font-size:0.6rem; color:#9CA3AF; margin-top:12px;">
+            Para importar no P-touch Editor: Arquivo → Importar → Imagem
+        </p>
+    </div>
+</div>
+
+<div id="modalEdit" class="modal-edit" onclick="if(event.target===this) fecharModalEdit()">
+    <div class="modal-edit-content">
+        <h2><i class="fas fa-edit"></i> Editar Etiqueta</h2>
+        <p style="color:#6B7280; font-size:0.8rem; margin-bottom:16px;">Edite os dados da etiqueta selecionada.</p>
+
+        <div class="form-group" id="editGrupoPedido">
+            <label>Nº PEDIDO</label>
+            <input type="text" id="editPedido" value="">
+        </div>
+
+        <div class="form-group" id="editGrupoCliente">
+            <label>CLIENTE</label>
+            <input type="text" id="editCliente" value="">
+        </div>
+
+        <div class="form-group" id="editGrupoAmbiente">
+            <label>AMBIENTE</label>
+            <input type="text" id="editAmbiente" value="">
+        </div>
+
+        <div class="form-row" id="editGrupoDetalhes">
+            <div class="form-group" id="editGrupoPorta">
+                <label>PORTA</label>
+                <input type="text" id="editPorta" value="">
+            </div>
+            <div class="form-group" id="editGrupoCx">
+                <label>CX</label>
+                <input type="text" id="editCx" value="">
+            </div>
+            <div class="form-group" id="editGrupoAb">
+                <label>AB</label>
+                <input type="text" id="editAb" value="">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-padrao btn-success" onclick="salvarEdicaoEtiqueta()" style="flex:1; justify-content:center;">
+                <i class="fas fa-save"></i> Salvar
+            </button>
+            <button class="btn-padrao btn-sm" onclick="fecharModalEdit()" style="background:#6B7280; flex:1; justify-content:center;">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="impressaoArea" style="display: none;"></div>
+
+<script>
+    // ============================================================
+    // 🔇 SILENCIAR TODOS OS CONSOLE.LOG
+    // ============================================================
+    const SILENCIAR_LOG = true;
+
+    if (SILENCIAR_LOG) {
+        console.log = function() {};
+        console.info = function() {};
+        // console.warn = function() {};
+        // console.error = function() {};
+    }
+
+    // ============================================================
+    // 🔐 VERIFICAÇÃO DE LOGIN E PERMISSÕES - VIA API
+    // ============================================================
+    
+    (function verificarAcesso() {
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+        const role = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+        if (!logado || logado !== 'true' || !usuario) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const paginaAtual = window.location.pathname.split('/').pop() || '';
+        let moduloAtual = '';
+
+        const mapaModulos = {
+            'tarefas.html': 'tarefas',
+            'controle_pendencias.html': 'controle_pendencias',
+            'controle_terceiros.html': 'controle_terceiros',
+            'controle_compras.html': 'controle_compras',
+            'controle_fechaduras.html': 'controle_fechaduras',
+            'producao.html': 'producao',
+            'etiqueta.html': 'etiquetas',
+            'admin.html': 'admin',
+            'farol_cgp.html': 'farol_cgp',
+            'produtividade.html': 'produtividade'
+        };
+
+        moduloAtual = mapaModulos[paginaAtual] || '';
+
+        if (usuario === 'ADMIN') {
+            return;
+        }
+
+        async function verificarPermissao() {
+            try {
+                const response = await fetch(`api/api.php?route=usuarios&nome=${encodeURIComponent(usuario)}`);
+                const data = await response.json();
+
+                if (!data || data.error) {
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const permResponse = await fetch(`api/api.php?route=permissoes&usuario_id=${data.id}`);
+                const permData = await permResponse.json();
+
+                const permissoesMap = {};
+                if (permData && !permData.error) {
+                    permData.forEach(p => {
+                        permissoesMap[p.modulo] = p.ativo !== false;
+                    });
+                }
+
+                if (!moduloAtual) {
+                    return;
+                }
+
+                const temAcesso = permissoesMap[moduloAtual] !== false;
+
+                if (!temAcesso) {
+                    alert('🔒 Você não tem permissão para acessar esta página!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+            } catch (err) {
+                window.location.href = 'hub.html';
+            }
+        }
+
+        verificarPermissao();
+    })();
+
+    // ============================================================
+    // CONFIGURAÇÃO DA API
+    // ============================================================
+    const API_URL = 'api/api.php';
+
+    // ============================================================
+    // FUNÇÃO PARA CHAMAR A API
+    // ============================================================
+    async function apiRequest(rota, method = 'GET', data = null) {
+        const url = new URL(API_URL, location.href);
+        url.searchParams.set('route', rota);
+        
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        };
+        
+        if (USUARIO_ATUAL) {
+            headers['X-Usuario'] = USUARIO_ATUAL;
+        }
+        
+        const options = {
+            method: method,
+            headers: headers
+        };
+        
+        if (method !== 'GET' && data) {
+            options.body = JSON.stringify(data);
+        } else if (method === 'GET' && data) {
+            Object.keys(data).forEach(key => {
+                if (data[key] !== null && data[key] !== undefined) {
+                    url.searchParams.set(key, data[key]);
+                }
+            });
+        }
+        
+        try {
+            const response = await fetch(url.toString(), options);
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+            
+            return await response.json();
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    // ============================================================
+    // CONTINUAÇÃO DO CÓDIGO ORIGINAL
+    // ============================================================
+
+    const USUARIO_ATUAL = sessionStorage.getItem('USUARIO_ATUAL') || 'ADMIN';
+    const USUARIO_ROLE = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+    // ================= CONFIGURAÇÃO =================
+    let etiquetas = [];
+    let currentId = 0;
+    let editandoId = null;
+    const LOGO_PADRAO = 'logo_empresa.png';
+
+    // ================= FUNÇÕES DE OCULTAR CAMPOS =================
+    
+    function aplicarOcultacaoCampos() {
+        const config = getLayoutConfig();
+        
+        const grupoPedido = document.getElementById('grupoPedido');
+        const fontGrupoPedido = document.getElementById('fontGrupoPedido');
+        const editGrupoPedido = document.getElementById('editGrupoPedido');
+        if (config.ocultarPedido) {
+            if (grupoPedido) grupoPedido.classList.add('oculto');
+            if (fontGrupoPedido) fontGrupoPedido.classList.add('oculto');
+            if (editGrupoPedido) editGrupoPedido.classList.add('oculto');
+        } else {
+            if (grupoPedido) grupoPedido.classList.remove('oculto');
+            if (fontGrupoPedido) fontGrupoPedido.classList.remove('oculto');
+            if (editGrupoPedido) editGrupoPedido.classList.remove('oculto');
+        }
+        
+        const grupoCliente = document.getElementById('grupoCliente');
+        const fontGrupoCliente = document.getElementById('fontGrupoCliente');
+        const editGrupoCliente = document.getElementById('editGrupoCliente');
+        if (config.ocultarCliente) {
+            if (grupoCliente) grupoCliente.classList.add('oculto');
+            if (fontGrupoCliente) fontGrupoCliente.classList.add('oculto');
+            if (editGrupoCliente) editGrupoCliente.classList.add('oculto');
+        } else {
+            if (grupoCliente) grupoCliente.classList.remove('oculto');
+            if (fontGrupoCliente) fontGrupoCliente.classList.remove('oculto');
+            if (editGrupoCliente) editGrupoCliente.classList.remove('oculto');
+        }
+        
+        const grupoAmbiente = document.getElementById('grupoAmbiente');
+        const fontGrupoAmbiente = document.getElementById('fontGrupoAmbiente');
+        const editGrupoAmbiente = document.getElementById('editGrupoAmbiente');
+        if (config.ocultarAmbiente) {
+            if (grupoAmbiente) grupoAmbiente.classList.add('oculto');
+            if (fontGrupoAmbiente) fontGrupoAmbiente.classList.add('oculto');
+            if (editGrupoAmbiente) editGrupoAmbiente.classList.add('oculto');
+        } else {
+            if (grupoAmbiente) grupoAmbiente.classList.remove('oculto');
+            if (fontGrupoAmbiente) fontGrupoAmbiente.classList.remove('oculto');
+            if (editGrupoAmbiente) editGrupoAmbiente.classList.remove('oculto');
+        }
+        
+        const grupoPorta = document.getElementById('grupoPorta');
+        const editGrupoPorta = document.getElementById('editGrupoPorta');
+        if (config.ocultarPorta) {
+            if (grupoPorta) grupoPorta.classList.add('oculto');
+            if (editGrupoPorta) editGrupoPorta.classList.add('oculto');
+        } else {
+            if (grupoPorta) grupoPorta.classList.remove('oculto');
+            if (editGrupoPorta) editGrupoPorta.classList.remove('oculto');
+        }
+        
+        const grupoCx = document.getElementById('grupoCx');
+        const editGrupoCx = document.getElementById('editGrupoCx');
+        if (config.ocultarCx) {
+            if (grupoCx) grupoCx.classList.add('oculto');
+            if (editGrupoCx) editGrupoCx.classList.add('oculto');
+        } else {
+            if (grupoCx) grupoCx.classList.remove('oculto');
+            if (editGrupoCx) editGrupoCx.classList.remove('oculto');
+        }
+        
+        const grupoAb = document.getElementById('grupoAb');
+        const editGrupoAb = document.getElementById('editGrupoAb');
+        if (config.ocultarAb) {
+            if (grupoAb) grupoAb.classList.add('oculto');
+            if (editGrupoAb) editGrupoAb.classList.add('oculto');
+        } else {
+            if (grupoAb) grupoAb.classList.remove('oculto');
+            if (editGrupoAb) editGrupoAb.classList.remove('oculto');
+        }
+        
+        const grupoDetalhes = document.getElementById('grupoDetalhes');
+        const editGrupoDetalhes = document.getElementById('editGrupoDetalhes');
+        const fontGrupoDetalhes = document.getElementById('fontGrupoDetalhes');
+        const todosOcultos = config.ocultarPorta && config.ocultarCx && config.ocultarAb;
+        if (todosOcultos) {
+            if (grupoDetalhes) grupoDetalhes.classList.add('oculto');
+            if (editGrupoDetalhes) editGrupoDetalhes.classList.add('oculto');
+            if (fontGrupoDetalhes) fontGrupoDetalhes.classList.add('oculto');
+        } else {
+            if (grupoDetalhes) grupoDetalhes.classList.remove('oculto');
+            if (editGrupoDetalhes) editGrupoDetalhes.classList.remove('oculto');
+            if (fontGrupoDetalhes) fontGrupoDetalhes.classList.remove('oculto');
+        }
+    }
+
+    // ================= LAYOUT PERSONALIZADO =================
+    function toggleLayoutCustomizer(el) {
+        const fields = document.getElementById('layoutFields');
+        const isCollapsed = fields.style.display === 'none';
+        fields.style.display = isCollapsed ? 'grid' : 'none';
+        el.classList.toggle('collapsed', !isCollapsed);
+    }
+
+    function getLayoutConfig() {
+        return {
+            labelPedido: document.getElementById('layoutLabelPedido').value || 'N°',
+            labelCliente: document.getElementById('layoutLabelCliente').value || 'CLIENTE:',
+            labelAmbiente: document.getElementById('layoutLabelAmbiente').value || 'AMBIENTE:',
+            labelPorta: document.getElementById('layoutLabelPorta').value || 'PORTA:',
+            labelCx: document.getElementById('layoutLabelCx').value || 'CX:',
+            labelAb: document.getElementById('layoutLabelAb').value || 'AB:',
+            fontPedido: parseInt(document.getElementById('layoutFontPedido').value) || 26,
+            fontCliente: parseInt(document.getElementById('layoutFontCliente').value) || 17,
+            fontAmbiente: parseInt(document.getElementById('layoutFontAmbiente').value) || 17,
+            fontDetalhes: parseInt(document.getElementById('layoutFontDetalhes').value) || 15,
+            clienteQuebra: document.getElementById('layoutClienteQuebra').checked,
+            ambienteQuebra: document.getElementById('layoutAmbienteQuebra').checked,
+            mostrarDetalhes: document.getElementById('layoutMostrarDetalhes').checked,
+            borderColor: document.getElementById('layoutBorderColor').value || '#000000',
+            borderWidth: parseInt(document.getElementById('layoutBorderWidth').value) || 6,
+            textColor: document.getElementById('layoutTextColor').value || '#000000',
+            ordemLinhas: document.getElementById('layoutOrdemLinhas').value || 'cliente,ambiente,detalhes',
+            ocultarPedido: document.getElementById('layoutOcultarPedido').checked,
+            ocultarCliente: document.getElementById('layoutOcultarCliente').checked,
+            ocultarAmbiente: document.getElementById('layoutOcultarAmbiente').checked,
+            ocultarPorta: document.getElementById('layoutOcultarPorta').checked,
+            ocultarCx: document.getElementById('layoutOcultarCx').checked,
+            ocultarAb: document.getElementById('layoutOcultarAb').checked,
+            logoLargura: parseFloat(document.getElementById('logoLargura').value) || 34,
+            logoAltura: parseFloat(document.getElementById('logoAltura').value) || 14,
+            logoPosX: parseFloat(document.getElementById('logoPosX').value) || 0,
+            logoPosY: parseFloat(document.getElementById('logoPosY').value) || 0
+        };
+    }
+
+    function salvarLayoutPersonalizado() {
+        const config = getLayoutConfig();
+        sessionStorage.setItem('etiqueta_layout_config', JSON.stringify(config));
+        
+        document.getElementById('fontPedido').value = config.fontPedido;
+        document.getElementById('fontPedidoValue').textContent = config.fontPedido;
+        document.getElementById('fontCliente').value = config.fontCliente;
+        document.getElementById('fontClienteValue').textContent = config.fontCliente;
+        document.getElementById('fontAmbiente').value = config.fontAmbiente;
+        document.getElementById('fontAmbienteValue').textContent = config.fontAmbiente;
+        document.getElementById('fontDetalhes').value = config.fontDetalhes;
+        document.getElementById('fontDetalhesValue').textContent = config.fontDetalhes;
+        
+        aplicarOcultacaoCampos();
+        
+        const etiquetaEl = document.getElementById('etiquetaPreview');
+        etiquetaEl.style.borderColor = config.borderColor;
+        etiquetaEl.style.borderWidth = config.borderWidth + 'px';
+        etiquetaEl.style.color = config.textColor;
+        
+        atualizarPreview();
+        mostrarToast('✅ Layout personalizado salvo!', 'success');
+        
+        document.getElementById('layoutFields').style.display = 'none';
+        document.querySelector('.layout-customizer h3').classList.add('collapsed');
+    }
+
+    function resetarLayoutPadrao() {
+        const padrao = {
+            labelPedido: 'N°',
+            labelCliente: 'CLIENTE:',
+            labelAmbiente: 'AMBIENTE:',
+            labelPorta: 'PORTA:',
+            labelCx: 'CX:',
+            labelAb: 'AB:',
+            fontPedido: 26,
+            fontCliente: 17,
+            fontAmbiente: 17,
+            fontDetalhes: 15,
+            clienteQuebra: true,
+            ambienteQuebra: false,
+            mostrarDetalhes: true,
+            borderColor: '#000000',
+            borderWidth: 6,
+            textColor: '#000000',
+            ordemLinhas: 'cliente,ambiente,detalhes',
+            ocultarPedido: false,
+            ocultarCliente: false,
+            ocultarAmbiente: false,
+            ocultarPorta: false,
+            ocultarCx: false,
+            ocultarAb: false,
+            logoLargura: 34,
+            logoAltura: 14,
+            logoPosX: 0,
+            logoPosY: 0
+        };
+
+        document.getElementById('layoutLabelPedido').value = padrao.labelPedido;
+        document.getElementById('layoutLabelCliente').value = padrao.labelCliente;
+        document.getElementById('layoutLabelAmbiente').value = padrao.labelAmbiente;
+        document.getElementById('layoutLabelPorta').value = padrao.labelPorta;
+        document.getElementById('layoutLabelCx').value = padrao.labelCx;
+        document.getElementById('layoutLabelAb').value = padrao.labelAb;
+        document.getElementById('layoutFontPedido').value = padrao.fontPedido;
+        document.getElementById('layoutFontCliente').value = padrao.fontCliente;
+        document.getElementById('layoutFontAmbiente').value = padrao.fontAmbiente;
+        document.getElementById('layoutFontDetalhes').value = padrao.fontDetalhes;
+        document.getElementById('layoutClienteQuebra').checked = padrao.clienteQuebra;
+        document.getElementById('layoutAmbienteQuebra').checked = padrao.ambienteQuebra;
+        document.getElementById('layoutMostrarDetalhes').checked = padrao.mostrarDetalhes;
+        document.getElementById('layoutBorderColor').value = padrao.borderColor;
+        document.getElementById('layoutBorderWidth').value = padrao.borderWidth;
+        document.getElementById('layoutTextColor').value = padrao.textColor;
+        document.getElementById('layoutOrdemLinhas').value = padrao.ordemLinhas;
+        document.getElementById('layoutOcultarPedido').checked = padrao.ocultarPedido;
+        document.getElementById('layoutOcultarCliente').checked = padrao.ocultarCliente;
+        document.getElementById('layoutOcultarAmbiente').checked = padrao.ocultarAmbiente;
+        document.getElementById('layoutOcultarPorta').checked = padrao.ocultarPorta;
+        document.getElementById('layoutOcultarCx').checked = padrao.ocultarCx;
+        document.getElementById('layoutOcultarAb').checked = padrao.ocultarAb;
+        document.getElementById('logoLargura').value = padrao.logoLargura;
+        document.getElementById('logoLarguraValue').textContent = padrao.logoLargura + 'mm';
+        document.getElementById('logoAltura').value = padrao.logoAltura;
+        document.getElementById('logoAlturaValue').textContent = padrao.logoAltura + 'mm';
+        document.getElementById('logoPosX').value = padrao.logoPosX;
+        document.getElementById('logoPosXValue').textContent = padrao.logoPosX + 'mm';
+        document.getElementById('logoPosY').value = padrao.logoPosY;
+        document.getElementById('logoPosYValue').textContent = padrao.logoPosY + 'mm';
+
+        sessionStorage.removeItem('etiqueta_layout_config');
+        
+        document.getElementById('fontPedido').value = padrao.fontPedido;
+        document.getElementById('fontPedidoValue').textContent = padrao.fontPedido;
+        document.getElementById('fontCliente').value = padrao.fontCliente;
+        document.getElementById('fontClienteValue').textContent = padrao.fontCliente;
+        document.getElementById('fontAmbiente').value = padrao.fontAmbiente;
+        document.getElementById('fontAmbienteValue').textContent = padrao.fontAmbiente;
+        document.getElementById('fontDetalhes').value = padrao.fontDetalhes;
+        document.getElementById('fontDetalhesValue').textContent = padrao.fontDetalhes;
+        
+        aplicarOcultacaoCampos();
+        
+        const etiquetaEl = document.getElementById('etiquetaPreview');
+        etiquetaEl.style.borderColor = padrao.borderColor;
+        etiquetaEl.style.borderWidth = padrao.borderWidth + 'px';
+        etiquetaEl.style.color = padrao.textColor;
+        
+        atualizarPreview();
+        mostrarToast('🔄 Layout restaurado para o padrão!', 'success');
+    }
+
+    function carregarLayoutSalvo() {
+        let salvo = null;
+        try {
+            salvo = sessionStorage.getItem('etiqueta_layout_config');
+        } catch (e) {
+            // se o sessionStorage estiver bloqueado por qualquer motivo (modo
+            // de navegação privada, restrição do navegador), não pode travar
+            // o resto da inicialização — só segue sem layout salvo.
+            return null;
+        }
+        if (salvo) {
+            try {
+                const config = JSON.parse(salvo);
+                document.getElementById('layoutLabelPedido').value = config.labelPedido || 'N°';
+                document.getElementById('layoutLabelCliente').value = config.labelCliente || 'CLIENTE:';
+                document.getElementById('layoutLabelAmbiente').value = config.labelAmbiente || 'AMBIENTE:';
+                document.getElementById('layoutLabelPorta').value = config.labelPorta || 'PORTA:';
+                document.getElementById('layoutLabelCx').value = config.labelCx || 'CX:';
+                document.getElementById('layoutLabelAb').value = config.labelAb || 'AB:';
+                document.getElementById('layoutFontPedido').value = config.fontPedido || 26;
+                document.getElementById('layoutFontCliente').value = config.fontCliente || 17;
+                document.getElementById('layoutFontAmbiente').value = config.fontAmbiente || 17;
+                document.getElementById('layoutFontDetalhes').value = config.fontDetalhes || 15;
+                document.getElementById('layoutClienteQuebra').checked = config.clienteQuebra !== undefined ? config.clienteQuebra : true;
+                document.getElementById('layoutAmbienteQuebra').checked = config.ambienteQuebra || false;
+                document.getElementById('layoutMostrarDetalhes').checked = config.mostrarDetalhes !== undefined ? config.mostrarDetalhes : true;
+                document.getElementById('layoutBorderColor').value = config.borderColor || '#000000';
+                document.getElementById('layoutBorderWidth').value = config.borderWidth || 6;
+                document.getElementById('layoutTextColor').value = config.textColor || '#000000';
+                document.getElementById('layoutOrdemLinhas').value = config.ordemLinhas || 'cliente,ambiente,detalhes';
+                document.getElementById('layoutOcultarPedido').checked = config.ocultarPedido || false;
+                document.getElementById('layoutOcultarCliente').checked = config.ocultarCliente || false;
+                document.getElementById('layoutOcultarAmbiente').checked = config.ocultarAmbiente || false;
+                document.getElementById('layoutOcultarPorta').checked = config.ocultarPorta || false;
+                document.getElementById('layoutOcultarCx').checked = config.ocultarCx || false;
+                document.getElementById('layoutOcultarAb').checked = config.ocultarAb || false;
+                document.getElementById('logoLargura').value = config.logoLargura || 34;
+                document.getElementById('logoLarguraValue').textContent = (config.logoLargura || 34) + 'mm';
+                document.getElementById('logoAltura').value = config.logoAltura || 14;
+                document.getElementById('logoAlturaValue').textContent = (config.logoAltura || 14) + 'mm';
+                document.getElementById('logoPosX').value = config.logoPosX || 0;
+                document.getElementById('logoPosXValue').textContent = (config.logoPosX || 0) + 'mm';
+                document.getElementById('logoPosY').value = config.logoPosY || 0;
+                document.getElementById('logoPosYValue').textContent = (config.logoPosY || 0) + 'mm';
+
+                aplicarOcultacaoCampos();
+                
+                document.getElementById('fontPedido').value = config.fontPedido || 26;
+                document.getElementById('fontPedidoValue').textContent = config.fontPedido || 26;
+                document.getElementById('fontCliente').value = config.fontCliente || 17;
+                document.getElementById('fontClienteValue').textContent = config.fontCliente || 17;
+                document.getElementById('fontAmbiente').value = config.fontAmbiente || 17;
+                document.getElementById('fontAmbienteValue').textContent = config.fontAmbiente || 17;
+                document.getElementById('fontDetalhes').value = config.fontDetalhes || 15;
+                document.getElementById('fontDetalhesValue').textContent = config.fontDetalhes || 15;
+                
+                const etiquetaEl = document.getElementById('etiquetaPreview');
+                etiquetaEl.style.borderColor = config.borderColor || '#000000';
+                etiquetaEl.style.borderWidth = (config.borderWidth || 6) + 'px';
+                etiquetaEl.style.color = config.textColor || '#000000';
+                
+                return config;
+            } catch (e) {
+                // silent
+            }
+        }
+        return null;
+    }
+
+    // ================= FUNÇÕES PRINCIPAIS =================
+    function atualizarPreview() {
+        const layout = getLayoutConfig();
+        const cor = layout.textColor || '#000000';
+        const pedido = document.getElementById('pedidoInput').value || 'N° ?';
+        const cliente = document.getElementById('clienteInput').value || 'Cliente';
+        const ambiente = document.getElementById('ambienteInput').value || 'Ambiente';
+        const porta = document.getElementById('portaInput').value || '-';
+        const cx = document.getElementById('cxInput').value || '-';
+        const ab = document.getElementById('abInput').value || '-';
+
+        const fontPedido = parseFloat(document.getElementById('fontPedido').value) || 26;
+        const fontCliente = parseFloat(document.getElementById('fontCliente').value) || 17;
+        const fontAmbiente = parseFloat(document.getElementById('fontAmbiente').value) || 17;
+        const fontDetalhes = parseFloat(document.getElementById('fontDetalhes').value) || 15;
+
+        // Os sliders de fonte/quebra/ordem não afetam mais nada (preview,
+        // impressão e "Baixar Etiqueta" usam todos o layout novo, com fonte
+        // auto-ajustável) — ficaram órfãos na tela, mantidos só pra não
+        // quebrar quem já tinha um layout salvo com esses valores.
+        document.getElementById('fontPedidoValue').textContent = fontPedido;
+        document.getElementById('fontClienteValue').textContent = fontCliente;
+        document.getElementById('fontAmbienteValue').textContent = fontAmbiente;
+        document.getElementById('fontDetalhesValue').textContent = fontDetalhes;
+
+        aplicarOcultacaoCampos();
+
+        // 🏷️ Preview idêntico ao que sai em imprimirEtiquetas() — mesma
+        // estrutura/classes e as mesmas regras de labels/ocultar/cor do
+        // editor. VOL simula a posição que esta etiqueta teria se fosse
+        // adicionada agora (conta quantas já existem com o mesmo N°).
+        const pedidoLabel = layout.labelPedido || 'N°';
+        const clienteLabel = layout.labelCliente || 'CLIENTE:';
+        const ambienteLabel = layout.labelAmbiente || 'AMBIENTE:';
+        const portaLabel = layout.labelPorta || 'PORTA:';
+        const cxLabel = layout.labelCx || 'CX:';
+        const abLabel = layout.labelAb || 'AB:';
+
+        const pedidoTexto = pedido.startsWith(pedidoLabel) ? pedido : `${pedidoLabel} ${pedido.replace(/^N°\s*/, '')}`;
+        const mesmoPedido = etiquetas.filter(x => x.pedido === pedido).length + 1;
+        const volTexto = `VOL: ${mesmoPedido}/${mesmoPedido}`;
+
+        const etiquetaEl = document.getElementById('etiquetaPreview');
+        etiquetaEl.style.borderColor = cor;
+
+        const numCol = document.getElementById('numCol');
+        const pedidoDisplay = document.getElementById('pedidoDisplay');
+        const volDisplay = document.getElementById('volDisplay');
+        if (layout.ocultarPedido) {
+            numCol.style.display = 'none';
+        } else {
+            numCol.style.display = 'flex';
+            pedidoDisplay.textContent = pedidoTexto;
+            pedidoDisplay.style.borderColor = cor;
+            pedidoDisplay.style.color = cor;
+            volDisplay.textContent = volTexto;
+            volDisplay.style.color = cor;
+        }
+
+        const clienteDisplay = document.getElementById('clienteDisplay');
+        if (layout.ocultarCliente) {
+            clienteDisplay.style.display = 'none';
+        } else {
+            clienteDisplay.style.display = 'block';
+            clienteDisplay.style.color = cor;
+            clienteDisplay.textContent = `${clienteLabel} ${cliente}`;
+        }
+
+        const ambienteDisplay = document.getElementById('ambienteDisplay');
+        if (layout.ocultarAmbiente) {
+            ambienteDisplay.style.display = 'none';
+        } else {
+            ambienteDisplay.style.display = 'block';
+            ambienteDisplay.style.borderColor = cor;
+            ambienteDisplay.style.color = cor;
+            ambienteDisplay.textContent = `${ambienteLabel} ${ambiente}`;
+        }
+
+        const detalhesDisplay = document.getElementById('detalhesDisplay');
+        const specsParts = [];
+        if (layout.mostrarDetalhes) {
+            if (!layout.ocultarPorta) specsParts.push(`${escapeHtml(portaLabel)} <b>${escapeHtml(porta)}</b>`);
+            if (!layout.ocultarCx) specsParts.push(`${escapeHtml(cxLabel)} <b>${escapeHtml(cx)}</b>`);
+            if (!layout.ocultarAb) specsParts.push(`${escapeHtml(abLabel)} <b>${escapeHtml(ab)}</b>`);
+        }
+        if (specsParts.length) {
+            detalhesDisplay.style.display = 'block';
+            detalhesDisplay.style.color = cor;
+            detalhesDisplay.innerHTML = specsParts.join('<span class="sep">|</span>');
+        } else {
+            detalhesDisplay.style.display = 'none';
+        }
+
+        // 🖼️ A logo da impressão usa como base a "URL da Logo" do editor
+        // (mesmo campo/valor que vai pra impressão real).
+        const logoUrl = document.getElementById('logoUrl').value || LOGO_PADRAO;
+        const logoImg = document.getElementById('logoImage');
+        if (logoUrl && logoUrl.trim() !== '') {
+            logoImg.src = logoUrl;
+            logoImg.style.display = 'block';
+        } else {
+            logoImg.style.display = 'none';
+        }
+
+        // 📐 Tamanho e posição da logo (sliders "Largura/Altura/Posição").
+        document.getElementById('logoLarguraValue').textContent = layout.logoLargura + 'mm';
+        document.getElementById('logoAlturaValue').textContent = layout.logoAltura + 'mm';
+        document.getElementById('logoPosXValue').textContent = (layout.logoPosX > 0 ? '+' : '') + layout.logoPosX + 'mm';
+        document.getElementById('logoPosYValue').textContent = (layout.logoPosY > 0 ? '+' : '') + layout.logoPosY + 'mm';
+        logoImg.style.width = layout.logoLargura + 'mm';
+        logoImg.style.height = layout.logoAltura + 'mm';
+        logoImg.style.transform = `translate(${layout.logoPosX}mm, ${layout.logoPosY}mm)`;
+
+        // 🔥 NOVO: encolhe a fonte de nomes/textos longos até caberem na
+        // largura da etiqueta — mesma lógica que já roda na hora de
+        // imprimir (função fit() dentro de imprimirEtiquetas()), só que
+        // aqui reseta pro tamanho de "fábrica" a cada chamada, porque esta
+        // função roda de novo a cada tecla digitada (se só encolhesse,
+        // nunca voltaria a crescer ao apagar texto).
+        [pedidoDisplay, clienteDisplay, ambienteDisplay, detalhesDisplay].forEach(ajustarFontePreview);
+    }
+
+    function ajustarFontePreview(el) {
+        if (!el) return;
+        el.style.fontSize = '';
+        const negritos = el.querySelectorAll('b');
+        negritos.forEach(b => b.style.fontSize = '');
+
+        if (getComputedStyle(el).display === 'none') return;
+
+        const minPx = 2.6 * 96 / 25.4;
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        let guard = 40;
+        while (el.scrollWidth > el.clientWidth && size > minPx && guard-- > 0) {
+            size -= 0.5;
+            el.style.fontSize = size + 'px';
+            negritos.forEach(b => b.style.fontSize = (size * 1.12) + 'px');
+        }
+    }
+
+    function reordenarLinhas(ordem) {
+        const corpo = document.querySelector('.etiqueta-corpo');
+        if (!corpo) return;
+        
+        const elementos = {
+            cliente: document.getElementById('clienteDisplay'),
+            ambiente: document.getElementById('ambienteDisplay'),
+            detalhes: document.getElementById('detalhesDisplay')
+        };
+        
+        const ordemArray = ordem.split(',');
+        const ordemMap = {
+            'cliente': elementos.cliente,
+            'ambiente': elementos.ambiente,
+            'detalhes': elementos.detalhes
+        };
+        
+        for (const key in elementos) {
+            if (elementos[key]) elementos[key].remove();
+        }
+        
+        for (const key of ordemArray) {
+            if (ordemMap[key] && ordemMap[key].style.display !== 'none') {
+                corpo.appendChild(ordemMap[key]);
+            }
+        }
+    }
+
+    function setLogo(url) {
+        document.getElementById('logoUrl').value = url || '';
+        atualizarPreview();
+        if (url) {
+            mostrarToast('✅ Logo atualizada!', 'success');
+        } else {
+            mostrarToast('🗑️ Logo removida!', 'info');
+        }
+    }
+
+    function resetarLogo() {
+        document.getElementById('logoUrl').value = LOGO_PADRAO;
+        atualizarPreview();
+        mostrarToast('🔄 Logo restaurada para o padrão!', 'success');
+    }
+
+    function getDadosAtuais() {
+        const layout = getLayoutConfig();
+        return {
+            pedido: document.getElementById('pedidoInput').value || 'N° ?',
+            cliente: document.getElementById('clienteInput').value || 'Cliente',
+            ambiente: document.getElementById('ambienteInput').value || 'Ambiente',
+            porta: document.getElementById('portaInput').value || '-',
+            cx: document.getElementById('cxInput').value || '-',
+            ab: document.getElementById('abInput').value || '-',
+            fontPedido: parseFloat(document.getElementById('fontPedido').value) || 26,
+            fontCliente: parseFloat(document.getElementById('fontCliente').value) || 17,
+            fontAmbiente: parseFloat(document.getElementById('fontAmbiente').value) || 17,
+            fontDetalhes: parseFloat(document.getElementById('fontDetalhes').value) || 15,
+            logo: document.getElementById('logoUrl').value || LOGO_PADRAO,
+            layout: layout
+        };
+    }
+
+    // ============================================================
+    // FUNÇÃO CORRIGIDA: ADICIONAR ETIQUETA
+    // ============================================================
+    function adicionarEtiqueta() {
+        const dados = getDadosAtuais();
+        
+        if (!dados.pedido || dados.pedido === 'N° ?' || dados.pedido.trim() === '') {
+            mostrarToast('⚠️ Preencha o Nº do Pedido!', 'error');
+            document.getElementById('pedidoInput').focus();
+            return;
+        }
+
+        const novaEtiqueta = {
+            id: ++currentId,
+            pedido: dados.pedido,
+            cliente: dados.cliente || 'Cliente',
+            ambiente: dados.ambiente || 'Ambiente',
+            porta: dados.porta || '-',
+            cx: dados.cx || '-',
+            ab: dados.ab || '-',
+            fontPedido: dados.fontPedido,
+            fontCliente: dados.fontCliente,
+            fontAmbiente: dados.fontAmbiente,
+            fontDetalhes: dados.fontDetalhes,
+            logo: dados.logo,
+            layout: JSON.parse(JSON.stringify(dados.layout))
+        };
+
+        etiquetas.push(novaEtiqueta);
+        atualizarLista();
+
+        document.getElementById('ambienteInput').value = '';
+        document.getElementById('portaInput').value = '';
+        document.getElementById('cxInput').value = '';
+        document.getElementById('abInput').value = '';
+        
+        document.getElementById('pedidoInput').focus();
+        document.getElementById('pedidoInput').select();
+
+        mostrarToast(`✅ Etiqueta adicionada! (${etiquetas.length} na lista)`, 'success');
+        atualizarPreview();
+    }
+
+    function removerEtiqueta(id) {
+        if (!confirm('⚠️ Remover esta etiqueta da lista?')) return;
+        etiquetas = etiquetas.filter(e => e.id !== id);
+        atualizarLista();
+        mostrarToast('🗑️ Etiqueta removida!', 'info');
+    }
+
+    function limparTodas() {
+        if (etiquetas.length === 0) return;
+        if (!confirm(`⚠️ Remover todas as ${etiquetas.length} etiquetas?`)) return;
+        etiquetas = [];
+        atualizarLista();
+        mostrarToast('🗑️ Todas as etiquetas foram removidas!', 'info');
+    }
+
+    function limparCampos() {
+        document.getElementById('pedidoInput').value = '';
+        document.getElementById('clienteInput').value = '';
+        document.getElementById('ambienteInput').value = '';
+        document.getElementById('portaInput').value = '';
+        document.getElementById('cxInput').value = '';
+        document.getElementById('abInput').value = '';
+        atualizarPreview();
+        document.getElementById('pedidoInput').focus();
+        mostrarToast('🧹 Campos limpos!', 'info');
+    }
+
+    function limparTextoPdf() {
+        document.getElementById('textoPdfInput').value = '';
+        const statusDiv = document.getElementById('textStatus');
+        statusDiv.className = 'pdf-status';
+        statusDiv.style.display = 'none';
+        mostrarToast('🧹 Texto limpo!', 'info');
+    }
+
+    function atualizarLista() {
+        const container = document.getElementById('etiquetasList');
+        const count = document.getElementById('etiquetasCount');
+        const headerCount = document.getElementById('headerCount');
+        const downloadCount = document.getElementById('downloadCount');
+        
+        count.textContent = etiquetas.length;
+        headerCount.textContent = etiquetas.length;
+        if (downloadCount) {
+            downloadCount.textContent = etiquetas.length > 0 ? etiquetas.length : 1;
+        }
+
+        if (etiquetas.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center; padding:16px; color:#9CA3AF; font-size:0.75rem;">
+                    <i class="fas fa-inbox"></i> Nenhuma etiqueta adicionada
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = etiquetas.map(e => `
+            <div class="etiqueta-item">
+                <div class="info" onclick="abrirModalEdit(${e.id})" title="Clique para editar">
+                    <span class="num">${escapeHtml(e.pedido)}</span>
+                    <span>👤 ${escapeHtml(e.cliente)}</span>
+                    <span>🏠 ${escapeHtml(e.ambiente)}</span>
+                    <span>🚪 ${escapeHtml(e.porta)} | ${escapeHtml(e.cx)} | ${escapeHtml(e.ab)}</span>
+                </div>
+                <div class="actions">
+                    <button class="btn-edit-item" onclick="abrirModalEdit(${e.id})" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="remove-btn" onclick="removerEtiqueta(${e.id})" title="Remover">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ================= FUNÇÕES DE EDIÇÃO =================
+    
+    function abrirModalEdit(id) {
+        const etiqueta = etiquetas.find(e => e.id === id);
+        if (!etiqueta) {
+            mostrarToast('❌ Etiqueta não encontrada!', 'error');
+            return;
+        }
+
+        editandoId = id;
+        document.getElementById('editPedido').value = etiqueta.pedido || '';
+        document.getElementById('editCliente').value = etiqueta.cliente || '';
+        document.getElementById('editAmbiente').value = etiqueta.ambiente || '';
+        document.getElementById('editPorta').value = etiqueta.porta || '';
+        document.getElementById('editCx').value = etiqueta.cx || '';
+        document.getElementById('editAb').value = etiqueta.ab || '';
+
+        const layout = getLayoutConfig();
+        if (layout.ocultarPedido) {
+            document.getElementById('editGrupoPedido').classList.add('oculto');
+        } else {
+            document.getElementById('editGrupoPedido').classList.remove('oculto');
+        }
+        if (layout.ocultarCliente) {
+            document.getElementById('editGrupoCliente').classList.add('oculto');
+        } else {
+            document.getElementById('editGrupoCliente').classList.remove('oculto');
+        }
+        if (layout.ocultarAmbiente) {
+            document.getElementById('editGrupoAmbiente').classList.add('oculto');
+        } else {
+            document.getElementById('editGrupoAmbiente').classList.remove('oculto');
+        }
+        if (layout.ocultarPorta) {
+            document.getElementById('editGrupoPorta').classList.add('oculto');
+        } else {
+            document.getElementById('editGrupoPorta').classList.remove('oculto');
+        }
+        if (layout.ocultarCx) {
+            document.getElementById('editGrupoCx').classList.add('oculto');
+        } else {
+            document.getElementById('editGrupoCx').classList.remove('oculto');
+        }
+        if (layout.ocultarAb) {
+            document.getElementById('editGrupoAb').classList.add('oculto');
+        } else {
+            document.getElementById('editGrupoAb').classList.remove('oculto');
+        }
+
+        document.getElementById('modalEdit').style.display = 'flex';
+        document.getElementById('editPedido').focus();
+        document.getElementById('editPedido').select();
+    }
+
+    function fecharModalEdit() {
+        document.getElementById('modalEdit').style.display = 'none';
+        editandoId = null;
+    }
+
+    function salvarEdicaoEtiqueta() {
+        if (editandoId === null) {
+            mostrarToast('❌ Nenhuma etiqueta selecionada para editar!', 'error');
+            return;
+        }
+
+        const pedido = document.getElementById('editPedido').value.trim();
+        const cliente = document.getElementById('editCliente').value.trim();
+        const ambiente = document.getElementById('editAmbiente').value.trim();
+        const porta = document.getElementById('editPorta').value.trim();
+        const cx = document.getElementById('editCx').value.trim();
+        const ab = document.getElementById('editAb').value.trim();
+
+        if (!pedido) {
+            mostrarToast('⚠️ O Nº do Pedido é obrigatório!', 'error');
+            return;
+        }
+
+        const index = etiquetas.findIndex(e => e.id === editandoId);
+        if (index === -1) {
+            mostrarToast('❌ Etiqueta não encontrada!', 'error');
+            return;
+        }
+
+        const original = etiquetas[index];
+        
+        etiquetas[index] = {
+            ...original,
+            pedido: pedido,
+            cliente: cliente || 'Cliente',
+            ambiente: ambiente || 'Ambiente',
+            porta: porta || '-',
+            cx: cx || '-',
+            ab: ab || '-'
+        };
+
+        if (index === 0) {
+            document.getElementById('pedidoInput').value = pedido;
+            document.getElementById('clienteInput').value = cliente || 'Cliente';
+            document.getElementById('ambienteInput').value = ambiente || 'Ambiente';
+            document.getElementById('portaInput').value = porta || '-';
+            document.getElementById('cxInput').value = cx || '-';
+            document.getElementById('abInput').value = ab || '-';
+            atualizarPreview();
+        }
+
+        fecharModalEdit();
+        atualizarLista();
+        mostrarToast('✅ Etiqueta editada com sucesso!', 'success');
+    }
+
+    // ============================================================
+    // FUNÇÃO PARA PROCESSAR TEXTO COLADO
+    // ============================================================
+    function processarTextoPdf() {
+        const texto = document.getElementById('textoPdfInput').value;
+        const statusDiv = document.getElementById('textStatus');
+        const statusText = document.getElementById('textStatusText');
+        const statusDetails = document.getElementById('textStatusDetails');
+
+        if (!texto || texto.trim().length < 10) {
+            statusDiv.className = 'pdf-status error';
+            statusText.textContent = '❌ Cole o texto do PDF primeiro!';
+            statusDetails.textContent = 'O texto deve conter os dados do mapa de produção.';
+            statusDiv.style.display = 'block';
+            return;
+        }
+
+        statusDiv.className = 'pdf-status info';
+        statusText.textContent = '🔄 Processando texto...';
+        statusDetails.textContent = 'Extraindo dados do mapa de produção...';
+        statusDiv.style.display = 'block';
+
+        const dadosExtraidos = ehPedidoSensio(texto) ? extrairPedidoSensio(texto) : extrairDadosDoTexto(texto);
+
+        if (dadosExtraidos.length === 0) {
+            statusDiv.className = 'pdf-status error';
+            statusText.textContent = '❌ Nenhuma etiqueta encontrada no texto.';
+            statusDetails.textContent = 'Verifique se o texto contém AMBIENTE, LADO ABERTURA, FOLHA e CX.';
+            return;
+        }
+
+        const primeiro = dadosExtraidos[0];
+        document.getElementById('pedidoInput').value = primeiro.pedido || 'N° ?';
+        document.getElementById('clienteInput').value = primeiro.cliente || 'Cliente';
+        
+        etiquetas = [];
+        currentId = 0;
+
+        for (const dado of dadosExtraidos) {
+            if (dado.ignorar) continue;
+
+            etiquetas.push({
+                id: ++currentId,
+                pedido: dado.pedido || 'N° ?',
+                cliente: dado.cliente || 'Cliente',
+                ambiente: dado.ambiente || 'Ambiente',
+                porta: dado.porta || '-',
+                cx: dado.cx || '-',
+                ab: dado.ab || '-',
+                fontPedido: parseFloat(document.getElementById('fontPedido').value) || 26,
+                fontCliente: parseFloat(document.getElementById('fontCliente').value) || 17,
+                fontAmbiente: parseFloat(document.getElementById('fontAmbiente').value) || 17,
+                fontDetalhes: parseFloat(document.getElementById('fontDetalhes').value) || 15,
+                logo: document.getElementById('logoUrl').value || LOGO_PADRAO,
+                layout: getLayoutConfig()
+            });
+        }
+
+        atualizarLista();
+
+        const primeiroNaoIgnorado = dadosExtraidos.find(d => !d.ignorar);
+        if (primeiroNaoIgnorado) {
+            document.getElementById('ambienteInput').value = primeiroNaoIgnorado.ambiente;
+            document.getElementById('portaInput').value = primeiroNaoIgnorado.porta;
+            document.getElementById('cxInput').value = primeiroNaoIgnorado.cx;
+            document.getElementById('abInput').value = primeiroNaoIgnorado.ab;
+            atualizarPreview();
+        }
+
+        const qtdGerada = etiquetas.length;
+        statusDiv.className = 'pdf-status success';
+        statusText.textContent = `✅ ${qtdGerada} etiqueta(s) geradas com sucesso!`;
+        statusDetails.textContent = `📋 ${dadosExtraidos.length} grupos encontrados | ${qtdGerada} etiquetas geradas | Pedido: ${primeiro.pedido}`;
+
+        mostrarToast(`✅ ${qtdGerada} etiquetas processadas do texto!`, 'success');
+    }
+
+    // ============================================================
+    // PDF DO PEDIDO DO SENSIO (Compra) -> uma etiqueta por porta
+    // ============================================================
+    function ehPedidoSensio(texto) {
+        return /Pedido\s*\/\s*OC\s+do\s+Cliente\s*:/i.test(texto || '');
+    }
+
+    // Lê o PDF no navegador, junta as linhas e processa
+    async function lerPdfArquivo(input) {
+        const arquivo = input.files && input.files[0];
+        input.value = '';
+        if (!arquivo) return;
+        const statusDiv = document.getElementById('textStatus');
+        const statusText = document.getElementById('textStatusText');
+        const statusDetails = document.getElementById('textStatusDetails');
+        statusDiv.className = 'pdf-status info';
+        statusText.textContent = '🔄 Lendo o PDF...';
+        statusDetails.textContent = arquivo.name;
+        statusDiv.style.display = 'block';
+        try {
+            if (typeof pdfjsLib === 'undefined') throw new Error('Leitor de PDF não carregou (verifique a internet).');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const buf = await arquivo.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            let texto = '';
+            for (let n = 1; n <= pdf.numPages; n++) {
+                const pagina = await pdf.getPage(n);
+                const conteudo = await pagina.getTextContent();
+                const linhas = [];
+                for (const it of conteudo.items) {
+                    if (!it.str || !it.str.trim()) continue;
+                    const y = it.transform[5], x = it.transform[4];
+                    let l = linhas.find(o => Math.abs(o.y - y) <= 2);
+                    if (!l) { l = { y: y, partes: [] }; linhas.push(l); }
+                    l.partes.push({ x: x, s: it.str });
+                }
+                linhas.sort((a, b) => b.y - a.y);
+                for (const l of linhas) {
+                    l.partes.sort((a, b) => a.x - b.x);
+                    texto += l.partes.map(p => p.s).join(' ').replace(/\s+/g, ' ').trim() + '\n';
+                }
+            }
+            document.getElementById('textoPdfInput').value = texto;
+            if (!ehPedidoSensio(texto)) {
+                statusDiv.className = 'pdf-status error';
+                statusText.textContent = '❌ Não encontrei "Pedido/OC do Cliente:" neste PDF.';
+                statusDetails.textContent = 'Este leitor automático é para o PDF de pedido do Sensio.';
+                return;
+            }
+            processarTextoPdf();
+        } catch (err) {
+            console.error(err);
+            statusDiv.className = 'pdf-status error';
+            statusText.textContent = '❌ Não consegui ler o PDF.';
+            statusDetails.textContent = String((err && err.message) || err);
+        }
+    }
+
+    function extrairPedidoSensio(texto) {
+        const linhas = String(texto).replace(/\r/g, '').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+        // "Pedido/OC do Cliente: 31265 - NOME DO CLIENTE | OBRA"
+        let numero = '', cliente = '';
+        for (const l of linhas) {
+            const m = l.match(/Pedido\s*\/\s*OC\s+do\s+Cliente\s*:\s*(.*)$/i);
+            if (!m) continue;
+            const resto = m[1].trim();
+            const p = resto.match(/^#?(\d+)\s*-\s*(.*)$/);
+            if (p) { numero = p[1]; cliente = p[2]; }
+            else { cliente = resto; }
+            cliente = cliente.split('|')[0].trim();
+            break;
+        }
+
+        // separa os itens: linha que começa com "18315 - NOME..."
+        const blocos = [];
+        let atual = null;
+        for (const l of linhas) {
+            if (/^Item Un Valor/i.test(l) || /^MINHA EMPRESA E MADEIRAS\s+P.{1,2}gina/i.test(l)) continue;
+            if (/^\d{1,7}\s+-\s+\S/.test(l)) {
+                atual = [l];
+                blocos.push(atual);
+            } else if (atual) {
+                atual.push(l);
+            }
+        }
+
+        const dados = [];
+        for (const b of blocos) {
+            const corpo = b.join('\n');
+            const mAmb = corpo.match(/AMBIENTE\s*:\s*(.+)/i);
+            if (!mAmb) continue; // item sem AMBIENTE (caixilho avulso, vista...) não gera etiqueta
+
+            // nome do item = até a linha "UN R$..."
+            const idxUn = b.findIndex(l => /^UN\s+R\$/i.test(l));
+            const nome = (idxUn > 0 ? b.slice(0, idxUn) : b.slice(0, 2)).join(' ');
+            let porta = '';
+            const medidas = nome.match(/\d{2,3}(?:[.,]\d+)?\s*CM/gi);
+            if (medidas) porta = medidas[medidas.length - 1].replace(/\s+/g, '').toUpperCase();
+
+            let cx = '';
+            const mCx = corpo.match(/^CX\b[^\n]*?(\d{1,3}(?:[.,]\d+)?)\s*CM/im);
+            if (mCx) cx = mCx[1].replace(/\s+/g, '') + 'CM';
+
+            let ab = '';
+            const mAb = corpo.match(/ABERTURA\s*:\s*(.+)/i);
+            if (mAb) ab = mAb[1].trim().toUpperCase();
+
+            let qtd = 1;
+            if (idxUn >= 0) {
+                const mq = b[idxUn].match(/^UN\s+R\$\s*[\d.,]+\s+(\d+)/i);
+                if (mq) qtd = Math.max(1, parseInt(mq[1], 10));
+            }
+
+            for (let i = 0; i < qtd; i++) {
+                dados.push({
+                    pedido: numero ? 'N° ' + numero : 'N° ?',
+                    cliente: cliente || 'Cliente',
+                    ambiente: mAmb[1].trim().toUpperCase(),
+                    porta: porta || '-',
+                    cx: cx.toUpperCase() || '-',
+                    ab: ab || '-'
+                });
+            }
+        }
+        return dados;
+    }
+
+    function extrairDadosDoTexto(texto) {
+        const grupos = [];
+        const linhas = texto.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        
+        let pedidoAtual = 'N° ?';
+        let clienteAtual = 'Cliente';
+
+        for (const linha of linhas) {
+            const pedidoMatch = linha.match(/#?(\d{5,6})/);
+            if (pedidoMatch) {
+                pedidoAtual = `N° ${pedidoMatch[1]}`;
+                break;
+            }
+        }
+
+        for (const linha of linhas) {
+            const linhaLimpa = linha.replace(/[#\d]/g, '').trim();
+            if (linhaLimpa.length > 5 && linhaLimpa.length < 60 && 
+                linhaLimpa.split(' ').length >= 2 &&
+                !linhaLimpa.toUpperCase().includes('GRALHA') && 
+                !linhaLimpa.toUpperCase().includes('PRODUÇÃO') && 
+                !linhaLimpa.includes('Página') &&
+                !linhaLimpa.includes('Vendedor') &&
+                !linhaLimpa.includes('Data') &&
+                !linhaLimpa.toUpperCase().includes('ORDEM') &&
+                !linhaLimpa.toUpperCase().includes('CONFERIDO')) {
+                clienteAtual = linhaLimpa;
+                break;
+            }
+        }
+
+        if (clienteAtual === 'Cliente') {
+            const clienteMatch = texto.match(/CLIENTE[:\s]+([A-Z\s]+)/i);
+            if (clienteMatch) {
+                clienteAtual = clienteMatch[1].trim();
+            }
+        }
+
+        const grupoStarts = [];
+        for (let i = 0; i < linhas.length; i++) {
+            const linha = linhas[i];
+            if (linha.match(/^\d+$/) && i + 1 < linhas.length) {
+                const proxima = linhas[i + 1].toUpperCase();
+                if (proxima === 'ABERTURA' || proxima === 'ABERTURA GIRO' || proxima === 'ABERTURA GIRO') {
+                    grupoStarts.push(i);
+                }
+            }
+        }
+
+        if (grupoStarts.length === 0) {
+            for (let i = 0; i < linhas.length; i++) {
+                const linha = linhas[i];
+                if (linha.match(/^\d+\s+ABERTURA/i) || linha.match(/^\d+\s+Abertura/i)) {
+                    grupoStarts.push(i);
+                }
+            }
+        }
+
+        if (grupoStarts.length === 0) {
+            return [];
+        }
+
+        for (let g = 0; g < grupoStarts.length; g++) {
+            const startIdx = grupoStarts[g];
+            const endIdx = g < grupoStarts.length - 1 ? grupoStarts[g + 1] : linhas.length;
+            
+            let currentIdx = startIdx;
+            
+            if (linhas[currentIdx].match(/^\d+$/)) {
+                currentIdx++;
+            } else if (linhas[currentIdx].match(/^\d+\s+ABERTURA/i)) {
+                currentIdx++;
+            }
+            
+            if (currentIdx < linhas.length && linhas[currentIdx].toUpperCase() === 'ABERTURA') currentIdx++;
+            if (currentIdx < linhas.length && linhas[currentIdx].toUpperCase() === 'GIRO') currentIdx++;
+            if (currentIdx < linhas.length && linhas[currentIdx].toUpperCase() === 'ABERTURA GIRO') currentIdx++;
+            
+            let ambiente = '';
+            let ladoAbertura = '';
+            let folha = '';
+            let cx = '';
+            let ignorar = false;
+
+            for (let i = currentIdx; i < endIdx; i++) {
+                const linha = linhas[i];
+                
+                if (linha.trim().startsWith('X') || linha.trim().startsWith('x')) {
+                    ignorar = true;
+                    continue;
+                }
+                
+                if (linha.toUpperCase() === 'AMBIENTE' && i + 1 < endIdx) {
+                    ambiente = linhas[i + 1];
+                    i++;
+                } else if (linha.toUpperCase().includes('AMBIENTE') && !linha.toUpperCase().includes('LADO')) {
+                    const ambMatch = linha.match(/AMBIENTE\s+(.+)/i);
+                    if (ambMatch) {
+                        ambiente = ambMatch[1].trim();
+                    }
+                }
+                
+                if (linha.toUpperCase() === 'LADO ABERTURA' && i + 1 < endIdx) {
+                    ladoAbertura = linhas[i + 1].toUpperCase();
+                    i++;
+                } else if (linha.toUpperCase().includes('LADO ABERTURA') && !linha.toUpperCase().includes('AMBIENTE')) {
+                    const ladoMatch = linha.match(/LADO ABERTURA\s+(.+)/i);
+                    if (ladoMatch) {
+                        ladoAbertura = ladoMatch[1].trim().toUpperCase();
+                    }
+                } else if (linha.toUpperCase().includes('LADO') && linha.toUpperCase().includes('ABERTURA')) {
+                    const ladoMatch = linha.match(/LADO\s+ABERTURA\s+(.+)/i);
+                    if (ladoMatch) {
+                        ladoAbertura = ladoMatch[1].trim().toUpperCase();
+                    }
+                }
+                
+                let encontrouFolha = false;
+                
+                if (linha.toUpperCase().includes('FOLHA:')) {
+                    const folhaMatch = linha.match(/FOLHA[:\s]+(\d{1,3}(?:[.,]\d+)?)/i);
+                    if (folhaMatch) {
+                        let valor = folhaMatch[1].trim();
+                        valor = valor.replace(',', '.');
+                        if (!valor.includes('CM') && !valor.includes('cm') && !valor.includes('MT')) {
+                            valor = valor + 'CM';
+                        }
+                        folha = valor;
+                        encontrouFolha = true;
+                    }
+                } else if (linha.toUpperCase().includes('FOLHA') && !linha.toUpperCase().includes('FOLHA:')) {
+                    const folhaMatch2 = linha.match(/FOLHA\s+(\d{1,3}(?:[.,]\d+)?)/i);
+                    if (folhaMatch2) {
+                        let valor = folhaMatch2[1].trim();
+                        valor = valor.replace(',', '.');
+                        if (!valor.includes('CM') && !valor.includes('cm') && !valor.includes('MT')) {
+                            valor = valor + 'CM';
+                        }
+                        folha = valor;
+                        encontrouFolha = true;
+                    }
+                }
+                
+                if (!encontrouFolha && i + 1 < endIdx) {
+                    const proximaLinha = linhas[i + 1];
+                    if (proximaLinha.toUpperCase().includes('FOLHA:')) {
+                        const folhaMatch = proximaLinha.match(/FOLHA[:\s]+(\d{1,3}(?:[.,]\d+)?)/i);
+                        if (folhaMatch) {
+                            let valor = folhaMatch[1].trim();
+                            valor = valor.replace(',', '.');
+                            if (!valor.includes('CM') && !valor.includes('cm') && !valor.includes('MT')) {
+                                valor = valor + 'CM';
+                            }
+                            folha = valor;
+                            encontrouFolha = true;
+                            i++;
+                        }
+                    } else if (proximaLinha.toUpperCase().includes('FOLHA') && !proximaLinha.toUpperCase().includes('FOLHA:')) {
+                        const folhaMatch2 = proximaLinha.match(/FOLHA\s+(\d{1,3}(?:[.,]\d+)?)/i);
+                        if (folhaMatch2) {
+                            let valor = folhaMatch2[1].trim();
+                            valor = valor.replace(',', '.');
+                            if (!valor.includes('CM') && !valor.includes('cm') && !valor.includes('MT')) {
+                                valor = valor + 'CM';
+                            }
+                            folha = valor;
+                            encontrouFolha = true;
+                            i++;
+                        }
+                    }
+                }
+                
+                if (linha.toUpperCase().includes('CX:')) {
+                    const cxMatch = linha.match(/CX[:\s]+(\d{1,3}(?:[.,]\d+)?)\s*CM/i);
+                    if (cxMatch) {
+                        let valor = cxMatch[1].trim();
+                        valor = valor.replace(',', '.');
+                        if (!valor.includes('CM') && !valor.includes('cm')) {
+                            valor = valor + 'CM';
+                        }
+                        cx = valor;
+                    } else {
+                        const cxMatch2 = linha.match(/CX[:\s]+(\d{1,3}(?:[.,]\d+)?)/i);
+                        if (cxMatch2) {
+                            let valor = cxMatch2[1].trim();
+                            valor = valor.replace(',', '.');
+                            if (!valor.includes('CM') && !valor.includes('cm')) {
+                                valor = valor + 'CM';
+                            }
+                            cx = valor;
+                        }
+                    }
+                }
+            }
+
+            if (!folha) {
+                for (let i = currentIdx; i < endIdx; i++) {
+                    const linha = linhas[i];
+                    if (linha.toUpperCase().includes('VÃO:')) {
+                        const vaoMatch = linha.match(/VÃO[:\s]+(\d{2,3})/i);
+                        if (vaoMatch) {
+                            let valor = vaoMatch[1].trim();
+                            if (!valor.includes('CM') && !valor.includes('cm')) {
+                                valor = valor + 'CM';
+                            }
+                            folha = valor;
+                            break;
+                        }
+                    }
+                    if (linha.toUpperCase().includes('MODELO') && linha.includes('CM')) {
+                        const modeloMatch = linha.match(/(\d{1,3}(?:[.,]\d+)?)\s*CM/);
+                        if (modeloMatch) {
+                            let valor = modeloMatch[1].trim();
+                            valor = valor.replace(',', '.');
+                            if (!valor.includes('CM') && !valor.includes('cm')) {
+                                valor = valor + 'CM';
+                            }
+                            folha = valor;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!cx) {
+                for (let i = currentIdx; i < endIdx; i++) {
+                    const linha = linhas[i];
+                    if (linha.toUpperCase().includes('CAIXILHO') && linha.includes('CM')) {
+                        const cxMatch = linha.match(/(\d{1,3}(?:[.,]\d+)?)\s*CM/i);
+                        if (cxMatch) {
+                            let valor = cxMatch[1].trim();
+                            valor = valor.replace(',', '.');
+                            if (!valor.includes('CM') && !valor.includes('cm')) {
+                                valor = valor + 'CM';
+                            }
+                            cx = valor;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!ladoAbertura) {
+                for (let i = currentIdx; i < endIdx; i++) {
+                    const linha = linhas[i].toUpperCase();
+                    if (linha === 'ESQUERDA' || linha === 'DIREITA') {
+                        ladoAbertura = linha;
+                        break;
+                    }
+                }
+            }
+
+            if (!ladoAbertura) {
+                for (let i = currentIdx; i < endIdx; i++) {
+                    const linha = linhas[i].toUpperCase();
+                    if (linha.includes('ESQUERDA') || linha.includes('DIREITA')) {
+                        if (linha === 'ESQUERDA' || linha === 'DIREITA') {
+                            ladoAbertura = linha;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (ambiente) {
+                grupos.push({
+                    pedido: pedidoAtual,
+                    cliente: clienteAtual,
+                    ambiente: ambiente,
+                    porta: folha || '-',
+                    cx: cx || '-',
+                    ab: ladoAbertura || '-',
+                    ignorar: ignorar
+                });
+            }
+        }
+
+        const gruposUnicos = [];
+        const chavesVistas = new Set();
+        for (const g of grupos) {
+            const chave = `${g.ambiente}-${g.porta}-${g.cx}-${g.ab}`;
+            if (!chavesVistas.has(chave)) {
+                chavesVistas.add(chave);
+                gruposUnicos.push(g);
+            }
+        }
+
+        return gruposUnicos;
+    }
+
+    // ================= DOWNLOAD FUNCTIONS =================
+    
+    function abrirModalDownload() {
+        const dados = getDadosAtuais();
+        if (!dados.pedido || dados.pedido === 'N° ?') {
+            mostrarToast('⚠️ Preencha o Nº do Pedido primeiro!', 'error');
+            return;
+        }
+        document.getElementById('modalDownload').style.display = 'flex';
+        atualizarLista();
+    }
+
+    function fecharModalDownload() {
+        document.getElementById('modalDownload').style.display = 'none';
+        document.getElementById('progressContainer').style.display = 'none';
+        document.getElementById('progressText').style.display = 'none';
+    }
+
+    function atualizarProgresso(percentual, mensagem) {
+        const container = document.getElementById('progressContainer');
+        const bar = document.getElementById('progressBar');
+        const text = document.getElementById('progressText');
+        
+        container.style.display = 'block';
+        text.style.display = 'block';
+        bar.style.width = percentual + '%';
+        text.textContent = mensagem || `Gerando imagens... ${Math.round(percentual)}%`;
+    }
+
+    async function baixarPNG() {
+        fecharModalDownload();
+        const dados = getDadosAtuais();
+        
+        if (etiquetas.length > 0) {
+            await baixarTodasImagens('png');
+        } else {
+            await baixarImagemUnica(dados, 'png');
+        }
+    }
+
+    async function baixarJPG() {
+        fecharModalDownload();
+        const dados = getDadosAtuais();
+        
+        if (etiquetas.length > 0) {
+            await baixarTodasImagens('jpeg');
+        } else {
+            await baixarImagemUnica(dados, 'jpeg');
+        }
+    }
+
+    async function baixarTodasPNG() {
+        fecharModalDownload();
+        await baixarTodasImagens('png', true);
+    }
+
+    async function baixarImagemUnica(dados, formato = 'png') {
+        try {
+            mostrarToast('🔄 Gerando imagem...', 'info');
+
+            const etiquetaHTML = criarEtiquetaHTML(dados, 'VOL: 1/1');
+
+            const tempDiv = document.createElement('div');
+            tempDiv.style.position = 'fixed';
+            tempDiv.style.left = '-9999px';
+            tempDiv.style.top = '0';
+            tempDiv.innerHTML = etiquetaHTML;
+            document.body.appendChild(tempDiv);
+
+            const etiquetaEl = tempDiv.querySelector('.etq');
+
+            const logoImg = etiquetaEl.querySelector('.logo-img');
+            if (logoImg && logoImg.src) {
+                await new Promise((resolve) => {
+                    if (logoImg.complete) resolve();
+                    else { logoImg.onload = resolve; logoImg.onerror = resolve; }
+                });
+            }
+
+            await new Promise(r => setTimeout(r, 300));
+            ajustarFontesEtiquetaParaCanvas(etiquetaEl);
+
+            const canvas = await html2canvas(etiquetaEl, {
+                scale: 3,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                width: 94 * 3.7795,
+                height: 56 * 3.7795,
+                onclone: function(doc) {
+                    const imgs = doc.querySelectorAll('img');
+                    imgs.forEach(img => {
+                        img.crossOrigin = 'anonymous';
+                    });
+                }
+            });
+
+            document.body.removeChild(tempDiv);
+            
+            const link = document.createElement('a');
+            const extensao = formato === 'png' ? 'png' : 'jpg';
+            const mimeType = formato === 'png' ? 'image/png' : 'image/jpeg';
+            link.download = `etiqueta_${dados.pedido.replace(/\s+/g, '_')}.${extensao}`;
+            link.href = canvas.toDataURL(mimeType, 0.95);
+            link.click();
+            
+            mostrarToast(`✅ Imagem baixada! (${formato.toUpperCase()})`, 'success');
+            
+        } catch (error) {
+            mostrarToast('❌ Erro ao gerar imagem. Tente novamente.', 'error');
+        }
+    }
+
+    async function baixarTodasImagens(formato = 'png', zip = false) {
+        if (etiquetas.length === 0) {
+            mostrarToast('⚠️ Adicione etiquetas na lista primeiro!', 'error');
+            return;
+        }
+
+        try {
+            mostrarToast(`🔄 Gerando ${etiquetas.length} etiquetas...`, 'info');
+            
+            const zipObj = new JSZip();
+            const extensao = formato === 'png' ? 'png' : 'jpg';
+            const mimeType = formato === 'png' ? 'image/png' : 'image/jpeg';
+            const total = etiquetas.length;
+            let concluidas = 0;
+
+            // 📦 VOL automático agrupado por N° de pedido — igual a impressão.
+            const totalPorPedido = {};
+            etiquetas.forEach(e => { totalPorPedido[e.pedido] = (totalPorPedido[e.pedido] || 0) + 1; });
+            const contadorPorPedido = {};
+
+            for (const dados of etiquetas) {
+                const progresso = ((concluidas / total) * 100);
+                atualizarProgresso(progresso, `Gerando ${concluidas + 1}/${total} - ${dados.ambiente}...`);
+
+                contadorPorPedido[dados.pedido] = (contadorPorPedido[dados.pedido] || 0) + 1;
+                const volTexto = `VOL: ${contadorPorPedido[dados.pedido]}/${totalPorPedido[dados.pedido]}`;
+
+                const etiquetaHTML = criarEtiquetaHTML(dados, volTexto);
+
+                const tempDiv = document.createElement('div');
+                tempDiv.style.position = 'fixed';
+                tempDiv.style.left = '-9999px';
+                tempDiv.style.top = '0';
+                tempDiv.innerHTML = etiquetaHTML;
+                document.body.appendChild(tempDiv);
+
+                const etiquetaEl = tempDiv.querySelector('.etq');
+
+                const logoImg = etiquetaEl.querySelector('.logo-img');
+                if (logoImg && logoImg.src) {
+                    await new Promise((resolve) => {
+                        if (logoImg.complete) resolve();
+                        else { logoImg.onload = resolve; logoImg.onerror = resolve; }
+                    });
+                }
+
+                await new Promise(r => setTimeout(r, 200));
+                ajustarFontesEtiquetaParaCanvas(etiquetaEl);
+
+                const canvas = await html2canvas(etiquetaEl, {
+                    scale: 3,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    width: 94 * 3.7795,
+                    height: 56 * 3.7795,
+                    onclone: function(doc) {
+                        const imgs = doc.querySelectorAll('img');
+                        imgs.forEach(img => {
+                            img.crossOrigin = 'anonymous';
+                        });
+                    }
+                });
+
+                document.body.removeChild(tempDiv);
+                
+                const dataUrl = canvas.toDataURL(mimeType, 0.95);
+                const blob = await fetch(dataUrl).then(res => res.blob());
+                
+                const nomeArquivo = `etiqueta_${dados.ambiente.replace(/\s+/g, '_')}.${extensao}`;
+                zipObj.file(nomeArquivo, blob);
+                
+                concluidas++;
+                atualizarProgresso((concluidas / total) * 100, `Concluído ${concluidas}/${total}`);
+            }
+
+            atualizarProgresso(100, 'Compactando arquivos...');
+            
+            const zipBlob = await zipObj.generateAsync({ type: 'blob' });
+            
+            const link = document.createElement('a');
+            const nomeZip = `etiquetas_${new Date().toISOString().slice(0,10)}.zip`;
+            link.download = nomeZip;
+            link.href = URL.createObjectURL(zipBlob);
+            link.click();
+            
+            setTimeout(() => {
+                document.getElementById('progressContainer').style.display = 'none';
+                document.getElementById('progressText').style.display = 'none';
+            }, 2000);
+            
+            mostrarToast(`✅ ${total} etiquetas baixadas em ZIP!`, 'success');
+            
+        } catch (error) {
+            mostrarToast('❌ Erro ao gerar imagens. Tente novamente.', 'error');
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressText').style.display = 'none';
+        }
+    }
+
+    // 🏷️ CSS do layout novo DK-11202 (mesmo usado na impressão) — reaproveitado
+    // aqui pra a etiqueta baixada (PNG/JPG/ZIP) sair IDÊNTICA à impressa, em vez
+    // de usar o layout antigo que esse arquivo usava antes.
+    const ETIQUETA_CSS_NOVA = `
+        * { box-sizing: border-box; }
+        .dl-etq-wrap { margin: 0; font-family: Arial, 'Segoe UI', sans-serif; color: #000; background: #fff; }
+        .dl-etq-wrap .etq { width: 94mm; height: 56mm; border: 0.4mm solid #000;
+               border-radius: 1.5mm; padding: 2mm 3mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+        .dl-etq-wrap .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 2mm; }
+        .dl-etq-wrap .logo-img { width: 34mm; height: 9mm; object-fit: contain; object-position: left top; }
+        .dl-etq-wrap .num-col { display: flex; flex-direction: column; align-items: flex-end; gap: 0.8mm; }
+        .dl-etq-wrap .num { border: 0.5mm solid #000; border-radius: 1mm; padding: 1.5mm 3mm;
+               font-weight: 700; font-size: 9mm; line-height: 1; white-space: nowrap; }
+        .dl-etq-wrap .vol { font-weight: 900; font-size: 4.2mm; letter-spacing: 0.2mm; white-space: nowrap; }
+        .dl-etq-wrap .linha { font-weight: 700; white-space: nowrap; overflow: hidden; }
+        .dl-etq-wrap .info { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; margin-top: 1mm; }
+        .dl-etq-wrap .cliente { font-size: 5.4mm; }
+        .dl-etq-wrap .ambiente { font-size: 6.4mm; border: 0.8mm solid #000; border-radius: 1.2mm;
+                    text-align: center; padding: 1mm 2mm; }
+        .dl-etq-wrap .specs { font-size: 5mm; }
+        .dl-etq-wrap .specs b { font-size: 5.8mm; }
+        .dl-etq-wrap .sep { padding: 0 1mm; }
+    `;
+
+    // monta o <section class="etq">...</section> de UMA etiqueta no layout novo —
+    // usado tanto pela impressão quanto pelo download de imagem (PNG/JPG/ZIP),
+    // pra nunca mais os dois ficarem dessincronizados.
+    function montarSecaoEtiquetaNova(e, volTexto) {
+        const layout = e.layout || getLayoutConfig();
+        const cor = layout.textColor || '#000000';
+
+        const pedidoLabel = layout.labelPedido || 'N°';
+        const clienteLabel = layout.labelCliente || 'CLIENTE:';
+        const ambienteLabel = layout.labelAmbiente || 'AMBIENTE:';
+        const portaLabel = layout.labelPorta || 'PORTA:';
+        const cxLabel = layout.labelCx || 'CX:';
+        const abLabel = layout.labelAb || 'AB:';
+
+        const pedidoTexto = e.pedido.startsWith(pedidoLabel) ? e.pedido : `${pedidoLabel} ${e.pedido.replace(/^N°\s*/, '')}`;
+
+        const logo = e.logo || LOGO_PADRAO;
+        const logoLargura = layout.logoLargura || 34;
+        const logoAltura = layout.logoAltura || 14;
+        const logoPosX = layout.logoPosX || 0;
+        const logoPosY = layout.logoPosY || 0;
+        const logoEstilo = `width:${logoLargura}mm;height:${logoAltura}mm;transform:translate(${logoPosX}mm, ${logoPosY}mm);`;
+
+        const ocultarPedido = layout.ocultarPedido;
+        const topoHTML = ocultarPedido ? `
+            <div class="topo">
+                <img class="logo-img" src="${logo}" alt="Minha Empresa" style="${logoEstilo}" crossorigin="anonymous" onerror="this.style.display='none'">
+            </div>
+        ` : `
+            <div class="topo">
+                <img class="logo-img" src="${logo}" alt="Minha Empresa" style="${logoEstilo}" crossorigin="anonymous" onerror="this.style.display='none'">
+                <div class="num-col">
+                    <div class="num" style="border-color:${cor};color:${cor};">${escapeHtml(pedidoTexto)}</div>
+                    ${volTexto ? `<div class="vol" style="color:${cor};">${escapeHtml(volTexto)}</div>` : ''}
+                </div>
+            </div>
+        `;
+
+        let infoHTML = '';
+        if (!layout.ocultarCliente) {
+            infoHTML += `<div class="linha cliente" style="color:${cor};">${clienteLabel} ${escapeHtml(e.cliente)}</div>`;
+        }
+        if (!layout.ocultarAmbiente) {
+            infoHTML += `<div class="linha ambiente" style="border-color:${cor};color:${cor};">${ambienteLabel} ${escapeHtml(e.ambiente)}</div>`;
+        }
+        if (layout.mostrarDetalhes) {
+            const specsParts = [];
+            if (!layout.ocultarPorta) specsParts.push(`${portaLabel} <b>${escapeHtml(e.porta)}</b>`);
+            if (!layout.ocultarCx) specsParts.push(`${cxLabel} <b>${escapeHtml(e.cx)}</b>`);
+            if (!layout.ocultarAb) specsParts.push(`${abLabel} <b>${escapeHtml(e.ab)}</b>`);
+            if (specsParts.length) {
+                infoHTML += `<div class="linha specs" style="color:${cor};">${specsParts.join('<span class="sep">|</span>')}</div>`;
+            }
+        }
+
+        return `
+            <section class="etq" style="border-color:${cor};">
+                ${topoHTML}
+                <div class="info">
+                    ${infoHTML}
+                </div>
+            </section>
+        `;
+    }
+
+    // roda o mesmo fit-text da impressão (reduz fonte até caber) ANTES do
+    // html2canvas capturar — senão nomes longos vazariam da etiqueta baixada.
+    function ajustarFontesEtiquetaParaCanvas(container) {
+        const minPx = 2.6 * 96 / 25.4;
+        function fit(el) {
+            let size = parseFloat(getComputedStyle(el).fontSize);
+            let guard = 40;
+            while (el.scrollWidth > el.clientWidth && size > minPx && guard-- > 0) {
+                size -= 0.5;
+                el.style.fontSize = size + 'px';
+                const bs = el.querySelectorAll('b');
+                for (const b of bs) b.style.fontSize = (size * 1.12) + 'px';
+            }
+        }
+        container.querySelectorAll('.linha, .num').forEach(fit);
+    }
+
+    function criarEtiquetaHTML(dados, volTexto) {
+        return `<div class="dl-etq-wrap"><style>${ETIQUETA_CSS_NOVA}</style>${montarSecaoEtiquetaNova(dados, volTexto)}</div>`;
+    }
+
+    async function baixarEtiquetaUnica() {
+        const dados = getDadosAtuais();
+        if (!dados.pedido || dados.pedido === 'N° ?') {
+            mostrarToast('⚠️ Preencha o Nº do Pedido primeiro!', 'error');
+            return;
+        }
+        
+        if (etiquetas.length > 0) {
+            if (confirm(`📦 Você tem ${etiquetas.length} etiqueta(s) na lista.\n\nDeseja baixar APENAS esta etiqueta atual?\n\n• Clique em "OK" → Baixar apenas esta\n• Clique em "Cancelar" → Baixar TODAS da lista`)) {
+                await baixarImagemUnica(dados, 'png');
+            } else {
+                await baixarTodasImagens('png', true);
+            }
+        } else {
+            await baixarImagemUnica(dados, 'png');
+        }
+    }
+
+    // ================= CSV =================
+    function baixarCSV() {
+        const dados = getDadosAtuais();
+        
+        const headers = ['PEDIDO', 'CLIENTE', 'AMBIENTE', 'PORTA', 'CX', 'AB'];
+        
+        let rows = [];
+        
+        if (etiquetas.length > 0) {
+            rows = etiquetas.map(e => [
+                e.pedido,
+                e.cliente,
+                e.ambiente,
+                e.porta,
+                e.cx,
+                e.ab
+            ]);
+        } else {
+            rows.push([
+                dados.pedido,
+                dados.cliente,
+                dados.ambiente,
+                dados.porta,
+                dados.cx,
+                dados.ab
+            ]);
+        }
+        
+        let csv = headers.join(';') + '\n';
+        rows.forEach(row => {
+            csv += row.map(cell => `"${cell}"`).join(';') + '\n';
+        });
+        
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        const nomeArquivo = etiquetas.length > 0 ? `etiquetas_${new Date().toISOString().slice(0,10)}` : `etiqueta_${dados.pedido.replace(/\s+/g, '_')}`;
+        link.download = `${nomeArquivo}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        const qtd = etiquetas.length > 0 ? etiquetas.length : 1;
+        mostrarToast(`✅ CSV baixado! ${qtd} etiqueta(s) exportada(s)`, 'success');
+    }
+
+    // ================= IMPRESSÃO =================
+    function imprimirEtiquetas() {
+        if (etiquetas.length === 0) {
+            mostrarToast('⚠️ Adicione pelo menos uma etiqueta para imprimir!', 'error');
+            return;
+        }
+
+        // 🏷️ Layout novo DK-11202 100x62mm paisagem (ajuste). Mantém as
+        // labels/ocultações/cores do editor acima, mas a estrutura visual
+        // (caixa da AMBIENTE, número em destaque, VOL automático) é fixa.
+        let html = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Etiquetas - Minha Empresa</title>
+                <style>
+                    @page { size: 100mm 62mm; margin: 3mm; }
+                    * { box-sizing: border-box; }
+                    body { margin: 0; font-family: Arial, 'Segoe UI', sans-serif; color: #000; background: #fff; }
+                    .etq { width: 94mm; height: 56mm; page-break-after: always; border: 0.4mm solid #000;
+                           border-radius: 1.5mm; padding: 2mm 3mm; display: flex; flex-direction: column; overflow: hidden; }
+                    .etq:last-of-type { page-break-after: avoid; }
+                    .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 2mm; }
+                    .logo-img { width: 34mm; height: 9mm; object-fit: contain; object-position: left top; }
+                    .num-col { display: flex; flex-direction: column; align-items: flex-end; gap: 0.8mm; }
+                    .num { border: 0.5mm solid #000; border-radius: 1mm; padding: 1.5mm 3mm;
+                           font-weight: 700; font-size: 9mm; line-height: 1; white-space: nowrap; }
+                    .vol { font-weight: 900; font-size: 4.2mm; letter-spacing: 0.2mm; white-space: nowrap; }
+                    .linha { font-weight: 700; white-space: nowrap; overflow: hidden; }
+                    .info { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; margin-top: 1mm; }
+                    .cliente { font-size: 5.4mm; }
+                    .ambiente { font-size: 6.4mm; border: 0.8mm solid #000; border-radius: 1.2mm;
+                                text-align: center; padding: 1mm 2mm; }
+                    .specs { font-size: 5mm; }
+                    .specs b { font-size: 5.8mm; }
+                    .sep { padding: 0 1mm; }
+                    @media screen { body { background: #e2e8f0; padding: 8mm; }
+                        .etq { background: #fff; margin: 0 auto 6mm; box-shadow: 0 1px 4px rgba(0,0,0,.25); } }
+                </style>
+            </head>
+            <body>
+        `;
+
+        // 📦 VOL automático: agrupa as etiquetas pelo mesmo N° de pedido e
+        // numera 1/N, 2/N... na ordem em que estão na lista.
+        const totalPorPedido = {};
+        etiquetas.forEach(e => { totalPorPedido[e.pedido] = (totalPorPedido[e.pedido] || 0) + 1; });
+        const contadorPorPedido = {};
+
+        etiquetas.forEach(e => {
+            contadorPorPedido[e.pedido] = (contadorPorPedido[e.pedido] || 0) + 1;
+            const volTexto = `VOL: ${contadorPorPedido[e.pedido]}/${totalPorPedido[e.pedido]}`;
+            html += montarSecaoEtiquetaNova(e, volTexto);
+        });
+
+        html += `
+            <script>
+            // FIT-TEXT (campos flex): reduz a fonte de cada linha até o conteúdo
+            // caber na largura útil — roda ANTES do print. Mínimo 2.6mm.
+            function fit(el, minPx) {
+                let size = parseFloat(getComputedStyle(el).fontSize);
+                let guard = 40;
+                while (el.scrollWidth > el.clientWidth && size > minPx && guard-- > 0) {
+                    size -= 0.5;
+                    el.style.fontSize = size + 'px';
+                    const bs = el.querySelectorAll('b');
+                    for (const b of bs) b.style.fontSize = (size * 1.12) + 'px';
+                }
+            }
+            window.addEventListener('load', () => {
+                const minPx = 2.6 * 96 / 25.4;
+                document.querySelectorAll('.linha, .mini, .num').forEach((el) => fit(el, minPx));
+                setTimeout(() => window.print(), 300);
+            });
+            <\/script>
+            </body></html>
+        `;
+
+        const win = window.open('', '_blank', 'width=400,height=300');
+        if (!win) {
+            mostrarToast('❌ Permita pop-ups para imprimir!', 'error');
+            return;
+        }
+
+        win.document.write(html);
+        win.document.close();
+
+        mostrarToast(`🖨️ Enviando ${etiquetas.length} etiqueta(s) para impressão...`, 'success');
+    }
+
+    // ================= UTILITÁRIOS =================
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m);
+    }
+
+    function mostrarToast(mensagem, tipo = 'info') {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        const icon = tipo === 'success' ? 'fa-check-circle' : tipo === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+        toast.innerHTML = `<i class="fas ${icon}"></i> ${mensagem}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // ================= INICIALIZAÇÃO =================
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('logoUrl').value = LOGO_PADRAO;
+        
+        const layoutSalvo = carregarLayoutSalvo();
+        if (layoutSalvo) {
+            document.getElementById('fontPedido').value = layoutSalvo.fontPedido || 26;
+            document.getElementById('fontPedidoValue').textContent = layoutSalvo.fontPedido || 26;
+            document.getElementById('fontCliente').value = layoutSalvo.fontCliente || 17;
+            document.getElementById('fontClienteValue').textContent = layoutSalvo.fontCliente || 17;
+            document.getElementById('fontAmbiente').value = layoutSalvo.fontAmbiente || 17;
+            document.getElementById('fontAmbienteValue').textContent = layoutSalvo.fontAmbiente || 17;
+            document.getElementById('fontDetalhes').value = layoutSalvo.fontDetalhes || 15;
+            document.getElementById('fontDetalhesValue').textContent = layoutSalvo.fontDetalhes || 15;
+            
+            aplicarOcultacaoCampos();
+        }
+        
+        atualizarPreview();
+        atualizarLista();
+
+        // 🔥 CORRIGIDO: os campos do painel "Personalizar Layout" (rótulos,
+        // ocultar campos, cores, ordem das linhas) só surtiam efeito depois
+        // de clicar em "Salvar Layout" — até lá, o "quadradinho" de
+        // pré-visualização ficava mostrando um estado desatualizado, e uma
+        // etiqueta adicionada nesse meio-tempo já saía com a mudança (porque
+        // adicionarEtiqueta() lê os campos ao vivo), só que sem o preview ter
+        // avisado. Agora qualquer alteração aqui atualiza o preview na hora.
+        const layoutFieldsEl = document.getElementById('layoutFields');
+        if (layoutFieldsEl) {
+            layoutFieldsEl.addEventListener('input', atualizarPreview);
+            layoutFieldsEl.addEventListener('change', atualizarPreview);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && document.getElementById('modalEdit').style.display === 'flex') {
+                e.preventDefault();
+                salvarEdicaoEtiqueta();
+            }
+            if (e.key === 'Escape' && document.getElementById('modalEdit').style.display === 'flex') {
+                fecharModalEdit();
+            }
+            if (e.key === 'Enter' && e.target.id === 'pedidoInput' && document.getElementById('modalEdit').style.display !== 'flex') {
+                e.preventDefault();
+                adicionarEtiqueta();
+            }
+        });
+    });
+	
+	// Verifica se a URL exige o modo somente leitura
+    document.addEventListener("DOMContentLoaded", () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('readonly') === 'true') {
+            document.body.classList.add('modo-leitura');
+            setTimeout(() => {
+                if(typeof mostrarToast === 'function') {
+                    mostrarToast('🔒 Modo Somente Leitura Ativado', 'info');
+                }
+            }, 500);
+        }
+    });
+
+	
+</script>
+
+</body>
+</html>

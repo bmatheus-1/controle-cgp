@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - Minha Empresa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #0F3B5C;
+            --primary-dark: #0A2A42;
+            --primary-light: #1a4d7a;
+            --primary-bg: #E8F0FE;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --text-white: #FFFFFF;
+            --bg-light: #F5F7FA;
+            --bg-white: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #2196F3;
+            --admin: #9C27B0;
+            --coordenador: #2563EB;
+            --user: #059669;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 28px;
+            background: var(--bg-white);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .admin-header-left h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-header-left h1 i {
+            color: var(--admin);
+        }
+
+        .admin-header-left .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .admin-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-voltar {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-voltar:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--primary-bg);
+            padding: 6px 16px 6px 10px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .admin-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .admin-user-avatar.admin { background: var(--admin); }
+        .admin-user-avatar.coordenador { background: var(--coordenador); }
+        .admin-user-avatar.user { background: var(--user); }
+
+        /* ===== BADGE ROLE ===== */
+        .badge-role {
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-role.admin { background: var(--admin); color: white; }
+        .badge-role.coordenador { background: var(--coordenador); color: white; }
+        .badge-role.user { background: var(--user); color: white; }
+
+        /* ===== GRID PRINCIPAL ===== */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* ===== CARDS ===== */
+        .admin-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .admin-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .admin-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .admin-card-header i {
+            font-size: 1.2rem;
+            color: var(--admin);
+            width: 28px;
+            text-align: center;
+        }
+
+        .admin-card-header h3 {
+            font-size: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .admin-card-header .badge-count {
+            background: var(--primary-bg);
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        /* ===== LISTA DE USUÁRIOS ===== */
+        .usuarios-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .usuario-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+            border-radius: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .usuario-item:hover {
+            background: var(--primary-bg);
+        }
+
+        .usuario-item:last-child {
+            border-bottom: none;
+        }
+
+        .usuario-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-avatar-mini {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .usuario-avatar-mini.admin { background: var(--admin); }
+        .usuario-avatar-mini.coordenador { background: var(--coordenador); }
+        .usuario-avatar-mini.user { background: var(--user); }
+        .usuario-avatar-mini.inativo { background: var(--text-light); }
+
+        .usuario-nome-detalhes {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .usuario-nome-detalhes .nome {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-nome-detalhes .email {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .usuario-acoes {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-acao {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background: var(--bg-light);
+        }
+
+        .btn-acao:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-acao.editar:hover {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        .btn-acao.senha:hover {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        .btn-acao.permissoes:hover {
+            background: #ede9fe;
+            color: var(--admin);
+        }
+
+        .btn-acao.excluir:hover {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .btn-acao:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== FORMULÁRIOS ===== */
+        .form-novo-usuario {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15, 59, 92, 0.1);
+            background: var(--bg-white);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-light);
+        }
+
+        .btn-form {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-form:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-form:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-form.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-form.primary:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-form.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-form.success:hover {
+            background: #059669;
+        }
+
+        .btn-form.warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-form.warning:hover {
+            background: #d97706;
+        }
+
+        .btn-form.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-form.danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-form.full-width {
+            width: 100%;
+        }
+
+        /* ===== PERMISSÕES ===== */
+        .permissoes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .permissao-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .permissao-item:hover {
+            background: var(--bg-white);
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .permissao-item label {
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .permissao-item label i {
+            font-size: 1rem;
+            color: var(--text-light);
+            width: 24px;
+            text-align: center;
+        }
+
+        .select-nivel-permissao {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--bg-white);
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .select-nivel-permissao:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1);
+        }
+
+
+        /* ===== FILAS DE PEDIDOS ===== */
+        .filas-box { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--border); }
+        .filas-box h4 { font-size: 0.9rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+        .filas-hint { font-size: 0.78rem; color: var(--text-light); margin: 0 0 8px; line-height: 1.45; }
+        .filas-grupo { font-size: 0.68rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text-light); margin: 14px 0 -4px; }
+        .fila-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+        .fila-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-light); border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; flex-wrap: wrap; transition: var(--transition); }
+        .fila-row:hover { background: var(--bg-white); border-color: var(--primary-light); box-shadow: var(--shadow-sm); }
+        .fila-row.inativa { opacity: .6; }
+        .fila-row .fila-ordem { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-size: .72rem; font-weight: 800; display: grid; place-items: center; flex: none; }
+        .fila-row input[type=text] { flex: 1 1 160px; min-width: 120px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-white); font-size: .85rem; font-weight: 600; outline: none; }
+        .fila-row input[type=text]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1); }
+        .fila-row .fila-uso { font-size: .72rem; color: var(--text-light); font-weight: 600; white-space: nowrap; }
+        .fila-mini { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-white); color: var(--text-light); cursor: pointer; display: grid; place-items: center; transition: var(--transition); }
+        .fila-mini:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+        .fila-mini:disabled { opacity: .35; cursor: not-allowed; }
+        .fila-mini.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+        .nota-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--bg-white); }
+        .nota-item .nota-topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .nota-item .nota-titulo { font-weight: 800; color: var(--text-dark); font-size: .9rem; }
+        .nota-item .nota-versao { background: var(--primary); color: #fff; border-radius: 50px; padding: 1px 9px; font-size: .68rem; font-weight: 800; }
+        .nota-item .nota-meta { font-size: .72rem; color: var(--text-light); margin-top: 2px; }
+        .nota-item .nota-msg { font-size: .8rem; color: var(--text-dark); margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .nota-item .nota-acoes { margin-left: auto; display: flex; gap: 6px; }
+        .nota-item .nota-acoes button { border: 1px solid var(--border); background: transparent; border-radius: 8px; padding: 4px 10px; font-size: .72rem; cursor: pointer; color: var(--text-light); }
+        .nota-item .nota-acoes button:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .nota-cientes { font-size: .72rem; color: var(--text-light); margin-top: 6px; }
+        #novaNotaMsg { flex: 1 1 100%; min-height: 110px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-white); font: inherit; font-size: .85rem; outline: none; resize: vertical; }
+        #novaNotaMsg:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1); }
+        .fila-nova { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border); }
+        .fila-nova input, .fila-nova select { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-white); font-size: .85rem; outline: none; }
+        .fila-nova input { flex: 1 1 200px; }
+        .fila-nova input:focus, .fila-nova select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1); }
+        .fila-acesso-total { font-size: .75rem; color: var(--text-light); font-weight: 600; }
+        .grupo-card { margin-top: 12px; padding: 14px; background: var(--bg-light); border: 1px solid var(--border); border-radius: 14px; transition: var(--transition); }
+        .grupo-card:hover { background: var(--bg-white); border-color: var(--primary-light); box-shadow: var(--shadow-sm); }
+        .grupo-card.inativo { opacity: .6; }
+        .grupo-topo { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .grupo-topo input[type=text] { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-white); font-size: .85rem; font-weight: 600; outline: none; min-width: 0; }
+        .grupo-topo input[type=text]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1); }
+        .grupo-topo .g-nome { flex: 2 1 180px; }
+        .grupo-topo .g-rotulo { flex: 1 1 120px; text-transform: uppercase; }
+        .grupo-filas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .grupo-filas label, .grupo-todas { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 50px; border: 1px solid var(--border); background: var(--bg-white); font-size: .74rem; font-weight: 700; color: var(--text-dark); cursor: pointer; transition: var(--transition); }
+        .grupo-filas label:hover, .grupo-todas:hover { border-color: var(--primary); }
+        .grupo-filas input, .grupo-todas input { accent-color: var(--primary); }
+        .grupo-membros { margin-top: 8px; font-size: .72rem; color: var(--text-light); }
+        .grupo-chk { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-light); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: var(--transition); }
+        .grupo-chk:hover { background: var(--bg-white); border-color: var(--primary-light); }
+        .grupo-chk input { width: 18px; height: 18px; accent-color: var(--primary); flex: none; }
+        .grupo-chk b { font-size: .85rem; color: var(--text-dark); }
+        .grupo-chk small { display: block; font-size: .7rem; color: var(--text-light); font-weight: 500; margin-top: 2px; }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-xl);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: slideUp 0.3s ease;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--warning); }
+        .toast.info { background: var(--info); }
+
+        .toast i {
+            font-size: 1.2rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-white);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header h3 i {
+            color: var(--admin);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        /* ===== LOADING ===== */
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .loading-spinner.show {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 1024px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 16px 20px;
+            }
+
+            .admin-header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .permissoes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-card {
+                padding: 16px;
+            }
+
+            .usuario-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .usuario-acoes {
+                justify-content: flex-end;
+            }
+        }
+
+        /* ===== SCROLL ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* ===== STATUS ===== */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-dot.ativo { background: var(--success); }
+        .status-dot.inativo { background: var(--danger); }
+
+        .text-muted {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .mt-8 { margin-top: 8px; }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+        .mb-8 { margin-bottom: 8px; }
+        .mb-12 { margin-bottom: 12px; }
+        .gap-8 { gap: 8px; }
+        .flex { display: flex; }
+        .flex-center { display: flex; align-items: center; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .gap-4 { gap: 4px; }
+        .gap-8 { gap: 8px; }
+        .gap-12 { gap: 12px; }
+        .gap-16 { gap: 16px; }
+        .w-full { width: 100%; }
+
+        .coordenador-info {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            color: #1e40af;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .coordenador-info i {
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 480px) {
+            .admin-header-left h1 {
+                font-size: 1.1rem;
+            }
+            .admin-header-left .subtitle {
+                font-size: 0.7rem;
+            }
+            .btn-voltar {
+                font-size: 0.75rem;
+                padding: 8px 14px;
+            }
+        }
+
+        /* ===== Abas do painel ===== */
+        .admin-abas { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; padding: 6px; background: var(--bg-white); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); }
+        .admin-aba { border: 0; background: transparent; color: var(--text-light); font: inherit; font-weight: 700; font-size: 0.85rem; padding: 10px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; transition: var(--transition); }
+        .admin-aba:hover { background: var(--bg-light); color: var(--text-dark); }
+        .admin-aba.ativa { background: var(--primary); color: var(--text-white); }
+        .aba-oculta { display: none !important; }
+        .admin-grid.aba-unica { grid-template-columns: 1fr; }
+        .sub-abas { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; border-bottom: 1px solid var(--border); }
+        .sub-aba { border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 0.82rem; color: var(--text-light); padding: 8px 14px; border-bottom: 3px solid transparent; cursor: pointer; margin-bottom: -1px; }
+        .sub-aba:hover { color: var(--text-dark); }
+        .sub-aba.ativa { color: var(--primary); border-bottom-color: var(--primary); }
+        .g-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+        .g-stat { background: var(--bg-light); border-radius: 12px; padding: 12px; }
+        .g-det-linha { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 0.8rem; }
+        .g-det-btn { border: 1px solid var(--primary); background: transparent; color: var(--primary); border-radius: 50px; padding: 2px 12px; font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .g-det-btn:hover { background: var(--primary); color: #fff; }
+        .g-det-corpo { margin: 4px 0 10px 10px; padding: 8px 10px; background: var(--bg-light); border-radius: 8px; max-height: 280px; overflow: auto; }
+        .g-det-corpo .g-det-dica { font-size: 0.72rem; color: var(--text-light); margin-bottom: 6px; font-style: italic; }
+        .g-det-corpo div.g-it { font-size: 0.78rem; padding: 2px 0; }
+        .g-resumo-lista { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--bg-light); font-size: 0.82rem; line-height: 1.55; }
+        .g-log-item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+        .g-log-cab { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .g-tag { display: inline-block; border-radius: 50px; padding: 1px 9px; font-size: 0.68rem; font-weight: 700; background: var(--bg-light); color: var(--text-dark); border: 1px solid var(--border); }
+        .g-tag.grava { background: #d6f5e3; color: #0d5c31; border-color: #a7e3bf; }
+        .g-tag.aviso { background: #fff4d6; color: #7a5a00; border-color: #f2d98a; }
+        .g-tag.erro { background: #fde4e4; color: #8e1c1c; border-color: #f3b3b3; }
+        .g-log-det { margin-top: 8px; }
+        .g-stat b { display: block; font-size: 1.5rem; color: var(--primary); line-height: 1.1; }
+        .g-stat span { font-size: 0.72rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+
+        <!-- ===== HEADER ===== -->
+        <header class="admin-header">
+            <div class="admin-header-left">
+                <h1>
+                    <i class="fas fa-crown"></i>
+                    Painel Administrativo
+                    <span class="subtitle">• Gestão de Usuários e Permissões</span>
+                </h1>
+            </div>
+            <div class="admin-header-right">
+                <div class="admin-user">
+                    <div class="admin-user-avatar" id="adminUserAvatar">M</div>
+                    <span id="adminUserName">ADMIN</span>
+                    <span class="badge-role" id="adminUserRole">ADMIN</span>
+                </div>
+                <button class="btn-voltar" onclick="voltarHub()">
+                    <i class="fas fa-arrow-left"></i>
+                    Voltar ao Hub
+                </button>
+            </div>
+        </header>
+
+        <!-- ===== ABAS ===== -->
+        <nav class="admin-abas" id="adminAbas" aria-label="Seções do painel"></nav>
+
+        <!-- ===== GRID ===== -->
+        <div class="admin-grid">
+
+            <!-- ===== CARD: USUÁRIOS ===== -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <i class="fas fa-users"></i>
+                    <h3>Usuários do Sistema</h3>
+                    <span class="badge-count" id="totalUsuarios">0</span>
+                </div>
+                <div class="usuarios-list" id="listaUsuarios">
+                    <div style="text-align:center;padding:40px;color:var(--text-light);">
+                        <i class="fas fa-spinner fa-spin"></i> Carregando...
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CARD: NOVO USUÁRIO ===== -->
+            <div class="admin-card" id="cardNovoUsuario">
+                <div class="admin-card-header">
+                    <i class="fas fa-user-plus"></i>
+                    <h3>Adicionar Novo Usuário</h3>
+                </div>
+                <form class="form-novo-usuario" id="formNovoUsuario">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nome do Usuário</label>
+                            <input type="text" id="novoNome" placeholder="Ex: JOAO" style="text-transform:uppercase;" required>
+                        </div>
+                        <div class="form-group">
+                            <label>E-mail</label>
+                            <input type="email" id="novoEmail" placeholder="joao@email.com" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Senha</label>
+                            <input type="text" id="novaSenha" placeholder="Digite a senha" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Função</label>
+                            <select id="novoRole">
+                                <option value="user">Usuário</option>
+                                <option value="coordenador">Coordenador</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-form primary full-width">
+                        <i class="fas fa-plus"></i>
+                        Adicionar Usuário
+                        <span class="loading-spinner" id="loadingNovo"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- ===== CARD: PERMISSÕES ===== -->
+            <div class="admin-card" id="cardPermissoes">
+                <div class="admin-card-header">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Permissões por Usuário</h3>
+                    <span class="badge-count" id="permissoesRoleBadge"></span>
+                </div>
+                <div class="form-group">
+                    <label>Selecione o Usuário</label>
+                    <select id="selectPermissaoUsuario">
+                        <option value="">-- Selecione --</option>
+                    </select>
+                </div>
+                <div id="areaPermissoes" style="display:none;">
+                    <div id="permissoesInfo" style="margin: 12px 0;"></div>
+                    <div class="permissoes-grid" id="permissoesGrid">
+                        <!-- Gerado via JavaScript -->
+                    </div>
+                    <div class="filas-box" id="filasPermBox" style="display:none;">
+                        <h4><i class="fas fa-people-group"></i> Grupos de pedidos <small style="font-weight:600;color:var(--text-light)">(Gerenciar Pedidos)</small></h4>
+                        <p class="filas-hint">Todos enxergam todos os pedidos. O <b>grupo</b> do usuário define em quais filas ele pode mexer: quem não está em nenhum grupo só visualiza.</p>
+                        <div id="filasPermLista" class="permissoes-grid" style="grid-template-columns:1fr;"></div>
+                    </div>
+                    <button class="btn-form success full-width mt-12" id="btnSalvarPermissoes">
+                        <i class="fas fa-save"></i>
+                        Salvar Permissões
+                        <span class="loading-spinner" id="loadingPermissoes"></span>
+                    </button>
+                </div>
+                <div id="semUsuarioPermissoes" style="text-align:center;padding:30px;color:var(--text-light);">
+                    <i class="fas fa-user-cog" style="font-size:2rem;display:block;margin-bottom:12px;"></i>
+                    Selecione um usuário acima para gerenciar as permissões.
+                </div>
+            </div>
+
+            <!-- ===== CARD: FILAS DE PEDIDOS ===== -->
+            <div class="admin-card" id="cardFilas">
+                <div class="admin-card-header">
+                    <i class="fas fa-route"></i>
+                    <h3>Filas de Pedidos</h3>
+                    <span class="badge-count" id="filasBadge"></span>
+                </div>
+                <p class="filas-hint">A <b>esteira</b> é a sequência pela qual todo pedido passa (o pedido novo sempre entra na primeira). As <b>sub-filas</b> são etapas paralelas, como a instalação pela loja, com responsável próprio. Quem pode mexer em cada fila é definido em <b>Permissões por Usuário</b>.</p>
+                <div id="filasLista"><div style="text-align:center;padding:20px;color:var(--text-light);">Carregando filas...</div></div>
+                <div class="fila-nova">
+                    <input type="text" id="novaFilaNome" maxlength="60" placeholder="Nome da nova fila (ex.: Expedição)">
+                    <select id="novaFilaTipo">
+                        <option value="principal">Esteira (etapa do pedido)</option>
+                        <option value="sub">Sub-fila (etapa paralela)</option>
+                    </select>
+                    <button type="button" class="btn-form primary" id="btnCriarFila"><i class="fas fa-plus"></i> Criar fila</button>
+                </div>
+
+                <div class="filas-box">
+                    <h4><i class="fas fa-people-group"></i> Grupos de permissão</h4>
+                    <p class="filas-hint">Cada grupo diz em quais filas seus membros podem mexer. Marque <b>Todas as filas</b> para o grupo da CGP. Um grupo que cuida de uma <b>sub-fila</b> (ex.: Instalação pela loja) só age enquanto o pedido está nela: dá o <b>INSTALAÇÃO OK</b> e escolhe para qual fila ele segue. O <b>rótulo</b> aparece na coluna Administrador. Para colocar usuários nos grupos, use <b>Permissões por Usuário</b>.</p>
+                    <div id="gruposLista"></div>
+                    <div class="fila-nova">
+                        <input type="text" id="novoGrupoNome" maxlength="80" placeholder="Nome do grupo (ex.: Grupo Expedição)">
+                        <input type="text" id="novoGrupoRotulo" maxlength="40" placeholder="Rótulo (ex.: EXPEDIÇÃO)" style="flex:0 1 180px;text-transform:uppercase;">
+                        <button type="button" class="btn-form primary" id="btnCriarGrupo"><i class="fas fa-plus"></i> Criar grupo</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CARD: NOTAS DE ATUALIZAÇÃO ===== -->
+            <div class="admin-card" id="cardNotas">
+                <div class="admin-card-header">
+                    <i class="fas fa-bullhorn"></i>
+                    <h3>Notas de Atualização</h3>
+                    <span class="badge-count" id="notasBadge"></span>
+                </div>
+                <p class="filas-hint">Ao publicar, <b>todo usuário logado no sistema</b> recebe um pop-up com a nota e precisa clicar em <b>Ciente</b>. A nota também fica no sininho. Escreva uma melhoria por linha.</p>
+                <div class="fila-nova" style="margin-top:0;padding-top:0;border-top:0;">
+                    <input type="text" id="novaNotaTitulo" maxlength="160" placeholder="Título (ex.: Busca por vários pedidos)">
+                    <input type="text" id="novaNotaVersao" maxlength="40" placeholder="Versão/data (opcional)" style="flex:0 1 170px;">
+                    <textarea id="novaNotaMsg" placeholder="O que mudou? Ex.:&#10;• Agora dá para filtrar vários IDs de uma vez&#10;• Corrigido o aviso das sub-filas"></textarea>
+                    <button type="button" class="btn-form primary" id="btnPublicarNota"><i class="fas fa-paper-plane"></i> Publicar nota</button>
+                </div>
+                <div id="notasLista"><div style="text-align:center;padding:20px;color:var(--text-light);">Carregando notas...</div></div>
+            </div>
+
+            <!-- ===== CARD: SINCRONIZAÇÃO COM O SITE-GRALHA ===== -->
+            <div class="admin-card" id="cardGralha">
+                <div class="admin-card-header">
+                    <i class="fas fa-rotate"></i>
+                    <h3>Sincronização com o site-gralha</h3>
+                    <span class="badge-count" id="gralhaBadge"></span>
+                </div>
+                <p class="filas-hint">O site-gralha vale como <b>validador</b> do CGP. No <b>manual</b>, o CGP só compara e mostra as diferenças. No <b>automático</b>, quando o site-gralha mostra que o pedido foi para a marcenaria ou ficou pronto, o CGP muda o status sozinho (Expedição → Produzindo → Concluído, com a vaga e o responsável lidos do card), completa a vaga dos concluídos que ficaram sem ela e conclui o rastreio do cliente quando o pedido é entregue. O sininho acompanha. Voltar ao manual não desfaz o que já foi movido.</p>
+
+                <div class="sub-abas" id="gralhaSubAbas"></div>
+
+                <div data-gsub="conferencia" id="gralhaModoBox" style="padding:10px 12px;border-radius:8px;font-weight:700;font-size:.85rem;background:var(--border);color:var(--text-dark);">Carregando...</div>
+                <p class="filas-hint" data-gsub="conferencia" id="gralhaDetalhe" style="margin-top:8px;"></p>
+                <div class="fila-nova" data-gsub="conferencia" style="margin-top:4px;padding-top:12px;">
+                    <button type="button" class="btn-form success" id="btnGralhaAuto" style="display:none;"><i class="fas fa-bolt"></i> Ativar modo AUTOMÁTICO</button>
+                    <button type="button" class="btn-form danger" id="btnGralhaManual" style="display:none;"><i class="fas fa-rotate-left"></i> Voltar ao MANUAL</button>
+                    <button type="button" class="btn-form primary" id="btnGralhaConferir"><i class="fas fa-magnifying-glass"></i> Conferir agora (não grava)</button>
+                    <button type="button" class="btn-form warning" id="btnGralhaSincronizar" style="display:none;"><i class="fas fa-rotate"></i> Sincronizar e aplicar (grava)</button>
+                </div>
+                <div data-gsub="conferencia" id="gralhaResultado"></div>
+
+                <div class="filas-box" data-gsub="conta">
+                    <h4><i class="fas fa-window-restore"></i> Entrar pelo site-gralha (tela do HUB)</h4>
+                    <p class="filas-hint">Entre com a <b>sua própria conta</b> do site-gralha na janela que o botão abaixo abre (não precisa criar outra). O <b>Conferir</b> e o <b>Sincronizar</b> consultam o site-gralha <b>pelo seu navegador</b>, com essa sessão já aberta: o token não é enviado ao servidor. Isso precisa do script <code>gralha_token_envio.user.js</code> (Tampermonkey), que só faz consultas de leitura ao site-gralha a pedido desta página. A sessão fica salva no navegador. Deixe a janela do site-gralha aberta enquanto usa o Conferir (pode minimizar).</p>
+                    
+<label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:.85rem;margin:6px 0;"><input type="checkbox" id="gralhaAutoBox"> Atualizar nos horários agendados e APLICAR no CGP (precisa desta página e da janela do site-gralha abertas)</label>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px;">
+                        <input type="time" id="gralhaHorarioNovo" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;">
+                        <button type="button" class="btn-form primary" id="gralhaHorarioAdd">+ Adicionar horário</button>
+                        <span id="gralhaHorarios" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+                    </div>
+                    <p class="filas-hint" id="gralhaAutoInfo" style="margin:0 0 8px;">Desligado.</p>
+                    <div id="gralhaIframeStatus" style="padding:8px 12px;border-radius:8px;font-weight:700;font-size:.82rem;background:var(--border);color:var(--text-dark);margin-bottom:8px;">Aguardando login no site-gralha...</div>
+                    <div class="fila-nova" style="margin-top:12px;padding-top:12px;">
+                        <button type="button" class="btn-form" id="btnGralhaJanela" style="background:var(--border);color:var(--text-dark);"><i class="fas fa-up-right-from-square"></i> Abrir o site-gralha (janela)</button>
+                    </div>
+                </div>
+
+                <div class="filas-box" data-gsub="conta">
+                    <h4><i class="fas fa-user-lock"></i> Conta de acesso ao site-gralha (reserva)</h4>
+                    <p class="filas-hint">É a conta que o servidor usa para consultar o site-gralha. O ideal é uma conta só de <b>leitura</b>. A senha fica guardada <b>criptografada</b> no servidor e nunca volta para esta tela. Para trocar, é só digitar de novo.</p>
+                    <div class="form-group">
+                        <label>Chave de integração do site-gralha (recomendado)</label>
+                        <input type="password" id="gralhaChaveApi" maxlength="300" autocomplete="new-password" placeholder="Cole a chave criada no site-gralha">
+                        <p class="filas-hint" style="margin-top:6px;" id="gralhaChaveApiInfo">O site-gralha bloqueia login de automação. A chave de integração (criada por um administrador do site) deixa o servidor consultar os pedidos sem login, sem cookie e sem derrubar a sua sessão. Quando houver chave, ela vale no lugar de usuário e senha. Fica guardada criptografada.</p>
+                        <button type="button" class="btn-form danger" id="btnGralhaRemoverChave" style="display:none;margin-top:6px;"><i class="fas fa-trash"></i> Remover chave</button>
+                    </div>
+                    <div class="form-group mt-12">
+                        <label>Usuário do site-gralha</label>
+                        <input type="text" id="gralhaUsuario" maxlength="80" placeholder="nome.sobrenome" autocomplete="off">
+                    </div>
+                    <div class="form-group mt-12">
+                        <label>Senha</label>
+                        <input type="password" id="gralhaSenha" maxlength="200" autocomplete="new-password" placeholder="Digite para definir ou trocar">
+                    </div>
+                    <div class="form-group mt-12">
+                        <label>Trava de lote (máximo de pedidos movidos de uma vez)</label>
+                        <input type="number" id="gralhaLimite" min="0" max="200" value="25">
+                    </div>
+                    <div class="form-group mt-12">
+                        <label>Conferir o rastreio dos clientes a cada (minutos)</label>
+                        <input type="number" id="gralhaIntervalo" min="0" max="9999999999999999999999999999999999999999999999999999999999999999999" value="1">
+                        <p class="filas-hint" style="margin-top:6px;">Cada conferência consulta o site-gralha uma vez por rastreio aberto. 1 minuto deixa o cliente quase em tempo real; se o site-gralha ficar lento, aumente.</p>
+                    </div>
+                    <div class="fila-nova" style="margin-top:12px;padding-top:12px;">
+                        <button type="button" class="btn-form primary" id="btnGralhaSalvar"><i class="fas fa-floppy-disk"></i> Salvar conta</button>
+                        <button type="button" class="btn-form" id="btnGralhaTestar" style="background:var(--border);color:var(--text-dark);"><i class="fas fa-plug"></i> Testar login</button>
+                    </div>
+                </div>
+
+                <div data-gsub="log">
+                    <p class="filas-hint">Cada atualização com o site-gralha fica registrada aqui: a <b>automática pelo navegador</b> (horários agendados), o <b>Conferir agora</b>, o <b>Sincronizar e aplicar</b> e o <b>agendamento (cron)</b> do servidor (este só quando alguma coisa aconteceu). Toque em <b>Detalhar</b> para ver, caso a caso, o que foi encontrado e o que foi alterado. Guarda os últimos 60 dias.</p>
+                    <div class="fila-nova" style="margin-top:0;padding-top:0;border-top:0;">
+                        <button type="button" class="btn-form primary" id="btnGralhaLogAtualizar"><i class="fas fa-rotate"></i> Atualizar lista</button>
+                    </div>
+                    <div id="gralhaLogLista"><p class="filas-hint">Carregando...</p></div>
+                </div>
+
+                <div class="filas-box" data-gsub="agenda">
+                    <h4><i class="fas fa-clock"></i> Rodar sozinho (agendamento)</h4>
+                    <p class="filas-hint">O modo automático só age quando alguém chama o endereço abaixo. Agende no cron da hospedagem (ou num serviço como cron-job.org) a cada 1 a 5 minutos. <b>Não compartilhe este endereço</b>: quem tem a chave consegue disparar a conferência.</p>
+                    <div class="fila-nova" style="margin-top:0;padding-top:0;border-top:0;">
+                        <input type="text" id="gralhaUrlCron" readonly placeholder="Gere uma chave para ver o endereço">
+                        <button type="button" class="btn-form primary" id="btnGralhaCopiar"><i class="fas fa-copy"></i> Copiar</button>
+                        <button type="button" class="btn-form warning" id="btnGralhaChave"><i class="fas fa-key"></i> Gerar nova chave</button>
+                    </div>
+                </div>
+
+                <div class="filas-box" data-gsub="mensagens">
+                    <h4><i class="fas fa-comment-dots"></i> Mensagens automáticas ao cliente</h4>
+                    <p class="filas-hint">Quando o pedido muda de etapa no site-gralha, o rastreio do cliente recebe a mensagem abaixo, dentro da etapa em que ele está. Cada mensagem é enviada <b>uma única vez por pedido</b>. Deixe um texto em <b>branco</b> para não avisar naquela etapa. Evite datas e nomes internos. "Separando" e "Marcenaria" já aparecem sozinhos no rastreio, por isso não têm mensagem aqui.</p>
+                    <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:.9rem;margin:12px 0;cursor:pointer;">
+                        <input type="checkbox" id="gralhaMsgLigado" style="width:auto;"> Enviar mensagens automáticas ao cliente
+                    </label>
+                    <div id="gralhaMsgCampos"></div>
+                    <div class="fila-nova" style="margin-top:12px;padding-top:12px;">
+                        <button type="button" class="btn-form success" id="btnGralhaMsgSalvar"><i class="fas fa-floppy-disk"></i> Salvar mensagens</button>
+                    </div>
+                    <p class="filas-hint" style="margin-top:8px;">As mensagens só são enviadas com o interruptor ligado <b>e</b> no modo AUTOMÁTICO. Em "Modo e conferência", o <b>Conferir agora</b> mostra quais seriam enviadas, mesmo com o interruptor desligado.</p>
+                </div>
+            </div>
+
+            <!-- ===== CARD: SENHAS ===== -->
+            <div class="admin-card" id="cardSenha">
+                <div class="admin-card-header">
+                    <i class="fas fa-key"></i>
+                    <h3>Alterar Senha</h3>
+                </div>
+                <div class="form-group">
+                    <label>Selecione o Usuário</label>
+                    <select id="selectSenhaUsuario">
+                        <option value="">-- Selecione --</option>
+                    </select>
+                </div>
+                <div class="form-group mt-12">
+                    <label>Nova Senha</label>
+                    <input type="text" id="novaSenhaInput" placeholder="Digite a nova senha">
+                </div>
+                <button class="btn-form warning full-width mt-12" id="btnAlterarSenha">
+                    <i class="fas fa-key"></i>
+                    Alterar Senha
+                    <span class="loading-spinner" id="loadingSenha"></span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" id="toastIcon"></i>
+        <span id="toastMessage">Mensagem</span>
+    </div>
+
+    <!-- ===== MODAL CONFIRMAR ===== -->
+    <div class="modal-overlay" id="modalConfirmar">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle" style="color:var(--warning);"></i> Confirmar Ação</h3>
+                <button class="modal-close" onclick="fecharModal()">&times;</button>
+            </div>
+            <p id="modalMensagem" style="margin-bottom:20px;color:var(--text-dark);"></p>
+            <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;">
+                <button class="btn-form" style="background:var(--border);color:var(--text-dark);" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-form danger" id="modalConfirmarBtn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL EDITAR ===== -->
+    <div class="modal-overlay" id="modalEditar">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit"></i> Editar Usuário</h3>
+                <button class="modal-close" onclick="fecharModalEditar()">&times;</button>
+            </div>
+            <form id="formEditarUsuario">
+                <input type="hidden" id="editUsuarioId">
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="editNome" style="text-transform:uppercase;" required>
+                </div>
+                <div class="form-group mt-12">
+                    <label>E-mail</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group mt-12">
+                    <label>Função</label>
+                    <select id="editRole">
+                        <option value="user">Usuário</option>
+                        <option value="coordenador">Coordenador</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                <div class="form-group mt-12">
+                    <label>Status</label>
+                    <select id="editStatus">
+                        <option value="1">Ativo</option>
+                        <option value="0">Inativo</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-form primary full-width mt-16">
+                    <i class="fas fa-save"></i>
+                    Salvar Alterações
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    // ============================================================
+    // 🔇 SILENCIAR TODOS OS CONSOLE.LOG
+    // ============================================================
+    const SILENCIAR_LOG = true;
+
+    if (SILENCIAR_LOG) {
+        console.log = function() {};
+        console.info = function() {};
+    }
+
+    // ============================================================
+    // 🔐 VERIFICAÇÃO DE LOGIN E PERMISSÕES - VIA API
+    // ============================================================
+    
+    (function verificarAcesso() {
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+        const role = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+        if (!logado || logado !== 'true' || !usuario) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const paginaAtual = window.location.pathname.split('/').pop() || '';
+        let moduloAtual = '';
+
+        const mapaModulos = {
+            'tarefas.html': 'tarefas',
+            'controle_pendencias.html': 'controle_pendencias',
+            'controle_terceiros.html': 'controle_terceiros',
+            'controle_compras.html': 'controle_compras',
+            'controle_fechaduras.html': 'controle_fechaduras',
+            'producao.html': 'producao',
+            'etiqueta.html': 'etiquetas',
+            'admin.html': 'admin',
+            'farol_cgp.html': 'farol_cgp',
+            'produtividade.html': 'produtividade',
+            'chamado.html': 'posvenda', // sistema de chamados / sugestões
+            'mapaproducao.html': 'mapaproducao'
+        };
+
+        moduloAtual = mapaModulos[paginaAtual] || '';
+
+        if (usuario === 'ADMIN') {
+            return;
+        }
+
+        async function verificarPermissao() {
+            try {
+                const response = await fetch(`api/api.php?route=usuarios/${encodeURIComponent(usuario)}`);
+                const data = await response.json();
+
+                if (!data || data.error) {
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const permResponse = await fetch(`api/api.php?route=permissoes/${data.id}`);
+                const permData = await permResponse.json();
+
+                const permissoesMap = {};
+                if (permData && !permData.error) {
+                    permData.forEach(p => {
+                        // 1 = Ativo, 0 = Inativo/Bloqueado
+                        permissoesMap[p.modulo] = parseInt(p.ativo) === 1;
+                    });
+                }
+
+                if (!moduloAtual) {
+                    return;
+                }
+
+                const temAcesso = permissoesMap[moduloAtual] === true;
+
+                if (!temAcesso) {
+                    alert('🚫 Acesso Negado! Você não tem permissão para entrar nesta página. Retornando para o início...');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+            } catch (err) {
+                window.location.href = 'hub.html';
+            }
+        }
+
+        verificarPermissao();
+    })();
+
+    // ============================================================
+    // CONFIGURAÇÃO DA API ADMIN
+    // ============================================================
+    const API_URL = 'api/api_admin_proxy.php';
+
+    // ============================================================
+    // FUNÇÃO PARA CHAMAR A API ADMIN (COM PREFIXO AUTOMÁTICO)
+    // ============================================================
+    async function apiRequest(rota, method = 'GET', data = null) {
+        const url = new URL(API_URL, location.href);
+        
+        if (!rota.startsWith('admin/')) {
+            rota = 'admin/' + rota;
+        }
+        
+        url.searchParams.set('route', rota);
+        
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        };
+        
+        if (USUARIO_ATUAL) {
+            headers['X-Usuario'] = USUARIO_ATUAL;
+        }
+        
+        const options = {
+            method: method,
+            headers: headers
+        };
+        
+        if (method !== 'GET' && data) {
+            options.body = JSON.stringify(data);
+        } else if (method === 'GET' && data) {
+            Object.keys(data).forEach(key => {
+                if (data[key] !== null && data[key] !== undefined) {
+                    url.searchParams.set(key, data[key]);
+                }
+            });
+        }
+        
+        try {
+            const response = await fetch(url.toString(), options);
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+            
+            return await response.json();
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    // ============================================================
+    // VARIÁVEIS GLOBAIS
+    // ============================================================
+    const USUARIO_ATUAL = sessionStorage.getItem('USUARIO_ATUAL') || 'ADMIN';
+    const USUARIO_ROLE = sessionStorage.getItem('USUARIO_ROLE') || 'admin';
+    let usuarios = [];
+    let permissoesCache = {};
+
+    // ============================================================
+    // HIERARQUIA DE PERMISSÕES
+    // ============================================================
+    const ROLE_HIERARCHY = {
+        admin: 3,
+        coordenador: 2,
+        user: 1
+    };
+
+    function podeEditarUsuario(usuarioAlvo) {
+        const nivelLogado = ROLE_HIERARCHY[USUARIO_ROLE] || 0;
+        const nivelAlvo = ROLE_HIERARCHY[usuarioAlvo.role] || 0;
+        
+        if (USUARIO_ROLE === 'admin') return true;
+        if (USUARIO_ROLE === 'coordenador' && usuarioAlvo.role === 'admin') return false;
+        if (USUARIO_ROLE === 'coordenador' && nivelAlvo <= nivelLogado) return true;
+        if (USUARIO_ROLE === 'user') return false;
+        return false;
+    }
+
+    function podeCriarUsuario(roleAlvo) {
+        const nivelLogado = ROLE_HIERARCHY[USUARIO_ROLE] || 0;
+        const nivelAlvo = ROLE_HIERARCHY[roleAlvo] || 0;
+        
+        if (USUARIO_ROLE === 'admin') return true;
+        if (USUARIO_ROLE === 'coordenador' && nivelAlvo <= nivelLogado) return true;
+        return false;
+    }
+
+    function podeVerPermissoes(usuarioAlvo) {
+        const nivelLogado = ROLE_HIERARCHY[USUARIO_ROLE] || 0;
+        const nivelAlvo = ROLE_HIERARCHY[usuarioAlvo.role] || 0;
+        
+        if (USUARIO_ROLE === 'admin') return true;
+        if (USUARIO_ROLE === 'coordenador' && usuarioAlvo.role !== 'admin') return true;
+        return false;
+    }
+
+    // ============================================================
+    // VERIFICAÇÃO DE ADMIN/COORDENADOR
+    // ============================================================
+    function verificarAcessoAdmin() {
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const role = sessionStorage.getItem('USUARIO_ROLE');
+
+        if (logado !== 'true') {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        if (role !== 'admin' && role !== 'coordenador') {
+            alert('⚠️ Acesso negado! Apenas administradores e coordenadores podem acessar esta página.');
+            window.location.href = 'hub.html';
+            return false;
+        }
+
+        const avatar = document.getElementById('adminUserAvatar');
+        const nomeEl = document.getElementById('adminUserName');
+        const roleEl = document.getElementById('adminUserRole');
+        
+        nomeEl.textContent = USUARIO_ATUAL;
+        avatar.textContent = USUARIO_ATUAL.charAt(0);
+        avatar.className = `admin-user-avatar ${role}`;
+        roleEl.textContent = role.toUpperCase();
+        roleEl.className = `badge-role ${role}`;
+
+        return true;
+    }
+
+    // ============================================================
+    // FUNÇÕES DE TOAST
+    // ============================================================
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toastIcon');
+        const toastMessage = document.getElementById('toastMessage');
+
+        toast.className = 'toast show ' + type;
+        toastIcon.className = type === 'success' ? 'fas fa-check-circle' :
+                             type === 'error' ? 'fas fa-exclamation-circle' :
+                             type === 'warning' ? 'fas fa-exclamation-triangle' :
+                             'fas fa-info-circle';
+        toastMessage.textContent = message;
+
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 4000);
+    }
+
+    // ============================================================
+    // MODAIS
+    // ============================================================
+    let modalCallback = null;
+
+    function abrirModal(mensagem, callback) {
+        document.getElementById('modalMensagem').textContent = mensagem;
+        document.getElementById('modalConfirmar').classList.add('show');
+        modalCallback = callback;
+    }
+
+    function fecharModal() {
+        document.getElementById('modalConfirmar').classList.remove('show');
+        modalCallback = null;
+    }
+
+    document.getElementById('modalConfirmarBtn').addEventListener('click', function() {
+        if (modalCallback) {
+            modalCallback();
+            fecharModal();
+        }
+    });
+
+    function abrirModalEditar(usuario) {
+        if (!podeEditarUsuario(usuario)) {
+            showToast('❌ Você não tem permissão para editar este usuário!', 'error');
+            return;
+        }
+
+        document.getElementById('editUsuarioId').value = usuario.id;
+        document.getElementById('editNome').value = usuario.nome;
+        document.getElementById('editEmail').value = usuario.email || '';
+        document.getElementById('editRole').value = usuario.role || 'user';
+        document.getElementById('editStatus').value = usuario.ativo !== false ? '1' : '0';
+        
+        if (USUARIO_ROLE === 'coordenador') {
+            const select = document.getElementById('editRole');
+            select.innerHTML = `
+                <option value="user">Usuário</option>
+                <option value="coordenador">Coordenador</option>
+            `;
+            if (usuario.role === 'admin') {
+                showToast('⚠️ Coordenadores não podem editar administradores!', 'warning');
+                return;
+            }
+        } else {
+            const select = document.getElementById('editRole');
+            select.innerHTML = `
+                <option value="user">Usuário</option>
+                <option value="coordenador">Coordenador</option>
+                <option value="admin">Administrador</option>
+            `;
+        }
+        
+        document.getElementById('modalEditar').classList.add('show');
+    }
+
+    function fecharModalEditar() {
+        document.getElementById('modalEditar').classList.remove('show');
+    }
+
+    // ============================================================
+    // CARREGAR USUÁRIOS VIA API ADMIN
+    // ============================================================
+    async function carregarUsuarios() {
+        try {
+            const data = await apiRequest('usuarios', 'GET');
+            usuarios = data || [];
+            document.getElementById('totalUsuarios').textContent = usuarios.length;
+            renderizarListaUsuarios();
+            atualizarSelects();
+            return usuarios;
+        } catch (error) {
+            showToast('Erro ao carregar usuários: ' + error.message, 'error');
+            return [];
+        }
+    }
+
+    // ============================================================
+    // RENDERIZAR LISTA DE USUÁRIOS
+    // ============================================================
+    function renderizarListaUsuarios() {
+        const container = document.getElementById('listaUsuarios');
+
+        if (usuarios.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center;padding:40px;color:var(--text-light);">
+                    <i class="fas fa-users" style="font-size:2rem;display:block;margin-bottom:12px;"></i>
+                    Nenhum usuário cadastrado.
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = usuarios.map(user => {
+            const isAdmin = user.role === 'admin';
+            const isCoordenador = user.role === 'coordenador';
+            const isUser = user.role === 'user';
+            const isAtivo = user.ativo !== false;
+            const avatarColor = isAdmin ? 'admin' : (isCoordenador ? 'coordenador' : (isAtivo ? 'user' : 'inativo'));
+            const initial = user.nome ? user.nome.charAt(0) : '?';
+            
+            const podeEditar = podeEditarUsuario(user);
+            const podeVerPerms = podeVerPermissoes(user);
+            const podeExcluir = user.nome !== 'ADMIN' && podeEditar;
+
+            return `
+                <div class="usuario-item">
+                    <div class="usuario-info">
+                        <div class="usuario-avatar-mini ${avatarColor}">
+                            ${initial}
+                        </div>
+                        <div class="usuario-nome-detalhes">
+                            <div class="nome">
+                                <span class="status-dot ${isAtivo ? 'ativo' : 'inativo'}"></span>
+                                ${user.nome}
+                                ${user.nome === 'ADMIN' ? ' 👑' : ''}
+                                <span class="badge-role ${user.role}">${user.role.toUpperCase()}</span>
+                            </div>
+                            <div class="email">${user.email || 'Sem e-mail'}</div>
+                        </div>
+                    </div>
+                    <div class="usuario-acoes">
+                        <button class="btn-acao editar" onclick="editarUsuario(${user.id})" ${!podeEditar ? 'disabled' : ''} title="${!podeEditar ? 'Sem permissão' : 'Editar'}">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="btn-acao permissoes" onclick="carregarPermissoes(${user.id})" ${!podeVerPerms ? 'disabled' : ''} title="${!podeVerPerms ? 'Sem permissão' : 'Permissões'}">
+                            <i class="fas fa-shield-alt"></i>
+                        </button>
+                        ${podeExcluir ? `
+                            <button class="btn-acao excluir" onclick="excluirUsuario(${user.id})" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ============================================================
+    // ATUALIZAR SELECTS
+    // ============================================================
+    function atualizarSelects() {
+        const selects = ['selectPermissaoUsuario', 'selectSenhaUsuario'];
+        selects.forEach(id => {
+            const select = document.getElementById(id);
+            if (!select) return;
+
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">-- Selecione --</option>';
+
+            usuarios.forEach(user => {
+                if (USUARIO_ROLE === 'coordenador' && user.role === 'admin' && user.nome !== 'ADMIN') return;
+                
+                const option = document.createElement('option');
+                option.value = user.id;
+                const roleLabel = user.role === 'admin' ? ' (Admin)' : 
+                                 user.role === 'coordenador' ? ' (Coord.)' : '';
+                option.textContent = user.nome + roleLabel;
+                select.appendChild(option);
+            });
+
+            if (currentValue) select.value = currentValue;
+        });
+    }
+
+    // ============================================================
+    // ADICIONAR USUÁRIO VIA API ADMIN
+    // ============================================================
+    document.getElementById('formNovoUsuario').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const nome = document.getElementById('novoNome').value.trim().toUpperCase();
+        const email = document.getElementById('novoEmail').value.trim();
+        const senha = document.getElementById('novaSenha').value.trim();
+        const role = document.getElementById('novoRole').value;
+
+        if (!nome || !email || !senha) {
+            showToast('Preencha todos os campos!', 'warning');
+            return;
+        }
+
+        if (!podeCriarUsuario(role)) {
+            showToast(`❌ Você não pode criar usuários com função "${role.toUpperCase()}"!`, 'error');
+            return;
+        }
+
+        const loading = document.getElementById('loadingNovo');
+        loading.classList.add('show');
+
+        try {
+            const existentes = await apiRequest('usuarios', 'GET');
+            const jaExiste = existentes.some(u => u.nome.toUpperCase() === nome);
+            
+            if (jaExiste) {
+                showToast(`Usuário "${nome}" já existe!`, 'error');
+                loading.classList.remove('show');
+                return;
+            }
+
+            const senhaHash = CryptoJS.MD5(senha).toString();
+
+            const result = await apiRequest('usuarios', 'POST', {
+                nome: nome,
+                email: email,
+                senha_hash: senhaHash,
+                role: role,
+                ativo: 1
+            });
+
+            if (result && result.error) {
+                throw new Error(result.error);
+            }
+
+            showToast(`✅ Usuário "${nome}" adicionado com sucesso!`, 'success');
+            document.getElementById('formNovoUsuario').reset();
+            await carregarUsuarios();
+
+        } catch (error) {
+            showToast('Erro ao adicionar usuário: ' + error.message, 'error');
+        } finally {
+            loading.classList.remove('show');
+        }
+    });
+
+    // ============================================================
+    // EDITAR USUÁRIO VIA API ADMIN
+    // ============================================================
+    function editarUsuario(id) {
+        const user = usuarios.find(u => u.id === id);
+        if (!user) {
+            showToast('Usuário não encontrado!', 'error');
+            return;
+        }
+        abrirModalEditar(user);
+    }
+
+    document.getElementById('formEditarUsuario').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const id = parseInt(document.getElementById('editUsuarioId').value);
+        const nome = document.getElementById('editNome').value.trim().toUpperCase();
+        const email = document.getElementById('editEmail').value.trim();
+        const role = document.getElementById('editRole').value;
+        const ativo = document.getElementById('editStatus').value === '1';
+
+        if (!nome || !email) {
+            showToast('Preencha todos os campos!', 'warning');
+            return;
+        }
+
+        const userAlvo = usuarios.find(u => u.id === id);
+        if (!podeEditarUsuario(userAlvo)) {
+            showToast('❌ Você não tem permissão para editar este usuário!', 'error');
+            return;
+        }
+
+        if (USUARIO_ROLE === 'coordenador' && role === 'admin') {
+            showToast('❌ Coordenadores não podem promover usuários a Administrador!', 'error');
+            return;
+        }
+
+        try {
+            const result = await apiRequest(`usuarios/${id}`, 'PUT', {
+                nome: nome,
+                email: email,
+                role: role,
+                ativo: ativo ? 1 : 0
+            });
+
+            if (result && result.error) {
+                throw new Error(result.error);
+            }
+
+            showToast(`✅ Usuário "${nome}" atualizado com sucesso!`, 'success');
+            fecharModalEditar();
+            await carregarUsuarios();
+
+        } catch (error) {
+            showToast('Erro ao editar usuário: ' + error.message, 'error');
+        }
+    });
+
+    // ============================================================
+    // EXCLUIR USUÁRIO VIA API ADMIN
+    // ============================================================
+    function excluirUsuario(id) {
+        const user = usuarios.find(u => u.id === id);
+        if (!user) return;
+
+        if (user.nome === 'ADMIN') {
+            showToast('❌ Não é possível excluir o usuário ADMIN!', 'error');
+            return;
+        }
+
+        if (!podeEditarUsuario(user)) {
+            showToast('❌ Você não tem permissão para excluir este usuário!', 'error');
+            return;
+        }
+
+        abrirModal(`Tem certeza que deseja excluir o usuário "${user.nome}"?\n\nEsta ação NÃO pode ser desfeita!`, async function() {
+            try {
+                const result = await apiRequest(`usuarios/${id}`, 'DELETE');
+
+                if (result && result.error) {
+                    throw new Error(result.error);
+                }
+
+                showToast(`✅ Usuário "${user.nome}" excluído com sucesso!`, 'success');
+                await carregarUsuarios();
+
+            } catch (error) {
+                showToast('Erro ao excluir usuário: ' + error.message, 'error');
+            }
+        });
+    }
+
+    // ============================================================
+    // ALTERAR SENHA VIA API ADMIN
+    // ============================================================
+    document.getElementById('btnAlterarSenha').addEventListener('click', async function() {
+        const userId = document.getElementById('selectSenhaUsuario').value;
+        const novaSenha = document.getElementById('novaSenhaInput').value.trim();
+
+        if (!userId) {
+            showToast('Selecione um usuário!', 'warning');
+            return;
+        }
+
+        if (!novaSenha || novaSenha.length < 4) {
+            showToast('A senha deve ter no mínimo 4 caracteres!', 'warning');
+            return;
+        }
+
+        const user = usuarios.find(u => u.id === parseInt(userId));
+        if (!user) return;
+
+        if (!podeEditarUsuario(user)) {
+            showToast('❌ Você não tem permissão para alterar a senha deste usuário!', 'error');
+            return;
+        }
+
+        const loading = document.getElementById('loadingSenha');
+        loading.classList.add('show');
+
+        try {
+            const senhaHash = CryptoJS.MD5(novaSenha).toString();
+
+            const result = await apiRequest(`usuarios/${userId}/senha`, 'PATCH', {
+                senha_hash: senhaHash
+            });
+
+            if (result && result.error) {
+                throw new Error(result.error);
+            }
+
+            showToast(`✅ Senha de "${user.nome}" alterada com sucesso!`, 'success');
+            document.getElementById('novaSenhaInput').value = '';
+
+        } catch (error) {
+            showToast('Erro ao alterar senha: ' + error.message, 'error');
+        } finally {
+            loading.classList.remove('show');
+        }
+    });
+
+    // ============================================================
+    // PERMISSÕES VIA API ADMIN
+    // ============================================================
+    // 🔥 SAC ADICIONADO AQUI TAMBÉM
+    const MODULOS = [
+        { id: 'dashboard', icon: 'fa-chart-pie', label: 'Dashboard' },
+        { id: 'farol_cgp', icon: 'fa-chart-bar', label: 'Farol CGP' },
+        { id: 'tarefas', icon: 'fa-tasks', label: 'Tarefas' },
+        { id: 'gerenciar_pedidos', icon: 'fa-boxes-stacked', label: 'Gerenciar Pedidos' },
+        { id: 'controle_pendencias', icon: 'fa-clipboard-list', label: 'Pendências' },
+        { id: 'producao', icon: 'fa-industry', label: 'Produção' },
+        { id: 'controle_terceiros', icon: 'fa-handshake', label: 'Terceiros' },
+        { id: 'controle_fechaduras', icon: 'fa-lock', label: 'Fechaduras' },
+        { id: 'controle_compras', icon: 'fa-shopping-cart', label: 'Compras' },
+        { id: 'etiquetas', icon: 'fa-tag', label: 'Etiquetas' },
+        { id: 'produtividade', icon: 'fa-gamepad', label: 'Produtividade' },
+        { id: 'posvenda', icon: 'fa-lightbulb', label: 'Chamados - Sugestões' },
+        { id: 'rastreio', icon: 'fa-box-open', label: 'Rastreio de Pedidos' },
+        { id: 'mapaproducao', icon: 'fa-file-invoice', label: 'Mapa de Produção' },
+        { id: 'marcenaria', icon: 'fa-hammer', label: 'Pedidos Marcenaria' },
+        { id: 'fretes', icon: 'fa-truck-fast', label: 'Fretes' },
+        { id: 'admin', icon: 'fa-crown', label: 'Admin' }
+    ];
+
+    let usuarioPermissoesSelecionado = null;
+
+    // ============================================================
+    // FILAS DE PEDIDOS (api_filas.php)
+    // ============================================================
+    const FILAS_API = 'api/api_filas.php';
+    let filasAdmin = [];
+
+    async function filasRequest(rota, method = 'GET', data = null, query = null) {
+        const url = new URL(FILAS_API, location.href);
+        url.searchParams.set('route', rota);
+        if (query) { Object.keys(query).forEach(k => url.searchParams.set(k, query[k])); }
+        const options = { method, headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO_ATUAL } };
+        if (data && method !== 'GET') { options.body = JSON.stringify(data); }
+        const response = await fetch(url.toString(), options);
+        const texto = await response.text();
+        let json = null;
+        try { json = texto ? JSON.parse(texto) : null; } catch (e) {}
+        if (!response.ok) { throw new Error((json && json.error) || ('HTTP ' + response.status)); }
+        if (json === null) { throw new Error('Resposta inválida do servidor de filas (o arquivo api_filas.php foi enviado?)'); }
+        return json;
+    }
+
+    function escFila(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    async function carregarFilasAdmin() {
+        try {
+            filasAdmin = await filasRequest('filas');
+            renderFilasAdmin();
+        } catch (e) {
+            document.getElementById('filasLista').innerHTML = '<div style="text-align:center;padding:20px;color:var(--danger);font-size:.85rem;">❌ ' + escFila(e.message) + '</div>';
+        }
+    }
+
+    function linhaFilaHTML(f, pos, total) {
+        const ativa = parseInt(f.ativo) === 1;
+        const ehEsteira = f.tipo === 'principal';
+        return `
+            <div class="fila-row ${ativa ? '' : 'inativa'}" data-id="${f.id}">
+                <span class="fila-ordem" style="background:${escFila(f.cor)}">${ehEsteira ? pos + 1 : '<i class="fas fa-store" style="font-size:.65rem"></i>'}</span>
+                <input type="text" value="${escFila(f.nome)}" maxlength="60" data-nome-id="${f.id}" title="Edite o nome e clique em salvar">
+                <button type="button" class="fila-mini" title="Salvar nome" onclick="salvarNomeFila(${f.id})"><i class="fas fa-check"></i></button>
+                ${ehEsteira ? `
+                    <button type="button" class="fila-mini" title="Subir na esteira" onclick="moverFila(${f.id}, -1)" ${pos === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+                    <button type="button" class="fila-mini" title="Descer na esteira" onclick="moverFila(${f.id}, 1)" ${pos === total - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>` : ''}
+                <span class="fila-uso">${f.em_uso} pedido(s)</span>
+                <button type="button" class="fila-mini" title="${ativa ? 'Desativar (some da esteira; pedidos nela ficam onde estão)' : 'Reativar'}" onclick="alternarFila(${f.id}, ${ativa ? 0 : 1})"><i class="fas ${ativa ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                <button type="button" class="fila-mini danger" title="${f.em_uso > 0 ? 'Há pedidos nesta fila: desative em vez de excluir' : 'Excluir fila'}" onclick="excluirFila(${f.id})" ${f.em_uso > 0 ? 'disabled' : ''}><i class="fas fa-trash"></i></button>
+            </div>`;
+    }
+
+    function renderFilasAdmin() {
+        const principais = filasAdmin.filter(f => f.tipo === 'principal');
+        const subs = filasAdmin.filter(f => f.tipo === 'sub');
+        document.getElementById('filasBadge').textContent = filasAdmin.length + ' filas';
+        document.getElementById('filasLista').innerHTML =
+            '<div class="filas-grupo" style="margin-top:6px">Esteira (nesta ordem)</div>' +
+            (principais.length ? principais.map((f, i) => linhaFilaHTML(f, i, principais.length)).join('') : '<div class="filas-hint">Nenhuma fila na esteira.</div>') +
+            '<div class="filas-grupo">Sub-filas</div>' +
+            (subs.length ? subs.map((f, i) => linhaFilaHTML(f, i, subs.length)).join('') : '<div class="filas-hint">Nenhuma sub-fila criada.</div>');
+        if (usuarioPermissoesSelecionado) {
+            const user = usuarios.find(u => u.id === usuarioPermissoesSelecionado);
+            if (user && document.getElementById('filasPermBox').style.display !== 'none') { renderFilasPermissoes(user, !!filasPermEditavel); }
+        }
+        if (typeof renderGruposAdmin === 'function' && gruposAdmin.length) { renderGruposAdmin(); 
+        }
+    }
+
+    async function salvarNomeFila(id) {
+        const input = document.querySelector('[data-nome-id="' + id + '"]');
+        const nome = input ? input.value.trim() : '';
+        if (!nome) { showToast('O nome da fila não pode ficar vazio!', 'warning'); return; }
+        try {
+            await filasRequest('filas/' + id, 'PUT', { nome });
+            showToast('✅ Fila renomeada!', 'success');
+            await carregarFilasAdmin();
+        } catch (e) { showToast('Erro ao renomear: ' + e.message, 'error'); }
+    }
+
+    async function moverFila(id, dir) {
+        const principais = filasAdmin.filter(f => f.tipo === 'principal');
+        const i = principais.findIndex(f => f.id === id);
+        const j = i + dir;
+        if (i < 0 || j < 0 || j >= principais.length) return;
+        const ids = principais.map(f => f.id);
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        try {
+            await filasRequest('filas/ordem', 'POST', { ids, tipo: 'principal' });
+            await carregarFilasAdmin();
+        } catch (e) { showToast('Erro ao reordenar: ' + e.message, 'error'); }
+    }
+
+    async function alternarFila(id, ativo) {
+        try {
+            await filasRequest('filas/' + id, 'PUT', { ativo });
+            showToast(ativo ? '✅ Fila reativada!' : '✅ Fila desativada!', 'success');
+            await carregarFilasAdmin();
+        } catch (e) { showToast('Erro: ' + e.message, 'error'); }
+    }
+
+    function excluirFila(id) {
+        const f = filasAdmin.find(x => x.id === id);
+        if (!f) return;
+        abrirModal('Excluir a fila "' + f.nome + '"? Ela não tem pedidos. Isso também remove as permissões dadas a ela.', async () => {
+            try {
+                await filasRequest('filas/' + id, 'DELETE');
+                showToast('✅ Fila excluída!', 'success');
+                await carregarFilasAdmin();
+            } catch (e) { showToast('Erro ao excluir: ' + e.message, 'error'); }
+        });
+    }
+
+    document.getElementById('btnCriarFila').addEventListener('click', async function() {
+        const input = document.getElementById('novaFilaNome');
+        const nome = input.value.trim();
+        if (!nome) { showToast('Informe o nome da nova fila!', 'warning'); return; }
+        try {
+            await filasRequest('filas', 'POST', { nome, tipo: document.getElementById('novaFilaTipo').value });
+            input.value = '';
+            showToast('✅ Fila "' + nome + '" criada!', 'success');
+            await carregarFilasAdmin();
+        } catch (e) { showToast('Erro ao criar fila: ' + e.message, 'error'); }
+    });
+    document.getElementById('novaFilaNome').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnCriarFila').click(); }
+    });
+
+    // ---- grupos de permissão (gestão) ----
+    let gruposAdmin = [];
+
+    async function carregarGruposAdmin() {
+        try {
+            gruposAdmin = await filasRequest('grupos');
+            renderGruposAdmin();
+        } catch (e) {
+            document.getElementById('gruposLista').innerHTML = '<div style="text-align:center;padding:14px;color:var(--danger);font-size:.85rem;">❌ ' + escFila(e.message) + '</div>';
+        }
+    }
+
+    function renderGruposAdmin() {
+        const filasAtivas = filasAdmin.filter(f => parseInt(f.ativo) === 1);
+        const html = gruposAdmin.map(g => {
+            const ativo = parseInt(g.ativo) === 1;
+            const todas = parseInt(g.todas) === 1;
+            const chk = f => `<label><input type="checkbox" data-grupo-fila="${g.id}" value="${escFila(f.chave)}" ${(g.filas || []).includes(f.chave) ? 'checked' : ''}><span class="fila-dot" style="background:${escFila(f.cor)}"></span> ${escFila(f.nome)}${f.tipo === 'sub' ? ' <small>(sub-fila)</small>' : ''}</label>`;
+            return `
+            <div class="grupo-card ${ativo ? '' : 'inativo'}" data-grupo-id="${g.id}">
+                <div class="grupo-topo">
+                    <input type="text" class="g-nome" data-g-nome="${g.id}" value="${escFila(g.nome)}" maxlength="80" title="Nome do grupo">
+                    <input type="text" class="g-rotulo" data-g-rotulo="${g.id}" value="${escFila(g.rotulo)}" maxlength="40" title="Rótulo mostrado na coluna Administrador">
+                    <button type="button" class="fila-mini" title="Salvar grupo" onclick="salvarGrupo(${g.id})"><i class="fas fa-check"></i></button>
+                    <button type="button" class="fila-mini" title="${ativo ? 'Desativar grupo' : 'Reativar grupo'}" onclick="alternarGrupo(${g.id}, ${ativo ? 0 : 1})"><i class="fas ${ativo ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                    <button type="button" class="fila-mini danger" title="Excluir grupo" onclick="excluirGrupo(${g.id})"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="grupo-filas">
+                    <label class="grupo-todas"><input type="checkbox" data-grupo-todas="${g.id}" ${todas ? 'checked' : ''} onchange="document.getElementById('gf-${g.id}').style.display = this.checked ? 'none' : 'flex'"> <b>Todas as filas</b></label>
+                </div>
+                <div class="grupo-filas" id="gf-${g.id}" style="display:${todas ? 'none' : 'flex'}">${filasAtivas.map(chk).join('')}</div>
+                <div class="grupo-membros"><i class="fas fa-users"></i> ${(g.membros || []).length ? (g.membros.map(escFila).join(', ')) : 'Nenhum usuário neste grupo ainda'}</div>
+            </div>`;
+        }).join('');
+        document.getElementById('gruposLista').innerHTML = html || '<div class="filas-hint">Nenhum grupo criado.</div>';
+    }
+
+    async function salvarGrupo(id) {
+        const nome = document.querySelector('[data-g-nome="' + id + '"]').value.trim();
+        const rotulo = document.querySelector('[data-g-rotulo="' + id + '"]').value.trim().toUpperCase();
+        if (!nome || !rotulo) { showToast('Informe o nome e o rótulo do grupo!', 'warning'); return; }
+        const todas = document.querySelector('[data-grupo-todas="' + id + '"]').checked ? 1 : 0;
+        const filas = [...document.querySelectorAll('[data-grupo-fila="' + id + '"]')].filter(c => c.checked).map(c => c.value);
+        // mantém filas desativadas que o grupo já tinha (não aparecem na tela)
+        const g = gruposAdmin.find(x => x.id === id);
+        (g && g.filas || []).forEach(fc => { const f = filasAdmin.find(x => x.chave === fc); if (f && parseInt(f.ativo) !== 1 && !filas.includes(fc)) filas.push(fc); });
+        try {
+            await filasRequest('grupos/' + id, 'PUT', { nome, rotulo, todas, filas });
+            showToast('✅ Grupo salvo!', 'success');
+            await carregarGruposAdmin();
+        } catch (e) { showToast('Erro ao salvar grupo: ' + e.message, 'error'); }
+    }
+
+    async function alternarGrupo(id, ativo) {
+        try {
+            await filasRequest('grupos/' + id, 'PUT', { ativo });
+            showToast(ativo ? '✅ Grupo reativado!' : '✅ Grupo desativado!', 'success');
+            await carregarGruposAdmin();
+        } catch (e) { showToast('Erro: ' + e.message, 'error'); }
+    }
+
+    function excluirGrupo(id) {
+        const g = gruposAdmin.find(x => x.id === id);
+        if (!g) return;
+        abrirModal('Excluir o grupo "' + g.nome + '"? Os usuários dele deixam de ter essas permissões.', async () => {
+            try {
+                await filasRequest('grupos/' + id, 'DELETE');
+                showToast('✅ Grupo excluído!', 'success');
+                await carregarGruposAdmin();
+            } catch (e) { showToast('Erro ao excluir: ' + e.message, 'error'); }
+        });
+    }
+
+    document.getElementById('btnCriarGrupo').addEventListener('click', async function() {
+        const nomeEl = document.getElementById('novoGrupoNome');
+        const rotEl = document.getElementById('novoGrupoRotulo');
+        const nome = nomeEl.value.trim();
+        if (!nome) { showToast('Informe o nome do novo grupo!', 'warning'); return; }
+        try {
+            await filasRequest('grupos', 'POST', { nome, rotulo: (rotEl.value.trim() || nome).toUpperCase(), todas: 0, filas: [] });
+            nomeEl.value = ''; rotEl.value = '';
+            showToast('✅ Grupo criado! Marque as filas dele e clique em salvar.', 'success');
+            await carregarGruposAdmin();
+        } catch (e) { showToast('Erro ao criar grupo: ' + e.message, 'error'); }
+    });
+
+    // ---- grupos do usuário (dentro de "Permissões por Usuário") ----
+    let filasPermEditavel = false;
+    let gruposDoUsuario = [];
+
+    async function renderFilasPermissoes(user, editavel) {
+        const box = document.getElementById('filasPermBox');
+        filasPermEditavel = editavel;
+        if (!gruposAdmin.length) { box.style.display = 'none'; return; }
+        if (!box.dataset.usuario || box.dataset.usuario !== String(user.id) || !box.dataset.carregado) {
+            try {
+                const r = await filasRequest('membros', 'GET', null, { usuario: user.nome });
+                gruposDoUsuario = r.grupos || [];
+                box.dataset.carregado = '1';
+            } catch (e) { gruposDoUsuario = []; }
+            box.dataset.usuario = String(user.id);
+        }
+        const superU = user.role === 'admin' || user.role === 'coordenador';
+        const lista = gruposAdmin.filter(g => parseInt(g.ativo) === 1);
+        document.getElementById('filasPermLista').innerHTML =
+            (superU ? '<div class="filas-hint" style="margin:0 0 6px"><i class="fas fa-crown"></i> ' + escFila(user.role) + ' tem acesso total a todas as filas, independente dos grupos.</div>' : '') +
+            lista.map(g => `
+                <label class="grupo-chk">
+                    <input type="checkbox" class="chk-grupo-usuario" data-grupo="${escFila(g.chave)}" ${gruposDoUsuario.includes(g.chave) ? 'checked' : ''} ${editavel ? '' : 'disabled'}>
+                    <span><b>${escFila(g.nome)}</b><small>${parseInt(g.todas) === 1 ? 'Mexe em todas as filas' : 'Mexe em: ' + ((g.filas || []).map(fc => { const f = filasAdmin.find(x => x.chave === fc); return escFila(f ? f.nome : fc); }).join(', ') || 'nenhuma fila ainda')}</small></span>
+                </label>`).join('');
+        box.style.display = 'block';
+    }
+
+    document.getElementById('selectPermissaoUsuario').addEventListener('change', function() {
+        const userId = this.value;
+        if (userId) {
+            carregarPermissoes(parseInt(userId));
+        } else {
+            document.getElementById('areaPermissoes').style.display = 'none';
+            document.getElementById('semUsuarioPermissoes').style.display = 'block';
+        }
+    });
+
+    async function carregarPermissoes(userId) {
+        usuarioPermissoesSelecionado = userId;
+        document.getElementById('filasPermBox').dataset.carregado = '';
+
+        const user = usuarios.find(u => u.id === userId);
+        if (!user) return;
+
+        if (!podeVerPermissoes(user)) {
+            document.getElementById('areaPermissoes').style.display = 'none';
+            document.getElementById('semUsuarioPermissoes').style.display = 'block';
+            showToast('❌ Você não tem permissão para ver as permissões deste usuário!', 'error');
+            return;
+        }
+
+        if (user.nome === 'ADMIN') {
+            const grid = document.getElementById('permissoesGrid');
+            grid.innerHTML = MODULOS.map(mod => `
+                <div class="permissao-item" style="opacity:0.7; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <label><i class="fas ${mod.icon}"></i> ${mod.label}</label>
+                    </div>
+                    <span style="font-size:0.6rem;color:var(--text-light);">(Super Admin)</span>
+                </div>
+            `).join('');
+
+            document.getElementById('permissoesInfo').innerHTML = `
+                <div class="coordenador-info">
+                    <i class="fas fa-crown"></i>
+                    <strong>ADMIN</strong> é Super Admin - possui todas as permissões automaticamente.
+                </div>
+            `;
+            document.getElementById('permissoesRoleBadge').textContent = '👑';
+            document.getElementById('areaPermissoes').style.display = 'block';
+            document.getElementById('semUsuarioPermissoes').style.display = 'none';
+            document.getElementById('btnSalvarPermissoes').style.display = 'none';
+            document.getElementById('filasPermBox').style.display = 'none';
+            return;
+        }
+
+        try {
+            const permissoes = await apiRequest(`permissoes/${userId}`, 'GET') || [];
+            
+            const permissoesMap = {};
+            const niveisMap = {};
+            permissoes.forEach(p => {
+                permissoesMap[p.modulo] = parseInt(p.ativo) === 1;
+                niveisMap[p.modulo] = p.nivel_permissao || 'view';
+            });
+
+            const grid = document.getElementById('permissoesGrid');
+            
+            const isCoordenadorAlvo = user.role === 'coordenador';
+            const podeEditarPerms = USUARIO_ROLE === 'admin' || 
+                                    (USUARIO_ROLE === 'coordenador' && user.role !== 'admin');
+
+            grid.innerHTML = MODULOS.map(mod => {
+                // Se a permissão não existir no banco, por padrão fica "none" (Bloqueado) para evitar brechas
+                const isAtivo = permissoesMap[mod.id] !== undefined ? permissoesMap[mod.id] : false;
+                const nivel = niveisMap[mod.id] || 'view';
+                
+                // Qual o status atual baseado se está ativo e qual o nível
+                const statusAtual = isAtivo ? nivel : 'none';
+                
+                const disabled = !podeEditarPerms || (isCoordenadorAlvo && mod.id === 'admin');
+                
+                return `
+                    <div class="permissao-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <label style="${disabled ? 'opacity:0.5;' : ''}">
+                                <i class="fas ${mod.icon}"></i> ${mod.label}
+                            </label>
+                        </div>
+                        ${!disabled ? `
+                        <select class="select-nivel-permissao" data-modulo="${mod.id}" style="padding:6px 10px; border-radius:6px; font-size:12px; border:1px solid var(--border); background: var(--bg-white); font-weight:600; cursor:pointer; outline:none;">
+                            <option value="none" ${statusAtual === 'none' ? 'selected' : ''} style="color:var(--danger);">🚫 Bloqueado</option>
+                            <option value="view" ${statusAtual === 'view' ? 'selected' : ''} style="color:var(--info);">👀 Visualizar</option>
+                            <option value="edit" ${statusAtual === 'edit' ? 'selected' : ''} style="color:var(--success);">✏️ Editar</option>
+                        </select>
+                        ` : `<span style="font-size:0.6rem;color:var(--text-light);">(bloqueado)</span>`}
+                    </div>
+                `;
+            }).join('');
+
+            let infoHtml = `
+                <div class="coordenador-info">
+                    <i class="fas fa-user-tag"></i>
+                    <strong>${user.nome}</strong> - Função: <strong>${user.role.toUpperCase()}</strong>
+                    ${user.role === 'coordenador' ? ' (Pode gerenciar usuários e permissões até Coordenador)' : ''}
+                    ${user.role === 'user' ? ' (Apenas visualização própria)' : ''}
+                </div>
+            `;
+            document.getElementById('permissoesInfo').innerHTML = infoHtml;
+            document.getElementById('permissoesRoleBadge').textContent = user.role.toUpperCase();
+            document.getElementById('areaPermissoes').style.display = 'block';
+            document.getElementById('semUsuarioPermissoes').style.display = 'none';
+            
+            document.getElementById('btnSalvarPermissoes').style.display = podeEditarPerms ? 'flex' : 'none';
+            await renderFilasPermissoes(user, podeEditarPerms);
+
+        } catch (error) {
+            showToast('Erro ao carregar permissões: ' + error.message, 'error');
+        }
+    }
+
+    document.getElementById('btnSalvarPermissoes').addEventListener('click', async function() {
+        if (!usuarioPermissoesSelecionado) {
+            showToast('Selecione um usuário!', 'warning');
+            return;
+        }
+
+        const user = usuarios.find(u => u.id === usuarioPermissoesSelecionado);
+        if (!user) return;
+
+        if (user.nome === 'ADMIN') {
+            showToast('❌ Não é possível alterar permissões do ADMIN!', 'error');
+            return;
+        }
+
+        if (!podeEditarUsuario(user)) {
+            showToast('❌ Você não tem permissão para editar as permissões deste usuário!', 'error');
+            return;
+        }
+
+        const selects = document.querySelectorAll('#permissoesGrid .select-nivel-permissao');
+        const permissoesPayload = [];
+
+        selects.forEach(select => {
+            const modulo = select.dataset.modulo;
+            const valor = select.value;
+
+            // Se for 'none', o módulo está inativo (0). Se for view ou edit, está ativo (1).
+            permissoesPayload.push({
+                usuario_id: usuarioPermissoesSelecionado,
+                modulo: modulo,
+                ativo: valor !== 'none' ? 1 : 0, 
+                nivel_permissao: valor !== 'none' ? valor : 'view'
+            });
+        });
+
+        if (USUARIO_ROLE === 'coordenador') {
+            const adminPerm = permissoesPayload.find(p => p.modulo === 'admin');
+            if (adminPerm) {
+                adminPerm.ativo = 0;
+            }
+        }
+
+        const loading = document.getElementById('loadingPermissoes');
+        loading.classList.add('show');
+
+        try {
+            // Remove tudo e insere a lista completa novamente
+            await apiRequest(`permissoes/${usuarioPermissoesSelecionado}`, 'DELETE');
+
+            if (permissoesPayload.length > 0) {
+                await apiRequest('permissoes', 'POST', {
+                    permissoes: permissoesPayload
+                });
+            }
+
+            const chkGrupos = document.querySelectorAll('#filasPermLista .chk-grupo-usuario');
+            if (chkGrupos.length > 0) {
+                const marcados = [...chkGrupos].filter(c => c.checked).map(c => c.dataset.grupo);
+                // grupos desativados continuam valendo para quem já era membro: não perde o que não aparece na tela
+                gruposAdmin.filter(g => parseInt(g.ativo) !== 1 && gruposDoUsuario.includes(g.chave)).forEach(g => marcados.push(g.chave));
+                await filasRequest('membros', 'PUT', { usuario: user.nome, grupos: marcados });
+                gruposDoUsuario = marcados;
+                await carregarGruposAdmin();
+            }
+
+            showToast(`✅ Permissões de "${user.nome}" atualizadas com sucesso!`, 'success');
+
+        } catch (error) {
+            showToast('Erro ao salvar permissões: ' + error.message, 'error');
+        } finally {
+            loading.classList.remove('show');
+        }
+    });
+
+    // ============================================================
+    // VOLTAR AO HUB
+    // ============================================================
+    function voltarHub() {
+        window.location.href = 'hub.html';
+    }
+
+    // ============================================================
+    // FECHAR MODAL COM ESC
+    // ============================================================
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            fecharModal();
+            fecharModalEditar();
+        }
+    });
+
+    // ============================================================
+    // FECHAR MODAL CLICANDO FORA
+    // ============================================================
+    document.getElementById('modalConfirmar').addEventListener('click', function(e) {
+        if (e.target === this) fecharModal();
+    });
+
+    document.getElementById('modalEditar').addEventListener('click', function(e) {
+        if (e.target === this) fecharModalEditar();
+    });
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    async function init() {
+        if (!verificarAcessoAdmin()) return;
+        montarAbas();
+
+        if (USUARIO_ROLE === 'coordenador') {
+            const roleSelect = document.getElementById('novoRole');
+            roleSelect.innerHTML = `
+                <option value="user">Usuário</option>
+                <option value="coordenador">Coordenador</option>
+            `;
+        }
+
+        await carregarUsuarios();
+        await carregarFilasAdmin();
+        await carregarGruposAdmin();
+        carregarGralhaAdmin();
+    }
+
+    // ---------- Sincronização com o site-gralha ----------
+    const GRALHA_SYNC_API = 'api/api_expedicao.php';
+    let gralhaEstado = null;
+
+    async function gralhaRequest(rota, method = 'GET', data = null) {
+        const options = { method, headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO_ATUAL, 'Authorization': 'Bearer ' + (sessionStorage.getItem('CGP_TOKEN') || '') } };
+        if (data && method !== 'GET') { options.body = JSON.stringify(data); }
+        const response = await fetch(GRALHA_SYNC_API + '?route=' + rota, options);
+        const texto = await response.text();
+        let json = null;
+        try { json = texto ? JSON.parse(texto) : null; } catch (e) {}
+        if (!response.ok) { throw new Error((json && (json.error || json.erro)) || ('HTTP ' + response.status)); }
+        if (json === null) { throw new Error('Resposta inválida (o api_expedicao.php e o gralha_sync.php atualizados foram enviados?)'); }
+        return json;
+    }
+    function gEsc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    function gDataHora(v) {
+        const d = new Date(String(v || '').replace(' ', 'T'));
+        return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function desenharGralha(d) {
+        gralhaEstado = d;
+        const auto = d.modo === 'automatico';
+        const caixa = document.getElementById('gralhaModoBox');
+        caixa.textContent = auto ? '⚡ Modo AUTOMÁTICO: o site-gralha move os pedidos no CGP.' : '✋ Modo MANUAL: o CGP não é alterado pelo site-gralha.';
+        caixa.style.background = auto ? '#d6f5e3' : '#e3effa';
+        caixa.style.color = auto ? '#0d5c31' : '#1b4d7a';
+        document.getElementById('gralhaBadge').textContent = auto ? 'AUTOMÁTICO' : 'MANUAL';
+
+        const partes = [];
+        if (d.alterado_por) partes.push('Modo trocado por ' + d.alterado_por + (d.alterado_em ? ' em ' + gDataHora(d.alterado_em) : '') + '.');
+        if (d.ultima) {
+            const u = d.ultima;
+            partes.push('Última conferência: ' + gDataHora(u.em) + ' — ' + (u.aviso ? u.aviso : u.acoes + ' para atualizar, ' + u.divergencias + ' divergência(s), ' + u.erros + ' erro(s)') + '.');
+        } else {
+            partes.push('Ainda não houve nenhuma conferência.');
+        }
+        if (!d.configurado) partes.push('⚠️ Defina abaixo o usuário e a senha do site-gralha: sem eles o automático não pode ser ativado.');
+        document.getElementById('gralhaDetalhe').textContent = partes.join(' ');
+
+        document.getElementById('btnGralhaAuto').style.display = auto ? 'none' : '';
+        document.getElementById('btnGralhaAuto').disabled = !d.configurado;
+        document.getElementById('btnGralhaManual').style.display = auto ? '' : 'none';
+        document.getElementById('btnGralhaSincronizar').style.display = '';
+
+        document.getElementById('gralhaChaveApi').placeholder = d.chave_api_definida ? '•••••••• (chave salva — deixe em branco para manter)' : 'Cole a chave criada no site-gralha';
+        document.getElementById('btnGralhaRemoverChave').style.display = d.chave_api_definida ? '' : 'none';
+        document.getElementById('gralhaUsuario').value = d.usuario || '';
+        document.getElementById('gralhaSenha').placeholder = d.senha_definida ? '•••••••• (já definida — deixe em branco para manter)' : 'Digite para definir';
+        document.getElementById('gralhaLimite').value = d.limite || 25;
+        document.getElementById('gralhaIntervalo').value = d.rastreio_intervalo || 1;
+        desenharMensagens(d.mensagens);
+        document.getElementById('gralhaUrlCron').value = d.chave_cron ? (GRALHA_SYNC_API + '?route=gralha_sync&chave=' + d.chave_cron) : '';
+    }
+
+    const SUGESTAO_MENSAGEM = { giro: 'Seu pedido foi produzido e está pronto. Estamos organizando a entrega.' };
+    function desenharMensagens(m) {
+        const box = document.getElementById('gralhaMsgCampos');
+        if (!box || !m) { return; }
+        document.getElementById('gralhaMsgLigado').checked = !!m.ligado;
+        box.innerHTML = '';
+        Object.keys(m.rotulos || {}).forEach(k => {
+            const lab = document.createElement('label');
+            lab.style.cssText = 'display:block;font-size:.78rem;font-weight:700;margin:12px 0 4px;color:var(--text-dark);';
+            lab.textContent = m.rotulos[k];
+            const ta = document.createElement('textarea');
+            ta.rows = 2; ta.maxLength = 400; ta.dataset.chave = k;
+            ta.style.cssText = 'width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;resize:vertical;';
+            ta.value = (m.textos && m.textos[k]) || '';
+            ta.placeholder = (m.padroes && m.padroes[k]) ? m.padroes[k] : ('Em branco = não avisa nesta etapa' + (SUGESTAO_MENSAGEM[k] ? '. Sugestão: ' + SUGESTAO_MENSAGEM[k] : ''));
+            box.appendChild(lab); box.appendChild(ta);
+        });
+    }
+
+    async function carregarGralhaAdmin() {
+        try {
+            desenharGralha(await gralhaRequest('gralha_modo'));
+        } catch (e) {
+            const caixa = document.getElementById('gralhaModoBox');
+            caixa.textContent = 'Não consegui consultar a sincronização: ' + e.message;
+            caixa.style.background = '#fde4e4'; caixa.style.color = '#8e1c1c';
+        }
+    }
+
+    function trocarModoGralha(modo) {
+        const aviso = modo === 'automatico'
+            ? 'Ativar o modo AUTOMÁTICO? A partir de agora o CGP muda o status dos pedidos sozinho quando o site-gralha mostrar que o pedido foi para a marcenaria ou ficou pronto. Você pode voltar ao manual a qualquer momento.'
+            : 'Voltar ao modo MANUAL? O CGP deixa de ser alterado pelo site-gralha (o que já foi movido continua como está).';
+        abrirModal(aviso, async () => {
+            try {
+                desenharGralha(await gralhaRequest('gralha_modo', 'POST', { modo }));
+                showToast(modo === 'automatico' ? 'Modo automático ativado.' : 'Voltou ao modo manual.', 'success');
+            } catch (e) { showToast(e.message, 'error'); }
+        });
+    }
+
+    function gLista(titulo, linhas) {
+        return '<div class="filas-grupo" style="margin:12px 0 4px;">' + gEsc(titulo) + '</div>' +
+            linhas.map(t => '<div class="filas-hint" style="margin:0 0 2px;">' + gEsc(t) + '</div>').join('');
+    }
+
+    // ---------- Relatório (usado na conferência/sincronização e no histórico) ----------
+    let gDetSeq = 0;
+    window.gralhaAlternarDetalhe = function (id, btn) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const oculto = el.classList.toggle('aba-oculta');
+        btn.textContent = oculto ? 'Detalhar' : 'Ocultar';
+    };
+    // Uma linha de resumo com o botão "Detalhar", que abre a lista de pedidos desse caso.
+    function gDetalhe(tituloHtml, linhas, dica) {
+        const id = 'gdet' + (++gDetSeq);
+        return '<div class="g-det-linha"><span>' + tituloHtml + '</span>' +
+            (linhas.length ? '<button type="button" class="g-det-btn" onclick="gralhaAlternarDetalhe(\'' + id + '\', this)">Detalhar</button>' : '') + '</div>' +
+            (linhas.length ? '<div class="g-det-corpo aba-oculta" id="' + id + '">' + (dica ? '<div class="g-det-dica">' + gEsc(dica) + '</div>' : '') +
+                linhas.map(t => '<div class="g-it">' + gEsc(t) + '</div>').join('') + '</div>' : '');
+    }
+    const G_STATUS_RAST = { producao: 'Produção', expedicao: 'Expedição', concluido: 'Concluído' };
+    const G_DICA_NAO_ACHADO = 'O CGP procurou o número do pedido no site-gralha e não achou. Causas comuns: o número no rastreio está diferente do número no site-gralha, o pedido foi arquivado ou cancelado lá, ou ele ainda não existe lá.';
+
+    function gralhaRelatorioHTML(d) {
+        if (!d) return '';
+        if (d.erro) return '<p class="filas-hint" style="color:var(--danger);font-weight:700;">' + gEsc(d.erro) + '</p>';
+        if (d.pulado) return '<p class="filas-hint">' + gEsc(d.pulado) + '</p>';
+        const gravou = d.modo === 'aplicado';
+        const acoes = d.acoes || [], diverg = d.divergencias || [], erros = d.erros || [], rast = d.rastreio || [], vagas = d.vagas || [];
+        const rr = d.rastreio_resumo || null;
+        const rastDiv = d.rastreio_divergencias || [], concNaoEntregues = d.concluidos_nao_entregues || [];
+        const semCorr = d.sem_correspondencia || [];
+        const porEtapa = rr && rr.por_etapa ? rr.por_etapa : {};
+        const porEtapaPed = rr && rr.por_etapa_pedidos ? rr.por_etapa_pedidos : {};
+        const nAchar = porEtapa['(não achado no site-gralha)'] || 0;
+        const stat = (valor, rotulo) => '<div class="g-stat"><b>' + gEsc(valor) + '</b><span>' + gEsc(rotulo) + '</span></div>';
+        let h = '<div class="g-resumo">' +
+            stat(d.site_gralha ? d.site_gralha.pedidos : '—', 'Pedidos no site-gralha') +
+            stat(d.site_gralha ? d.site_gralha.em_separacao : '—', 'Em separação (site-gralha)') +
+            stat(d.cgp_abertos, 'Abertos na produção do CGP') +
+            (rr ? stat(rr.conferidos + ' de ' + rr.abertos, 'Rastreios conferidos') + stat(rr.entregues_no_site, 'Entregues no site e abertos no CGP') : '') +
+            '</div>';
+
+        // o que aconteceu, em palavras
+        const fatos = [];
+        fatos.push(gravou ? '✅ Execução que <b>gravou</b> no CGP.' : 'ℹ️ Execução <b>só de conferência</b>: nada foi gravado.');
+        if (acoes.length) fatos.push((gravou ? '🔨 ' : '🔨 Seriam movidos: ') + acoes.length + ' pedido(s) na produção.');
+        if (vagas.length) fatos.push('📍 ' + vagas.length + ' vaga(s) ' + (gravou ? 'preenchida(s).' : 'seriam preenchidas.'));
+        if (rast.length) fatos.push('📦 ' + rast.length + ' rastreio(s) de cliente ' + (gravou ? 'concluído(s).' : 'seriam concluídos.'));
+        if ((d.mensagens || []).length) fatos.push('💬 ' + d.mensagens.length + ' mensagem(ns) ao cliente ' + (d.mensagens_ativas ? (gravou ? 'enviada(s).' : 'seriam enviadas.') : '(interruptor desligado: não enviadas).'));
+        if (nAchar) fatos.push('❓ ' + nAchar + ' pedido(s) do rastreio <b>não achados no site-gralha</b> (veja o botão Detalhar abaixo).');
+        if (d.sem_correspondencia_no_site_gralha) fatos.push('❓ ' + d.sem_correspondencia_no_site_gralha + ' pedido(s) abertos na produção do CGP <b>sem correspondência</b> no site-gralha.');
+        if (diverg.length + rastDiv.length + concNaoEntregues.length) fatos.push('⚠️ ' + (diverg.length + rastDiv.length + concNaoEntregues.length) + ' divergência(s) para decisão humana.');
+        if (erros.length) fatos.push('🛑 ' + erros.length + ' aviso(s)/erro(s).');
+        if (rr && rr.adiados) fatos.push('⏳ ' + rr.adiados + ' rastreio(s) ficaram para a próxima rodada.');
+        h += '<div class="g-resumo-lista">' + fatos.map(f => '<div>' + f + '</div>').join('') + '</div>';
+
+        h += acoes.length
+            ? gLista((gravou ? 'Produção movida (' : 'Produção — seriam movidos (') + acoes.length + ')', acoes.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — ' + String(a.passos).replace('PRODUZINDO', 'Produzindo').replace('CONCLUIDO', 'Concluído') +
+                (String(a.passos).indexOf('CONCLUIDO') >= 0 ? (a.vaga ? ' • ' + a.vaga + (a.registrado_por ? ' (por ' + a.registrado_por + ')' : '') : ' • sem vaga') : '')))
+            : '<p class="filas-hint">Produção: o CGP e o site-gralha estão de acordo.</p>';
+        if (vagas.length) h += gLista((gravou ? 'Vaga preenchida (' : 'Vagas que seriam preenchidas (') + vagas.length + ')', vagas.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — ' + a.vaga + (a.registrado_por ? ' (por ' + a.registrado_por + ')' : '')));
+        if (rast.length) h += gLista((gravou ? 'Rastreio do cliente — concluídos (' : 'Rastreio do cliente — seriam concluídos (') + rast.length + ')', rast.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — ' + a.de + ' → concluído' + (a.arquivado ? ' (arquivado no site-gralha)' : '') + (a.entregue_em ? ' (entregue em ' + gDataHora(a.entregue_em) + ' — ' + ({ fases_concluidas: 'data do card', linha_do_tempo: 'data da linha do tempo', arquivado: 'pedido arquivado no site-gralha' }[a.fonte] || a.fonte) + ')' : ' (sem data de entrega no card: usará a data da sincronização)')));
+        const filas = d.filas || [];
+        if (filas.length) h += gLista('Marcenaria concluída esperando "Liberado para expedição" no pedidos.html (' + filas.length + ')', filas.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — fila atual: ' + a.de));
+        const msgs = d.mensagens || [];
+        if (msgs.length) h += gLista((d.mensagens_ativas ? (gravou ? 'Mensagens ao cliente — enviadas agora (' : 'Mensagens ao cliente — seriam enviadas (') : 'Mensagens ao cliente — NÃO serão enviadas, o interruptor está desligado (') + msgs.length + ')', msgs.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — "' + a.texto + '"'));
+        if (d.mensagens_adiadas) h += '<p class="filas-hint">' + d.mensagens_adiadas + ' mensagem(ns) esperando o rastreio do cliente chegar na Expedição.</p>';
+
+        if (Object.keys(porEtapa).length) {
+            h += '<div class="filas-grupo" style="margin:12px 0 4px;">Rastreio — em que etapa o site-gralha mostra cada pedido aberto</div>';
+            Object.entries(porEtapa).sort((x, y) => y[1] - x[1]).forEach(([etapa, n]) => {
+                const lista = (porEtapaPed[etapa] || []).map(p => '#' + p.id_pedido + ' ' + (p.cliente || '') + ' — rastreio no CGP: ' + (G_STATUS_RAST[p.status_cgp] || p.status_cgp) + (p.arquivado ? ' • arquivado no site-gralha' : '') + (p.motivo ? ' • motivo: ' + p.motivo : ''));
+                h += gDetalhe('<b>' + gEsc(etapa) + '</b>: ' + n, lista, etapa === '(não achado no site-gralha)' ? G_DICA_NAO_ACHADO : '');
+            });
+        }
+        if (semCorr.length) {
+            h += '<div class="filas-grupo" style="margin:12px 0 4px;">Produção do CGP sem correspondência no site-gralha</div>' +
+                gDetalhe('<b>Sem correspondência</b>: ' + (d.sem_correspondencia_no_site_gralha || semCorr.length), semCorr.map(p => '#' + p.id_pedido + ' ' + (p.cliente || '') + ' — ' + (p.status_cgp === 'EXPEDICAO' ? 'Expedição' : 'Produzindo') + (p.dia ? ' • dia ' + p.dia.split('-').reverse().join('/') : '')),
+                    'Pedidos abertos na produção do CGP que não aparecem no calendário da marcenaria do site-gralha (nem em separação). Por isso nenhuma mudança é feita neles.');
+        }
+        if (rastDiv.length) h += gLista('Divergência: o CGP ainda mostra Produção, mas no site-gralha já saiu da marcenaria (' + rastDiv.length + ')', rastDiv.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — site-gralha: ' + a.site_gralha));
+        const arqCanc = d.rastreio_arquivados_cancelados || [];
+        if (arqCanc.length) h += gLista('Arquivados como CANCELADOS no site-gralha — o rastreio não foi concluído, decisão humana (' + arqCanc.length + ')', arqCanc.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — site-gralha: ' + a.site_gralha + ' (arquivado: ' + a.tipo + ')'));
+        if (concNaoEntregues.length) h += gLista('Divergência: concluídos no CGP nos últimos 14 dias que o site-gralha NÃO mostra como entregues (' + concNaoEntregues.length + ')', concNaoEntregues.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — site-gralha: ' + a.site_gralha));
+        if (diverg.length) h += gLista('Divergências da produção, para decisão humana (' + diverg.length + ')', diverg.map(a => '#' + a.id_pedido + ' ' + a.cliente + ' — CGP: ' + a.cgp + ' • site-gralha: ' + a.site_gralha));
+        if (erros.length) h += gLista('Avisos (' + erros.length + ')', erros);
+        return h;
+    }
+
+    // ---------- Histórico (log) das atualizações ----------
+    const G_ORIGEM = { cron: 'Agendamento (cron)', auto: 'Automático (horários)', conferir: 'Conferir agora', sincronizar: 'Sincronizar e aplicar', manual: 'Manual', navegador: 'Navegador' };
+    async function carregarLogGralha() {
+        const box = document.getElementById('gralhaLogLista');
+        if (!box) return;
+        box.innerHTML = '<p class="filas-hint">Carregando...</p>';
+        try {
+            const d = await gralhaRequest('gralha_log');
+            const itens = d.itens || [];
+            if (!itens.length) { box.innerHTML = '<p class="filas-hint">Nenhuma atualização registrada ainda.</p>'; return; }
+            box.innerHTML = '';
+            itens.forEach(it => {
+                const c = it.contagens || {};
+                const tags = [];
+                const t = (txt, cls) => tags.push('<span class="g-tag' + (cls ? ' ' + cls : '') + '">' + gEsc(txt) + '</span>');
+                t(G_ORIGEM[it.origem] || it.origem);
+                t(it.modo === 'aplicado' ? 'Gravou' : 'Só relatório', it.modo === 'aplicado' ? 'grava' : '');
+                if (c.aviso) t(c.aviso.length > 70 ? c.aviso.slice(0, 70) + '…' : c.aviso, 'aviso');
+                if (c.acoes) t(c.acoes + ' produção', '');
+                if (c.vagas) t(c.vagas + ' vaga(s)', '');
+                if (c.rastreio) t(c.rastreio + ' rastreio(s) concluído(s)', '');
+                if (c.mensagens) t(c.mensagens + ' mensagem(ns)', '');
+                if (c.nao_achados) t(c.nao_achados + ' não achado(s)', 'aviso');
+                if (c.sem_correspondencia) t(c.sem_correspondencia + ' sem correspondência', 'aviso');
+                if (c.divergencias) t(c.divergencias + ' divergência(s)', 'aviso');
+                if (c.erros) t(c.erros + ' erro(s)', 'erro');
+                if (tags.length <= 2 && !c.aviso) t('nada a fazer', '');
+                const item = document.createElement('div');
+                item.className = 'g-log-item';
+                item.innerHTML = '<div class="g-log-cab"><b style="font-size:.82rem;">' + gEsc(gDataHora(it.executado_em)) + '</b>' + tags.join('') +
+                    '<span style="flex:1"></span><button type="button" class="g-det-btn">Detalhar</button></div><div class="g-log-det aba-oculta"></div>';
+                const btn = item.querySelector('button'), det = item.querySelector('.g-log-det');
+                let carregado = false;
+                btn.addEventListener('click', async () => {
+                    const oculto = det.classList.toggle('aba-oculta');
+                    btn.textContent = oculto ? 'Detalhar' : 'Ocultar';
+                    if (oculto || carregado) return;
+                    det.innerHTML = '<p class="filas-hint">Carregando o relatório...</p>';
+                    try {
+                        const r = await gralhaRequest('gralha_log&id=' + it.id);
+                        det.innerHTML = gralhaRelatorioHTML(r.relatorio) || '<p class="filas-hint">Sem detalhes neste registro.</p>';
+                        carregado = true;
+                    } catch (e) { det.innerHTML = '<p class="filas-hint" style="color:var(--danger);">' + gEsc(e.message) + '</p>'; }
+                });
+                box.appendChild(item);
+            });
+        } catch (e) {
+            box.innerHTML = '<p class="filas-hint" style="color:var(--danger);font-weight:700;">Não consegui ler o histórico: ' + gEsc(e.message) + ' (o api_expedicao.php e o gralha_sync.php atualizados foram enviados?)</p>';
+        }
+    }
+
+    async function rodarGralha(gravar) {
+        const btn = document.getElementById(gravar ? 'btnGralhaSincronizar' : 'btnGralhaConferir');
+        const rotulo = btn.innerHTML;
+        const box = document.getElementById('gralhaResultado');
+        btn.disabled = true; btn.textContent = 'Consultando o site-gralha...'; box.innerHTML = '';
+        try {
+            const d = await consultarViaNavegador(gravar, btn);
+            if (d.erro) { box.innerHTML = '<p class="filas-hint" style="color:var(--danger);font-weight:700;">' + gEsc(d.erro) + '</p>'; }
+            else if (d.pulado) { box.innerHTML = '<p class="filas-hint">' + gEsc(d.pulado) + '</p>'; }
+            else {
+                box.innerHTML = gralhaRelatorioHTML(d);
+            }
+            carregarGralhaAdmin();
+        } catch (e) { box.innerHTML = '<p class="filas-hint" style="color:var(--danger);font-weight:700;">' + gEsc(e.message) + '</p>'; }
+        btn.disabled = false; btn.innerHTML = rotulo;
+    }
+
+    // ---------- Consulta com a sessão do navegador ----------
+    // O servidor diz quais URLs do site-gralha precisa; a ponte (script gralha_token_envio.user.js, rodando dentro do site-gralha
+    // no quadro abaixo ou na janela separada) consulta com o login que já está aberto lá e devolve só as respostas. O token não sai do navegador.
+    function alvoPonte() {
+        return [gralhaJanela && !gralhaJanela.closed ? gralhaJanela : null].filter(Boolean);
+    }
+    function msgPonte(alvo, msg, tipoResp, ms) {
+        return new Promise((resolve) => {
+            const id = Math.random().toString(36).slice(2);
+            const t = setTimeout(() => { window.removeEventListener('message', ouvir); resolve(null); }, ms);
+            function ouvir(ev) {
+                if (ev.origin !== GRALHA_SITE_ORIGEM || ev.source !== alvo || !ev.data || ev.data.tipo !== tipoResp || ev.data.id !== id) return;
+                clearTimeout(t); window.removeEventListener('message', ouvir); resolve(ev.data);
+            }
+            window.addEventListener('message', ouvir);
+            alvo.postMessage(Object.assign({ id }, msg), GRALHA_SITE_ORIGEM);
+        });
+    }
+    async function acharPonte() {
+        for (const alvo of alvoPonte()) {
+            const r = await msgPonte(alvo, { tipo: 'gralha-ponte-ping' }, 'gralha-ponte-pong', 2500);
+            if (r && r.logado) return alvo;
+        }
+        return null;
+    }
+
+    // Só vai ao servidor o que a conferência usa (cards completos são pesados e o firewall barra corpo grande: HTTP 413).
+    function gralhaEnxugar(url, d) {
+        try {
+            const pega = (o, ks) => { const r = {}; ks.forEach(k => { if (o && o[k] !== undefined) r[k] = o[k]; }); return r; };
+            const itemLista = o => pega(o, ['id', 'numero', 'etapa_nome', 'etapa_cor', 'kanban_type', 'arquivado']);
+            const caminho = String(url).split('?')[0];
+            if (/\/pedidos\/calendario\//.test(caminho)) {
+                return {
+                    pedidos: (d.pedidos || []).map(p => pega(p, ['numero', 'estado', 'concluido_hora'])),
+                    separacao: (d.separacao || []).map(g => ({ etapa: g.etapa, pedidos: (g.pedidos || []).map(p => pega(p, ['numero'])) }))
+                };
+            }
+            if (/\/pedidos\/\d+$/.test(caminho) && d && !Array.isArray(d)) {
+                const ignorar = ['anexo', 'anexo_excluido', 'observacao', 'atualizacao', 'versionamento'];
+                const c = pega(d, ['id', 'numero', 'etapa_nome', 'etapa_cor', 'kanban_type', 'arquivado', 'arquivamento_tipo', 'fases_concluidas', 'previsao_marcenaria']);
+                c.timeline = (d.timeline || []).filter(e => e && ignorar.indexOf(e.tipo) === -1)
+                    .map(e => ({ tipo: e.tipo, data: e.data, descricao: String(e.descricao || '').slice(0, 400) }));
+                return c;
+            }
+            if (/\/pedidos(\/search)?$/.test(caminho) && Array.isArray(d)) { return d.map(itemLista); }
+        } catch (e) {}
+        return d;
+    }
+    let gralhaOcupado = false;
+    async function consultarViaNavegador(gravar, btn, auto) {
+        if (gralhaOcupado) throw new Error('Já existe uma consulta em andamento. Aguarde alguns segundos.');
+        gralhaOcupado = true;
+        try { return await consultarViaNavegadorInterno(gravar, btn, auto); } finally { gralhaOcupado = false; }
+    }
+    async function consultarViaNavegadorInterno(gravar, btn, auto) {
+        const alvo = await acharPonte();
+        if (!alvo) throw new Error('Não achei a janela do site-gralha. Na sub-aba "Conta de acesso" clique em "Abrir o site-gralha (janela)", entre nele, deixe a janela aberta, com a ponte ativa (gralha_ponte_site.js incluído no site-gralha ou o script gralha_token_envio.user.js no Tampermonkey), e tente de novo.');
+        // auto (caixa "Atualizar sozinho"): sempre APLICA, independente do botão manual/automático do servidor (a trava de lote continua valendo)
+        const rota = 'gralha_sync' + ((auto || gravar) ? '&aplicar=1' : '&simular=1') + '&origem=' + (auto ? 'auto' : (gravar ? 'sincronizar' : 'conferir'));
+        let feitas = 0, novos = {};
+        const sessao = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+        for (let rodada = 1; rodada <= 25; rodada++) {
+            // O servidor guarda as respostas anteriores (por "sessao"); aqui vão só as novas, em base64 (o firewall barra corpo JSON grande/com URLs).
+            const bytes = new TextEncoder().encode(JSON.stringify(novos));
+            let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            let d;
+            try { d = await gralhaRequest(rota, 'POST', { navegador: true, sessao, pre64: btoa(bin) }); }
+            catch (e) { throw new Error(e.message + ' (rodada ' + rodada + ', ' + feitas + ' consultas já feitas)'); }
+            if (!d.pendentes || !d.pendentes.length) return d;
+            if (btn) btn.textContent = 'Consultando o site-gralha (' + feitas + ' consultas)...';
+            const urls = d.pendentes.filter(u => String(u).indexOf(d.base) === 0);
+            const r = await msgPonte(alvo, { tipo: 'gralha-ponte-consulta', urls }, 'gralha-ponte-resposta', 60000);
+            if (!r || !r.resultados) throw new Error('A ponte do site-gralha não respondeu. Recarregue a janela do site-gralha e tente de novo.');
+            novos = {};
+            for (const u of urls) {
+                const x = r.resultados[u] || { status: 0, dados: null };
+                if (x.status === 401) throw new Error('Sua sessão no site-gralha venceu. Entre de novo nele e repita.');
+                novos[u] = { status: x.status, dados: gralhaEnxugar(u, x.dados) };
+                feitas++;
+            }
+        }
+        throw new Error('A conferência pediu consultas demais. Tente de novo.');
+    }
+
+    // ---------- Login pelo iframe do site-gralha ----------
+    // O login fica só no navegador (iframe ou janela do site-gralha); a consulta passa pela ponte acima.
+    const GRALHA_SITE_URL = 'https://sistema-externo.example/';
+    const GRALHA_SITE_ORIGEM = 'https://sistema-externo.example';
+    function gralhaIframeStatus(texto, ok) {
+        const el = document.getElementById('gralhaIframeStatus');
+        el.textContent = texto;
+        el.style.background = ok === true ? '#d6f5e3' : ok === false ? '#fde4e4' : 'var(--border)';
+        el.style.color = ok === true ? '#0d5c31' : ok === false ? '#8e1c1c' : 'var(--text-dark)';
+    }
+    // Login em janela própria (o site-gralha não carrega dentro de quadro).
+    let gralhaJanela = null;
+    document.getElementById('btnGralhaJanela').addEventListener('click', () => {
+        gralhaJanela = window.open(GRALHA_SITE_URL, 'gralhaLogin', 'width=520,height=720');
+        if (!gralhaJanela) { showToast('O navegador bloqueou a janela. Permita pop-ups para esta página.', 'warning'); return; }
+        gralhaIframeStatus('Janela aberta. Entre no site-gralha e volte aqui para usar o Conferir.');
+    });
+
+    // ---------- Atualização automática pelo navegador, em horários agendados ----------
+    // Nos horários da lista (todo dia) faz a mesma consulta geral do "Sincronizar e aplicar": produção, vagas, rastreio e mensagens (se ligadas).
+    // Não depende do modo manual/automático. Os horários ficam salvos neste navegador. Horário que passou com a página fechada não é recuperado.
+    let gralhaAutoTimer = null;
+    let gralhaHorarios = [];
+    try { gralhaHorarios = JSON.parse(localStorage.getItem('GRALHA_HORARIOS') || '[]').filter(h => /^\d\d:\d\d$/.test(h)); } catch (e) {}
+    function gralhaAutoInfo(texto, erro) {
+        const el = document.getElementById('gralhaAutoInfo');
+        el.textContent = texto; el.style.color = erro ? '#8e1c1c' : '';
+    }
+    function gralhaHorariosSalvar() {
+        gralhaHorarios = Array.from(new Set(gralhaHorarios)).sort();
+        try { localStorage.setItem('GRALHA_HORARIOS', JSON.stringify(gralhaHorarios)); } catch (e) {}
+        const box = document.getElementById('gralhaHorarios');
+        box.innerHTML = gralhaHorarios.length
+            ? gralhaHorarios.map(h => '<span style="background:#e2e8f0;border-radius:14px;padding:3px 6px 3px 10px;font-weight:700;font-size:.85rem;">' + h +
+                ' <button type="button" data-h="' + h + '" title="Remover" style="border:0;background:none;cursor:pointer;font-weight:700;">×</button></span>').join('')
+            : '<span style="color:#64748b;font-size:.85rem;">Nenhum horário agendado.</span>';
+        gralhaAutoResumo();
+    }
+    function gralhaAutoResumo() {
+        if (!document.getElementById('gralhaAutoBox').checked) { gralhaAutoInfo('Desligado.'); return; }
+        if (!gralhaHorarios.length) { gralhaAutoInfo('Ligado, mas sem horários: adicione ao menos um.', true); return; }
+        const agora = new Date(), hm = p => String(p).padStart(2, '0');
+        const atual = hm(agora.getHours()) + ':' + hm(agora.getMinutes());
+        const prox = gralhaHorarios.find(h => h > atual) || gralhaHorarios[0] + ' (amanhã)';
+        gralhaAutoInfo('Ligado. Próxima atualização: ' + prox + '.');
+    }
+    async function gralhaAutoRodar() {
+        const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        try {
+            const d = await consultarViaNavegador(false, null, true);
+            if (d.erro) { gralhaAutoInfo(hora() + ' — ' + d.erro, true); return; }
+            if (d.pulado) { gralhaAutoInfo(hora() + ' — ' + d.pulado, true); return; }
+            const mov = (d.acoes || []).length + (d.vagas || []).length + (d.rastreio || []).length;
+            const erro1 = (d.erros && d.erros.length) ? ' ⚠ ' + d.erros[0] : '';
+            gralhaAutoInfo('Última atualização: ' + hora() + (d.modo === 'aplicado' ? ' — aplicado: ' + mov + ' alteração(ões) gravada(s) no CGP.' : ' — NADA foi gravado.') + erro1, d.modo !== 'aplicado');
+            if (d.modo === 'aplicado' && mov > 0) { showToast('Site-gralha: ' + mov + ' alteração(ões) aplicada(s) no CGP.', 'success'); carregarGralhaAdmin(); }
+        } catch (e) {
+            gralhaAutoInfo(hora() + ' — ' + e.message, true);
+        }
+    }
+    // confere a cada 20 s se chegou um horário da lista (cada horário roda uma vez por dia)
+    function gralhaAutoTick() {
+        if (!document.getElementById('gralhaAutoBox').checked || !gralhaHorarios.length) return;
+        const agora = new Date(), hm = p => String(p).padStart(2, '0');
+        const atual = hm(agora.getHours()) + ':' + hm(agora.getMinutes());
+        if (gralhaHorarios.indexOf(atual) === -1) return;
+        const chave = agora.getFullYear() + '-' + hm(agora.getMonth() + 1) + '-' + hm(agora.getDate()) + ' ' + atual;
+        let feitos = '';
+        try { feitos = localStorage.getItem('GRALHA_HORARIO_FEITO') || ''; } catch (e) {}
+        if (feitos === chave) return;
+        try { localStorage.setItem('GRALHA_HORARIO_FEITO', chave); } catch (e) {}
+        gralhaAutoInfo('Atualizando (horário ' + atual + ')...');
+        gralhaAutoRodar();
+    }
+    function gralhaAutoLigar(ligado) {
+        try { localStorage.setItem('GRALHA_AUTO_NAVEGADOR', ligado ? '1' : '0'); } catch (e) {}
+        gralhaAutoResumo();
+    }
+    document.getElementById('gralhaAutoBox').addEventListener('change', (e) => gralhaAutoLigar(e.target.checked));
+    document.getElementById('gralhaHorarioAdd').addEventListener('click', () => {
+        const inp = document.getElementById('gralhaHorarioNovo');
+        if (!/^\d\d:\d\d$/.test(inp.value)) { showToast('Escolha um horário.', 'warning'); return; }
+        gralhaHorarios.push(inp.value); inp.value = '';
+        gralhaHorariosSalvar();
+    });
+    document.getElementById('gralhaHorarios').addEventListener('click', (e) => {
+        const h = e.target && e.target.getAttribute && e.target.getAttribute('data-h');
+        if (!h) return;
+        gralhaHorarios = gralhaHorarios.filter(x => x !== h);
+        gralhaHorariosSalvar();
+    });
+    try { if (localStorage.getItem('GRALHA_AUTO_NAVEGADOR') === '1') document.getElementById('gralhaAutoBox').checked = true; } catch (e) {}
+    gralhaHorariosSalvar();
+    gralhaAutoTimer = setInterval(gralhaAutoTick, 20000);
+
+    document.getElementById('btnGralhaLogAtualizar').addEventListener('click', carregarLogGralha);
+    document.getElementById('btnGralhaAuto').addEventListener('click', () => trocarModoGralha('automatico'));
+    document.getElementById('btnGralhaManual').addEventListener('click', () => trocarModoGralha('manual'));
+    document.getElementById('btnGralhaConferir').addEventListener('click', () => rodarGralha(false));
+    document.getElementById('btnGralhaSincronizar').addEventListener('click', () => {
+        abrirModal('Sincronizar e APLICAR agora? Tudo que o site-gralha mostrar de diferente será movimentado e gravado no CGP (mesmo no modo manual), respeitando a trava de lote.', () => rodarGralha(true));
+    });
+    document.getElementById('btnGralhaSalvar').addEventListener('click', async () => {
+        const usuario = document.getElementById('gralhaUsuario').value.trim();
+        const senha = document.getElementById('gralhaSenha').value;
+        const limite = parseInt(document.getElementById('gralhaLimite').value, 10);
+        const intervalo = parseInt(document.getElementById('gralhaIntervalo').value, 10);
+        const chaveApi = document.getElementById('gralhaChaveApi').value.trim();
+        if (!usuario && !chaveApi && !(gralhaEstado && gralhaEstado.chave_api_definida)) { showToast('Informe a chave de integração ou o usuário do site-gralha.', 'warning'); return; }
+        const corpo = { limite, intervalo };
+        if (usuario) { corpo.usuario = usuario; }
+        if (senha) { corpo.senha = senha; }
+        if (chaveApi) { corpo.chave_api = chaveApi; }
+        try {
+            desenharGralha(await gralhaRequest('gralha_credenciais', 'POST', corpo));
+            document.getElementById('gralhaSenha').value = '';
+            document.getElementById('gralhaChaveApi').value = '';
+            showToast('Conta do site-gralha salva.', 'success');
+        } catch (e) { showToast(e.message, 'error'); }
+    });
+    document.getElementById('btnGralhaRemoverChave').addEventListener('click', () => {
+        abrirModal('Remover a chave de integração? O servidor volta a usar usuário e senha.', async () => {
+            try { desenharGralha(await gralhaRequest('gralha_credenciais', 'POST', { remover_chave_api: true })); showToast('Chave removida.', 'success'); }
+            catch (e) { showToast(e.message, 'error'); }
+        });
+    });
+    document.getElementById('btnGralhaTestar').addEventListener('click', async () => {
+        try {
+            const r = await gralhaRequest('gralha_testar', 'POST', {});
+            showToast(r.ok ? 'Login no site-gralha funcionou.' : (r.erro || 'Login recusado.'), r.ok ? 'success' : 'error');
+        } catch (e) { showToast(e.message, 'error'); }
+    });
+    document.getElementById('btnGralhaMsgSalvar').addEventListener('click', () => {
+        const ligado = document.getElementById('gralhaMsgLigado').checked;
+        const textos = {};
+        document.querySelectorAll('#gralhaMsgCampos textarea').forEach(t => { textos[t.dataset.chave] = t.value.trim(); });
+        const salvar = async () => {
+            try {
+                desenharGralha(await gralhaRequest('gralha_mensagens', 'POST', { ligado, textos }));
+                showToast(ligado ? 'Mensagens salvas e ligadas.' : 'Mensagens salvas (interruptor desligado).', 'success');
+            } catch (e) { showToast(e.message, 'error'); }
+        };
+        const antes = !!(gralhaEstado && gralhaEstado.mensagens && gralhaEstado.mensagens.ligado);
+        if (ligado && !antes) {
+            abrirModal('Ligar as mensagens automáticas? Os clientes passarão a receber no rastreio as mensagens acima, uma vez por etapa, sempre que o site-gralha mostrar a mudança (no modo AUTOMÁTICO). Confira os textos antes de confirmar.', salvar);
+        } else { salvar(); }
+    });
+    document.getElementById('btnGralhaChave').addEventListener('click', () => {
+        abrirModal('Gerar uma chave nova para o agendamento? A chave antiga deixa de funcionar e o cron precisa ser atualizado com o endereço novo.', async () => {
+            try { desenharGralha(await gralhaRequest('gralha_chave', 'POST', {})); showToast('Chave nova gerada.', 'success'); }
+            catch (e) { showToast(e.message, 'error'); }
+        });
+    });
+    document.getElementById('btnGralhaCopiar').addEventListener('click', async () => {
+        const v = document.getElementById('gralhaUrlCron').value;
+        if (!v) { showToast('Gere uma chave primeiro.', 'warning'); return; }
+        try { await navigator.clipboard.writeText(v); showToast('Endereço copiado.', 'success'); }
+        catch (e) { document.getElementById('gralhaUrlCron').select(); showToast('Selecionei o endereço; copie com Ctrl+C.', 'info'); }
+    });
+
+    // ---------- Abas do painel ----------
+    const ABAS_ADMIN = [
+        { id: 'usuarios', rotulo: 'Usuários', icone: 'fa-users', cards: ['cardUsuarios', 'cardNovoUsuario'] },
+        { id: 'permissoes', rotulo: 'Permissões', icone: 'fa-user-shield', cards: ['cardPermissoes'] },
+        { id: 'filas', rotulo: 'Filas', icone: 'fa-route', cards: ['cardFilas'] },
+        { id: 'notas', rotulo: 'Notas', icone: 'fa-bullhorn', cards: ['cardNotas'] },
+        { id: 'sync', rotulo: 'Site-gralha', icone: 'fa-rotate', cards: ['cardGralha'] },
+        { id: 'senhas', rotulo: 'Senhas', icone: 'fa-key', cards: ['cardSenha'] }
+    ];
+    function abrirAba(id) {
+        const aba = ABAS_ADMIN.find(a => a.id === id) || ABAS_ADMIN[0];
+        document.querySelectorAll('.admin-grid > .admin-card').forEach(c => c.classList.add('aba-oculta'));
+        aba.cards.forEach(cid => { const c = document.getElementById(cid); if (c) { c.classList.remove('aba-oculta'); } });
+        const grade = document.getElementById('adminGrid');
+        if (grade) { grade.classList.toggle('aba-unica', aba.cards.length === 1); }
+        document.querySelectorAll('#adminAbas .admin-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba.id));
+        try { sessionStorage.setItem('ADMIN_ABA', aba.id); } catch (e) {}
+    }
+    function montarAbas() {
+        const grade = document.querySelector('.admin-grid');
+        if (grade) {
+            grade.id = 'adminGrid';
+            const primeiro = grade.querySelector('.admin-card');
+            if (primeiro && !primeiro.id) { primeiro.id = 'cardUsuarios'; }
+        }
+        const barra = document.getElementById('adminAbas');
+        if (!barra) { return; }
+        barra.innerHTML = '';
+        ABAS_ADMIN.forEach(a => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'admin-aba'; b.dataset.aba = a.id;
+            b.innerHTML = '<i class="fas ' + a.icone + '"></i> ' + a.rotulo;
+            b.addEventListener('click', () => abrirAba(a.id));
+            barra.appendChild(b);
+        });
+        let inicial = 'usuarios';
+        try { inicial = sessionStorage.getItem('ADMIN_ABA') || inicial; } catch (e) {}
+        abrirAba(inicial);
+        montarSubAbasGralha();
+    }
+
+    const SUBABAS_GRALHA = [
+        { id: 'conferencia', rotulo: 'Modo e conferência' },
+        { id: 'log', rotulo: 'Histórico (log)' },
+        { id: 'conta', rotulo: 'Conta de acesso' },
+        { id: 'agenda', rotulo: 'Agendamento (cron)' },
+        { id: 'mensagens', rotulo: 'Mensagens ao cliente' }
+    ];
+    function abrirSubAbaGralha(id) {
+        const sub = SUBABAS_GRALHA.find(a => a.id === id) || SUBABAS_GRALHA[0];
+        document.querySelectorAll('#cardGralha [data-gsub]').forEach(el => el.classList.toggle('aba-oculta', el.dataset.gsub !== sub.id));
+        document.querySelectorAll('#gralhaSubAbas .sub-aba').forEach(b => b.classList.toggle('ativa', b.dataset.sub === sub.id));
+        try { sessionStorage.setItem('ADMIN_SUBABA_GRALHA', sub.id); } catch (e) {}
+        if (sub.id === 'log') carregarLogGralha();
+    }
+    function montarSubAbasGralha() {
+        const barra = document.getElementById('gralhaSubAbas');
+        if (!barra) { return; }
+        barra.innerHTML = '';
+        SUBABAS_GRALHA.forEach(a => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'sub-aba'; b.dataset.sub = a.id; b.textContent = a.rotulo;
+            b.addEventListener('click', () => abrirSubAbaGralha(a.id));
+            barra.appendChild(b);
+        });
+        let inicial = 'conferencia';
+        try { inicial = sessionStorage.getItem('ADMIN_SUBABA_GRALHA') || inicial; } catch (e) {}
+        abrirSubAbaGralha(inicial);
+    }
+
+    // ---------- Notas de atualização ----------
+    const NOTAS_API = 'api/api_notas.php';
+    async function notasRequest(rota, method = 'GET', data = null) {
+        const options = { method, headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO_ATUAL } };
+        if (data && method !== 'GET') { options.body = JSON.stringify(data); }
+        const response = await fetch(NOTAS_API + '?route=' + rota, options);
+        const texto = await response.text();
+        let json = null;
+        try { json = texto ? JSON.parse(texto) : null; } catch (e) {}
+        if (!response.ok) { throw new Error((json && json.error) || ('HTTP ' + response.status)); }
+        if (json === null) { throw new Error('Resposta inválida (o arquivo api_notas.php foi enviado?)'); }
+        return json;
+    }
+    function formatarDataNota(v) {
+        const d = new Date(String(v).replace(' ', 'T'));
+        return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+    async function carregarNotasAdmin() {
+        const box = document.getElementById('notasLista');
+        try {
+            const r = await notasRequest('notas&usuario=' + encodeURIComponent(USUARIO_ATUAL));
+            const notas = r.notas || [];
+            document.getElementById('notasBadge').textContent = notas.length;
+            box.innerHTML = notas.length ? notas.map(n => `
+                <div class="nota-item">
+                    <div class="nota-topo">
+                        <span class="nota-titulo">${escFila(n.titulo)}</span>
+                        ${n.versao ? `<span class="nota-versao">${escFila(n.versao)}</span>` : ''}
+                        <div class="nota-acoes">
+                            <button type="button" onclick="verCientesNota(${n.id})"><i class="fas fa-check-double"></i> Quem viu</button>
+                            <button type="button" onclick="excluirNota(${n.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="nota-meta">${escFila(formatarDataNota(n.criado_em))} • por ${escFila(n.autor || '')}</div>
+                    <div class="nota-msg">${escFila(n.mensagem)}</div>
+                    <div class="nota-cientes" id="notaCientes${n.id}"></div>
+                </div>`).join('') : '<div style="text-align:center;padding:16px;color:var(--text-light);font-size:.8rem;">Nenhuma nota publicada ainda.</div>';
+        } catch (e) {
+            box.innerHTML = '<div style="padding:14px;color:var(--danger);font-size:.8rem;">' + escFila(e.message) + '</div>';
+        }
+    }
+    async function verCientesNota(id) {
+        const el = document.getElementById('notaCientes' + id);
+        if (!el) return;
+        try {
+            const r = await notasRequest('notas/' + id + '/cientes');
+            const l = r.cientes || [];
+            el.textContent = l.length ? ('Ciente (' + l.length + '): ' + l.map(c => c.usuario).join(', ')) : 'Ninguém deu ciente ainda.';
+        } catch (e) { el.textContent = 'Erro: ' + e.message; }
+    }
+    function excluirNota(id) {
+        abrirModal('Excluir esta nota de atualização? Ela some do sininho de todos.', async () => {
+            try {
+                await notasRequest('notas/' + id, 'DELETE');
+                showToast('✅ Nota excluída!', 'success');
+                await carregarNotasAdmin();
+            } catch (e) { showToast('Erro ao excluir: ' + e.message, 'error'); }
+        });
+    }
+    document.getElementById('btnPublicarNota').addEventListener('click', async function() {
+        const titulo = document.getElementById('novaNotaTitulo').value.trim();
+        const versao = document.getElementById('novaNotaVersao').value.trim();
+        const mensagem = document.getElementById('novaNotaMsg').value.trim();
+        if (!titulo || !mensagem) { showToast('Preencha o título e a mensagem!', 'warning'); return; }
+        try {
+            await notasRequest('notas', 'POST', { titulo, versao, mensagem });
+            document.getElementById('novaNotaTitulo').value = '';
+            document.getElementById('novaNotaVersao').value = '';
+            document.getElementById('novaNotaMsg').value = '';
+            showToast('✅ Nota publicada! Todos vão receber o pop-up.', 'success');
+            await carregarNotasAdmin();
+        } catch (e) { showToast('Erro ao publicar: ' + e.message, 'error'); }
+    });
+
+    init();
+    carregarNotasAdmin();
+    </script>
+
+</body>
+</html>

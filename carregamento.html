@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F3B5C">
+<title>Separação para carregamento</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+        --bg: #eef2f7; --card: #ffffff; --borda: #d9e0ea; --texto: #14202e; --suave: #5b6778;
+        --primaria: #0F3B5C; --azul: #0EA5E9; --azul-claro: #e0f2fe;
+        --verde: #16a34a; --verde-escuro: #14803c; --verde-claro: #dcfce7;
+        --ambar: #f59e0b; --ambar-claro: #fef3c7; --vermelho: #d23b3b; --campo: #f6f8fb;
+        --sombra: 0 2px 10px rgba(16, 32, 56, .08);
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #0f1a2e; --card: #1a2a44; --borda: #2a3a5a; --texto: #f0f4f8; --suave: #9fb0c6; --campo: #14223a;
+            --azul-claro: #0c3a55; --verde-claro: #12391f; --ambar-claro: #4a3a10; --sombra: 0 2px 14px rgba(0, 0, 0, .35);
+        }
+    }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+        background: var(--bg); color: var(--texto); font-size: 16px; line-height: 1.35;
+        padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    }
+    button { font-family: inherit; font-size: inherit; cursor: pointer; border: 0; }
+    input, textarea, select { font-family: inherit; font-size: 16px; color: var(--texto); }
+
+    /* ---------- topo ---------- */
+    .topo { background: var(--primaria); color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+    .topo-linha { display: flex; align-items: center; gap: 10px; }
+    .topo h1 { font-size: 17px; font-weight: 800; letter-spacing: .3px; flex: 1; }
+    .topo h1 small { display: block; font-size: 11px; font-weight: 600; opacity: .75; letter-spacing: 0; }
+    .topo .pct { font-size: 22px; font-weight: 900; }
+    .barra { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .25); overflow: hidden; margin-top: 8px; }
+    .barra span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #4ade80); border-radius: 999px; transition: width .35s ease; }
+
+    main { max-width: 760px; margin: 0 auto; padding: 14px 12px 0; }
+
+    /* ---------- cartão do pedido ---------- */
+    .hero { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; box-shadow: var(--sombra); }
+    .hero .rot { font-size: 12px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .8px; }
+    .hero .cliente { font-size: 24px; font-weight: 900; line-height: 1.15; margin: 2px 0 10px; word-break: break-word; }
+    .hero .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 15px; background: var(--azul-claro); color: #0369a1; }
+    .chip.pedido { background: var(--primaria); color: #fff; font-size: 17px; }
+    .chip.ok { background: var(--verde-claro); color: var(--verde-escuro); }
+    .chip.alerta { background: var(--ambar-claro); color: #b45309; }
+    .hero .resumo { margin-top: 12px; font-size: 15px; color: var(--suave); }
+    .hero .resumo b { color: var(--texto); }
+
+    .guia { margin-top: 12px; background: var(--card); border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; }
+    .guia summary { padding: 12px 14px; font-weight: 800; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+    .guia summary::-webkit-details-marker { display: none; }
+    .guia summary::after { content: "▾"; margin-left: auto; color: var(--suave); }
+    .guia[open] summary::after { content: "▴"; }
+    .guia ol { list-style: none; padding: 0 14px 14px; display: grid; gap: 10px; }
+    .guia li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+    .guia li i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--azul); color: #fff; font-style: normal; font-weight: 900; display: grid; place-items: center; }
+
+    .quem { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 10px 14px; font-size: 15px; }
+    .quem b { font-size: 17px; }
+    .btn-link { background: none; color: var(--azul); font-weight: 800; padding: 6px 4px; text-decoration: underline; }
+
+    .filtros { display: flex; gap: 6px; margin: 14px 0 4px; background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 5px; }
+    .filtros button { flex: 1; padding: 11px 6px; border-radius: 10px; background: transparent; color: var(--suave); font-weight: 800; font-size: 14px; }
+    .filtros button.on { background: var(--primaria); color: #fff; }
+
+    /* ---------- seções e itens ---------- */
+    .secao { margin-top: 18px; }
+    .secao-cab { display: flex; align-items: center; gap: 10px; margin: 0 4px 8px; }
+    .secao-cab h2 { font-size: 19px; font-weight: 900; flex: 1; }
+    .secao-cab .cont { font-weight: 900; font-size: 15px; background: var(--azul-claro); color: #0369a1; padding: 3px 12px; border-radius: 999px; }
+    .secao-cab .cont.ok { background: var(--verde-claro); color: var(--verde-escuro); }
+    .secao-ajuda { margin: -2px 4px 10px; color: var(--suave); font-size: 14px; }
+    .grupo-cab { margin: 12px 4px 6px; font-size: 13px; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .6px; display: flex; gap: 6px; align-items: center; }
+    .grupo-cab::before { content: "📍"; }
+    .sub-cab { margin: 16px 4px 8px; padding-bottom: 4px; font-size: 14px; font-weight: 900; color: var(--primaria); text-transform: uppercase; letter-spacing: .6px; border-bottom: 2px solid var(--borda); }
+    @media (prefers-color-scheme: dark) { .sub-cab { color: var(--azul); } }
+    .amb { margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--texto); }
+
+    .item { background: var(--card); border: 2px solid var(--borda); border-radius: 16px; padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: auto 1fr; gap: 12px; box-shadow: var(--sombra); transition: border-color .2s, background .2s; }
+    .item.parcial { border-color: var(--ambar); }
+    .item.feito { border-color: var(--verde); background: var(--verde-claro); }
+    .chk { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--borda); background: var(--card); color: transparent; font-size: 28px; font-weight: 900; display: grid; place-items: center; transition: all .15s; }
+    .item.feito .chk { background: var(--verde); border-color: var(--verde); color: #fff; animation: pop .35s; }
+    .item.parcial .chk { border-color: var(--ambar); color: var(--ambar); font-size: 18px; }
+    @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    .item .nome { font-size: 18px; font-weight: 800; line-height: 1.2; word-break: break-word; }
+    .item .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; }
+    .tag { font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--campo); border: 1px solid var(--borda); color: var(--suave); }
+    .tag.porta { background: #ede9fe; border-color: #ddd6fe; color: #6d28d9; }
+    .tag.fech { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+    .tag.extra { background: var(--ambar-claro); border-color: #fde68a; color: #b45309; }
+    .cod { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: var(--campo); border: 1px solid var(--borda); color: var(--primaria); }
+    .item.feito .cod, .item.feito .onde span { background: rgba(255, 255, 255, .55); color: #14202e; }
+    @media (prefers-color-scheme: dark) { .item.feito .cod, .item.feito .onde span { background: rgba(255, 255, 255, .14); color: var(--texto); } }
+    .onde { margin-top: 6px; font-size: 14px; color: var(--suave); }
+    .onde span { display: inline-block; background: var(--campo); border: 1px solid var(--borda); border-radius: 8px; padding: 1px 8px; margin: 2px 4px 0 0; font-size: 13px; font-weight: 700; color: var(--texto); }
+    .obs-item { margin-top: 6px; font-size: 14px; font-weight: 700; color: #b45309; }
+    .por { margin-top: 6px; font-size: 13px; color: var(--verde-escuro); font-weight: 700; }
+    .controle { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .precisa { font-size: 15px; color: var(--suave); }
+    .precisa b { font-size: 22px; color: var(--texto); }
+    .stepper { display: inline-flex; align-items: center; background: var(--campo); border: 2px solid var(--borda); border-radius: 14px; overflow: hidden; margin-left: auto; }
+    .stepper button { width: 56px; height: 52px; background: transparent; font-size: 28px; font-weight: 900; color: var(--primaria); }
+    .stepper button:active { background: var(--azul-claro); }
+    .stepper button:disabled { opacity: .3; }
+    .stepper .valor { min-width: 78px; text-align: center; font-size: 22px; font-weight: 900; }
+    .btn-tudo { flex: 1 1 100%; padding: 14px; border-radius: 14px; background: var(--azul); color: #fff; font-weight: 900; font-size: 17px; box-shadow: 0 3px 0 #0b82b8; }
+    .btn-tudo:active { transform: translateY(2px); box-shadow: none; }
+    .btn-tudo.desfazer { background: transparent; color: var(--suave); box-shadow: none; border: 2px dashed var(--borda); font-size: 15px; font-weight: 800; padding: 10px; }
+    .vazio { text-align: center; padding: 18px; color: var(--suave); background: var(--card); border: 2px dashed var(--borda); border-radius: 14px; margin-bottom: 10px; }
+
+    /* ---------- observação e extra ---------- */
+    .cartao { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 14px; margin-top: 18px; box-shadow: var(--sombra); }
+    .cartao h2 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+    .cartao p { color: var(--suave); font-size: 14px; margin-bottom: 8px; }
+    textarea, input[type=text], input[type=number], select { width: 100%; border: 2px solid var(--borda); border-radius: 12px; padding: 12px; background: var(--campo); }
+    textarea { min-height: 96px; resize: vertical; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--azul); }
+    .linha-form { display: flex; gap: 8px; margin-top: 8px; }
+    .linha-form > :first-child { flex: 1; }
+    .linha-form input[type=number] { width: 96px; flex: none; }
+    .btn { padding: 13px 18px; border-radius: 12px; font-weight: 900; background: var(--primaria); color: #fff; }
+    .btn.sec { background: var(--campo); color: var(--texto); border: 2px solid var(--borda); }
+    .btn.verde { background: var(--verde); }
+    .btn.perigo { background: var(--vermelho); }
+    .btn:disabled { opacity: .5; }
+    details.extra summary { cursor: pointer; font-weight: 900; font-size: 17px; list-style: none; }
+    details.extra summary::-webkit-details-marker { display: none; }
+
+    /* ---------- barra inferior ---------- */
+    .acao { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--card); border-top: 1px solid var(--borda); box-shadow: 0 -4px 16px rgba(0, 0, 0, .12); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    .acao-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .acao .falta { flex: 1; font-size: 15px; color: var(--suave); line-height: 1.2; }
+    .acao .falta b { display: block; font-size: 20px; color: var(--texto); }
+    .acao .falta.ok b { color: var(--verde-escuro); }
+    .btn-final { padding: 16px 20px; border-radius: 14px; font-weight: 900; font-size: 17px; background: var(--campo); color: var(--suave); border: 2px solid var(--borda); }
+    .btn-final.pronto { background: var(--verde); color: #fff; border-color: var(--verde); box-shadow: 0 3px 0 var(--verde-escuro); animation: pulso 1.6s infinite; }
+    @keyframes pulso { 50% { transform: scale(1.03); } }
+
+    /* ---------- etapas ---------- */
+    #pedido .hero { padding: 14px 16px; }
+    #pedido .hero .cliente { font-size: 22px; margin-bottom: 8px; }
+    .trilha { display: flex; align-items: center; margin: 12px 2px 4px; }
+    .passo { background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--suave); font-weight: 800; font-size: 12px; min-width: 60px; padding: 2px 0; }
+    .passo .bola { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 3px solid var(--borda); font-size: 15px; font-weight: 900; transition: all .25s; }
+    .passo.atual .bola { background: var(--primaria); border-color: var(--primaria); color: #fff; transform: scale(1.12); box-shadow: 0 0 0 4px rgba(14, 165, 233, .25); }
+    .passo.atual { color: var(--texto); }
+    .passo.feita .bola { background: var(--verde); border-color: var(--verde); color: #fff; }
+    .fio { flex: 1; height: 4px; border-radius: 4px; background: var(--borda); margin: 0 2px 18px; transition: background .3s; }
+    .fio.feita { background: var(--verde); }
+    .palco { position: relative; overflow-x: clip; }
+    .pagina { width: 100%; }
+    .pagina.saindo { position: absolute; top: 0; left: 0; pointer-events: none; }
+    .entra-dir { animation: entraDir .46s cubic-bezier(.22, .8, .3, 1) both; }
+    .entra-esq { animation: entraEsq .46s cubic-bezier(.22, .8, .3, 1) both; }
+    .sai-esq { animation: saiEsq .46s cubic-bezier(.22, .8, .3, 1) both; }
+    .sai-dir { animation: saiDir .46s cubic-bezier(.22, .8, .3, 1) both; }
+    @keyframes entraDir { from { transform: translateX(72px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes entraEsq { from { transform: translateX(-72px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes saiEsq { from { transform: none; opacity: 1; } to { transform: translateX(-72px); opacity: 0; } }
+    @keyframes saiDir { from { transform: none; opacity: 1; } to { transform: translateX(72px); opacity: 0; } }
+    .etapa-cab { margin: 16px 4px 10px; }
+    .etapa-num { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--azul); }
+    .etapa-tit { display: flex; align-items: center; gap: 10px; }
+    .etapa-tit h2 { font-size: 23px; font-weight: 900; flex: 1; }
+    .etapa-tit .cont { font-weight: 900; font-size: 15px; background: var(--azul-claro); color: #0369a1; padding: 3px 12px; border-radius: 999px; }
+    .etapa-tit .cont.ok { background: var(--verde-claro); color: var(--verde-escuro); }
+    .etapa-ajuda { color: var(--suave); font-size: 14px; margin-top: 4px; }
+    .resumo-lista { display: grid; gap: 8px; margin-bottom: 4px; }
+    .resumo-linha { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 2px solid var(--borda); border-radius: 14px; padding: 14px; color: var(--texto); font-size: 16px; font-weight: 800; }
+    .resumo-linha .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: #fff; font-weight: 900; flex: none; }
+    .resumo-linha.falta { border-color: var(--vermelho); }
+    .resumo-linha.falta .ic { background: var(--vermelho); }
+    .resumo-linha .nm { flex: 1; }
+    .resumo-linha .qt { font-size: 14px; color: var(--suave); }
+    .resumo-linha.falta .qt { color: var(--vermelho); }
+    .btn-voltar { padding: 16px 14px; border-radius: 14px; font-weight: 800; background: var(--campo); color: var(--texto); border: 2px solid var(--borda); }
+
+    /* ---------- janelas ---------- */
+    .fundo { position: fixed; inset: 0; z-index: 100; background: rgba(8, 20, 40, .6); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+    .janela { background: var(--card); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 90vh; overflow: auto; animation: sobe .25s ease; }
+    @keyframes sobe { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .janela h3 { font-size: 21px; font-weight: 900; margin-bottom: 6px; }
+    .janela p { color: var(--suave); margin-bottom: 12px; font-size: 15px; }
+    .janela .botoes { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .janela .botoes .btn { flex: 1 1 140px; }
+    .faltam-lista { list-style: none; margin: 8px 0; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; }
+    .faltam-lista li { padding: 9px 12px; border-bottom: 1px solid var(--borda); font-size: 15px; display: flex; gap: 8px; }
+    .faltam-lista li:last-child { border: 0; }
+    .faltam-lista b { margin-left: auto; color: var(--vermelho); white-space: nowrap; }
+    .nomes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .nomes button { padding: 12px 16px; border-radius: 12px; background: var(--campo); border: 2px solid var(--borda); font-weight: 800; color: var(--texto); }
+    .nomes button.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #14202e; color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 700; z-index: 200; max-width: 92vw; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
+    .toast.erro { background: var(--vermelho); }
+
+    .final-banner { margin-top: 12px; background: var(--verde-claro); border: 2px solid var(--verde); border-radius: 16px; padding: 14px; }
+    .final-banner h2 { font-size: 20px; color: var(--verde-escuro); }
+    .final-banner p { margin-top: 4px; font-size: 15px; }
+    .rodape { text-align: center; color: var(--suave); font-size: 12px; margin: 22px 12px 0; }
+    .carregando, .erro-pag { text-align: center; padding: 60px 20px; color: var(--suave); }
+    .erro-pag h2 { color: var(--texto); margin-bottom: 8px; }
+    .gira { width: 44px; height: 44px; border: 4px solid var(--borda); border-top-color: var(--azul); border-radius: 50%; margin: 0 auto 16px; animation: gira 1s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="topo" id="topo" hidden>
+    <div class="topo-linha">
+        <h1>🚚 Separação para carregamento<small>Minha Empresa · Marcenaria</small></h1>
+        <div class="pct" id="pct">0%</div>
+    </div>
+    <div class="barra"><span id="barra"></span></div>
+</div>
+
+<main id="app">
+    <div class="carregando"><div class="gira"></div>Abrindo a lista de separação…</div>
+</main>
+
+<div class="acao" id="acao" hidden>
+    <div class="acao-in">
+        <div class="falta" id="falta"></div>
+        <button class="btn-voltar" id="btnVoltar" type="button" hidden>← Voltar</button>
+        <button class="btn-final" id="btnFinal" type="button">Avançar →</button>
+    </div>
+</div>
+
+<div id="camada"></div>
+
+<script>
+(function () {
+    'use strict';
+    var API_URL = 'api/api_expedicao.php';
+    var TOKEN = (new URLSearchParams(location.search).get('c') || '').replace(/[^A-Za-z0-9]/g, '');
+    var INTERVALO_MS = 12000;
+
+    var dados = null;            // resposta do servidor
+    var filtro = 'tudo';         // tudo | falta | feito
+    var pessoa = '';
+    var fila = Promise.resolve();
+    var pendentes = 0;
+    var obsSalva = '';           // última observação conhecida do servidor
+    var obsDigitada = null;      // o que a pessoa está digitando (null = não mexeu)
+
+    function $(id) { return document.getElementById(id); }
+    function lembrar(c) { try { return localStorage.getItem(c) || ''; } catch (e) { return ''; } }
+    function guardar(c, v) { try { localStorage.setItem(c, v); } catch (e) { /* sem storage */ } }
+    pessoa = lembrar('ga_carreg_pessoa');
+
+    function el(tag, cls, txt) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt !== undefined && txt !== null) e.textContent = txt;
+        return e;
+    }
+
+    // ---------- aparelho (IP o servidor enxerga; aqui só montamos "quem é este aparelho") ----------
+    var aparelho = { id: '', desc: '' };
+    function novoId() {
+        try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* segue */ }
+        var s = ''; for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+        return s;
+    }
+    aparelho.id = lembrar('ga_aparelho_id');
+    if (!/^[A-Za-z0-9-]{8,40}$/.test(aparelho.id)) { aparelho.id = novoId(); guardar('ga_aparelho_id', aparelho.id); }
+    function descrever(dicas) {
+        var ua = navigator.userAgent || '', m;
+        var so = (m = /Android ([\d.]+)/.exec(ua)) ? 'Android ' + m[1] : /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad'
+            : /Windows NT/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chrome OS' : /Linux/.test(ua) ? 'Linux' : '';
+        var nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+            : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+        var modelo = '';
+        if (dicas && dicas.model) modelo = dicas.model;
+        else if ((m = /Android [\d.]+; ([^;)]+)/.exec(ua)) && m[1] !== 'K') modelo = m[1].replace(/ Build.*/, '');
+        if (dicas && dicas.platform === 'Windows' && dicas.platformVersion) so = parseInt(dicas.platformVersion, 10) >= 13 ? 'Windows 11' : 'Windows 10';
+        var tela = (screen && screen.width) ? Math.round(screen.width) + 'x' + Math.round(screen.height) : '';
+        return [modelo, so, nav, tela].filter(Boolean).join(' • ');
+    }
+    aparelho.desc = descrever(null);
+    var aparelhoPronto = (function () {
+        try {
+            if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                var p = navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion'])
+                    .then(function (d) { aparelho.desc = descrever(d); }, function () { /* fica o básico */ });
+                return Promise.race([p, new Promise(function (r) { setTimeout(r, 1200); })]);
+            }
+        } catch (e) { /* segue */ }
+        return Promise.resolve();
+    })();
+
+    async function api(rota, corpo) {
+        await aparelhoPronto;
+        var url = API_URL + '?route=' + rota + '&ap=' + encodeURIComponent(aparelho.id) + '&ad=' + encodeURIComponent(aparelho.desc) + (corpo ? '' : '&t=' + encodeURIComponent(TOKEN));
+        var r = await fetch(url, {
+            method: corpo ? 'POST' : 'GET',
+            headers: corpo ? { 'Content-Type': 'application/json', 'Accept': 'application/json' } : { 'Accept': 'application/json' },
+            body: corpo ? JSON.stringify(corpo) : undefined, cache: 'no-store'
+        });
+        var d = null;
+        try { d = await r.json(); } catch (e) { /* sem json */ }
+        if (!r.ok) { var er = new Error((d && d.error) || ('Erro ' + r.status)); er.status = r.status; er.dados = d; throw er; }
+        return d;
+    }
+
+    // ---------- utilidades ----------
+    function hoje() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function agoraTxt() { var d = new Date(); return hoje() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':00'; }
+    function quando(s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+        if (!m) return '';
+        var hm = m[4] + ':' + m[5];
+        return (m[1] + '-' + m[2] + '-' + m[3] === hoje()) ? hm : m[3] + '/' + m[2] + ' ' + hm;
+    }
+    function vibrar(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração */ } }
+    var toastT = null;
+    function aviso(txt, erro) {
+        var t = document.querySelector('.toast');
+        if (t) t.remove();
+        t = el('div', 'toast' + (erro ? ' erro' : ''), txt);
+        document.body.appendChild(t);
+        clearTimeout(toastT);
+        toastT = setTimeout(function () { t.remove(); }, erro ? 5000 : 2200);
+    }
+    function totais() {
+        var tot = 0, fei = 0, itensOk = 0, itens = (dados && dados.itens) || [];
+        itens.forEach(function (i) { tot += i.qtd; fei += Math.min(i.sep, i.qtd); if (i.sep >= i.qtd) itensOk++; });
+        return { total: tot, feito: fei, itens: itens.length, itensOk: itensOk, faltam: itens.length - itensOk, faltaUn: tot - fei };
+    }
+    function finalizado() { return dados && dados.status === 'separado'; }
+
+    // ---------- nome de quem separa ----------
+    function pedirNome(depois) {
+        var cam = $('camada'); cam.textContent = '';
+        var fundo = el('div', 'fundo'), j = el('div', 'janela');
+        j.appendChild(el('h3', null, '👋 Quem está separando?'));
+        j.appendChild(el('p', null, 'Escolha o seu nome (ou escreva). Ele fica registrado em tudo que você separar.'));
+        var escolhido = pessoa;
+        var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Escreva seu nome'; inp.maxLength = 60; inp.value = pessoa; inp.autocomplete = 'name';
+        var lista = (dados && dados.responsaveis) || [];
+        if (lista.length) {
+            var caixa = el('div', 'nomes');
+            lista.forEach(function (n) {
+                var b = el('button', n === pessoa ? 'on' : '', n); b.type = 'button';
+                b.onclick = function () { escolhido = n; inp.value = n; Array.prototype.forEach.call(caixa.children, function (x) { x.className = ''; }); b.className = 'on'; };
+                caixa.appendChild(b);
+            });
+            j.appendChild(caixa);
+        }
+        j.appendChild(inp);
+        var bot = el('div', 'botoes');
+        var ok = el('button', 'btn verde', 'Continuar'); ok.type = 'button';
+        ok.onclick = function () {
+            var n = inp.value.replace(/\s+/g, ' ').trim();
+            if (n.length < 2) { aviso('Escreva o seu nome para continuar.', true); inp.focus(); return; }
+            pessoa = n; guardar('ga_carreg_pessoa', n); cam.textContent = ''; render();
+            if (depois) depois();
+        };
+        var cancelar = el('button', 'btn sec', 'Agora não'); cancelar.type = 'button';
+        cancelar.onclick = function () { cam.textContent = ''; };
+        bot.appendChild(cancelar); bot.appendChild(ok);
+        j.appendChild(bot); fundo.appendChild(j); cam.appendChild(fundo);
+        setTimeout(function () { inp.focus(); }, 80);
+    }
+    function exigirPessoa(depois) {
+        if (pessoa) return true;
+        pedirNome(depois);
+        return false;
+    }
+
+    // ---------- ações ----------
+    function achar(k) { var l = (dados && dados.itens) || []; for (var i = 0; i < l.length; i++) { if (l[i].k === k) return l[i]; } return null; }
+
+    function definirSep(k, novo) {
+        if (finalizado()) return;
+        if (!exigirPessoa(function () { definirSep(k, novo); })) return;
+        var it = achar(k);
+        if (!it) return;
+        novo = Math.max(0, Math.min(it.qtd, novo));
+        if (novo === it.sep) return;
+        var antes = { sep: it.sep, por: it.por, em: it.em };
+        it.sep = novo; it.por = pessoa; it.em = agoraTxt();
+        vibrar(novo >= it.qtd ? [30, 40, 30] : 15);
+        render();
+        pendentes++;
+        fila = fila.then(function () {
+            return api('carregamento_separar', { t: TOKEN, k: k, sep: novo, pessoa: pessoa });
+        }).then(function (r) {
+            if (pendentes <= 1) aplicar(r);
+        }).catch(function (e) {
+            aviso('Não consegui gravar: ' + e.message, true);
+            it.sep = antes.sep; it.por = antes.por; it.em = antes.em;
+            if (e.status === 409 || e.status === 404) recarregar(); else render();
+        }).then(function () { pendentes--; });
+    }
+
+    // listas geradas antes: item de FERRAGEM (ex.: FERRAGENS DO CLIENTE) que ficou em avulsos vai para a etapa de ferragens
+    function ajustarSecoes(d) {
+        (d.itens || []).forEach(function (i) {
+            if (i.secao === 'avulsos' && !i.extra && /FERRAGE/i.test(i.nome) && !/CORRER/i.test(i.nome)) { i.secao = 'ferragens'; i.tipo = 'ferragem'; }
+        });
+        return d;
+    }
+    function aplicar(r) {
+        if (!r || !r.itens) return;
+        dados = ajustarSecoes(r);
+        obsSalva = r.obs || '';
+        render();
+    }
+    async function recarregar(silencioso) {
+        try { aplicar(await api('carregamento_publico')); }
+        catch (e) { if (!silencioso) aviso('Sem conexão. Tente de novo.', true); }
+    }
+
+    async function salvarObs() {
+        if (!exigirPessoa(salvarObs)) return;
+        var ta = $('obsCampo'); if (!ta) return;
+        var btn = $('obsBtn'); btn.disabled = true;
+        try {
+            var r = await api('carregamento_obs', { t: TOKEN, obs: ta.value, pessoa: pessoa });
+            obsDigitada = null; aplicar(r); aviso('✅ Observação salva');
+        } catch (e) { aviso(e.message, true); if (e.status === 409) recarregar(); }
+        btn.disabled = false;
+    }
+
+    async function adicionarExtra() {
+        if (!exigirPessoa(adicionarExtra)) return;
+        var nome = $('extraNome').value.trim(), qtd = parseInt($('extraQtd').value, 10) || 1;
+        if (!nome) { aviso('Escreva o nome do item.', true); $('extraNome').focus(); return; }
+        var btn = $('extraBtn'); btn.disabled = true;
+        try {
+            var r = await api('carregamento_extra', { t: TOKEN, nome: nome, qtd: qtd, pessoa: pessoa });
+            $('extraNome').value = ''; $('extraQtd').value = '1';
+            aplicar(r); aviso('✅ Item acrescentado');
+        } catch (e) { aviso(e.message, true); if (e.status === 409) recarregar(); }
+        btn.disabled = false;
+    }
+
+    function finalizar() {
+        if (!dados || finalizado()) return;
+        if (!exigirPessoa(finalizar)) return;
+        var t = totais();
+        var cam = $('camada'); cam.textContent = '';
+        var fundo = el('div', 'fundo'), j = el('div', 'janela');
+        var obsEl = $('obsCampo');
+        var obsAtual = obsEl ? obsEl.value : (dados.obs || '');
+        var concluir = function (incompleto, obs) {
+            return async function () {
+                try {
+                    var r = await api('carregamento_concluir', { t: TOKEN, pessoa: pessoa, obs: obs(), incompleto: incompleto });
+                    cam.textContent = ''; obsDigitada = null; aplicar(r); vibrar([60, 40, 60]);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } catch (e) {
+                    aviso(e.message, true);
+                    if (e.status === 409) { cam.textContent = ''; recarregar(); }
+                }
+            };
+        };
+        if (t.faltam === 0) {
+            j.appendChild(el('h3', null, '✅ Finalizar a separação?'));
+            j.appendChild(el('p', null, 'Você separou tudo (' + t.itens + ' itens). Depois de finalizar, a lista fecha e não dá mais para mudar.'));
+            var bot = el('div', 'botoes');
+            var voltar = el('button', 'btn sec', 'Voltar'); voltar.type = 'button'; voltar.onclick = function () { cam.textContent = ''; };
+            var ok = el('button', 'btn verde', 'Sim, finalizar'); ok.type = 'button';
+            ok.onclick = concluir(false, function () { return obsAtual; });
+            bot.appendChild(voltar); bot.appendChild(ok); j.appendChild(bot);
+        } else {
+            j.appendChild(el('h3', null, '⚠️ Ainda faltam ' + t.faltam + (t.faltam === 1 ? ' item' : ' itens')));
+            j.appendChild(el('p', null, 'O ideal é voltar e separar tudo. Se algum item realmente não está disponível, explique o motivo abaixo e finalize mesmo assim.'));
+            var ul = el('ul', 'faltam-lista');
+            dados.itens.filter(function (i) { return i.sep < i.qtd; }).forEach(function (i) {
+                var li = el('li'); li.appendChild(el('span', null, i.nome)); li.appendChild(el('b', null, 'falta ' + (i.qtd - i.sep)));
+                ul.appendChild(li);
+            });
+            j.appendChild(ul);
+            var ta = el('textarea'); ta.placeholder = 'Por que está faltando? (obrigatório para finalizar assim)'; ta.value = obsAtual; ta.maxLength = 1000;
+            j.appendChild(ta);
+            var bot2 = el('div', 'botoes');
+            var v2 = el('button', 'btn verde', '← Voltar e separar'); v2.type = 'button'; v2.onclick = function () { cam.textContent = ''; };
+            var forcar = el('button', 'btn perigo', 'Finalizar mesmo faltando'); forcar.type = 'button';
+            var exec = concluir(true, function () { return ta.value; });
+            forcar.onclick = function () {
+                if (ta.value.trim().length < 5) { aviso('Explique o motivo na observação.', true); ta.focus(); return; }
+                exec();
+            };
+            bot2.appendChild(v2); bot2.appendChild(forcar); j.appendChild(bot2);
+        }
+        fundo.appendChild(j);
+        fundo.addEventListener('click', function (e) { if (e.target === fundo) cam.textContent = ''; });
+        cam.appendChild(fundo);
+    }
+
+    // ---------- desenho ----------
+    function cartaoItem(it) {
+        var feito = it.sep >= it.qtd, parcial = it.sep > 0 && !feito;
+        var bloq = finalizado();
+        var c = el('div', 'item' + (feito ? ' feito' : parcial ? ' parcial' : ''));
+        var chk = el('button', 'chk', parcial ? it.sep + '/' + it.qtd : '✔'); chk.type = 'button';
+        chk.setAttribute('aria-label', feito ? 'Desmarcar ' + it.nome : 'Marcar ' + it.nome + ' como separado');
+        chk.disabled = bloq;
+        chk.onclick = function () { definirSep(it.k, feito ? 0 : it.qtd); };
+        c.appendChild(chk);
+
+        var corpo = el('div');
+        corpo.appendChild(el('div', 'nome', it.nome));
+        var meta = el('div', 'meta');
+        var rot = it.extra ? ['extra', 'Acrescentado'] : it.secao === 'portas' ? ['porta', it.tipo === 'folhacorrer' ? 'FOLHA PORTA CORRER · só usinada' : it.tipo === 'folha' ? 'Porta (folha)' : 'Porta montada'] : it.tipo === 'fechadura' ? ['fech', 'Fechadura'] : it.tipo === 'puxador' ? ['fech', 'Puxador / concha'] : it.tipo === 'kitcorrer' ? ['fech', 'Kit de correr'] : it.tipo === 'ferragem' ? ['fech', 'Ferragem'] : it.tipo === 'vista' ? ['fech', 'Vista (vai separada)'] : it.tipo === 'cego' ? ['fech', 'Caixilho cego · porta de correr'] : null;
+        if (rot) meta.appendChild(el('span', 'tag ' + rot[0], rot[1]));
+        if (it.codigo) meta.appendChild(el('span', 'cod', 'Cód. ' + it.codigo));
+        corpo.appendChild(meta);
+        if (it.secao === 'portas' && it.grupo) corpo.appendChild(el('div', 'amb', '📍 ' + it.grupo));
+        if (it.secao !== 'portas' && it.grupos && it.grupos.length) {
+            var onde = el('div', 'onde', 'Vai em: ');
+            it.grupos.slice(0, 8).forEach(function (g) { onde.appendChild(el('span', null, g)); });
+            if (it.grupos.length > 8) onde.appendChild(el('span', null, '+' + (it.grupos.length - 8)));
+            corpo.appendChild(onde);
+        }
+        if (it.obs && !it.extra) corpo.appendChild(el('div', 'obs-item', '⚠ ' + it.obs));
+        if (it.sep > 0 && it.por) corpo.appendChild(el('div', 'por', '✔ ' + it.sep + ' separado(s) por ' + it.por + (it.em ? ' · ' + quando(it.em) : '')));
+        c.appendChild(corpo);
+
+        if (!bloq) {
+            var ctl = el('div', 'controle');
+            if (it.qtd > 1) {
+                var pr = el('div', 'precisa'); pr.appendChild(document.createTextNode('Separar ')); pr.appendChild(el('b', null, String(it.qtd))); pr.appendChild(document.createTextNode(' un.'));
+                ctl.appendChild(pr);
+                var st = el('div', 'stepper');
+                var menos = el('button', null, '−'); menos.type = 'button'; menos.disabled = it.sep <= 0; menos.setAttribute('aria-label', 'Tirar um');
+                menos.onclick = function () { definirSep(it.k, it.sep - 1); };
+                var val = el('div', 'valor', it.sep + ' / ' + it.qtd);
+                var mais = el('button', null, '+'); mais.type = 'button'; mais.disabled = feito; mais.setAttribute('aria-label', 'Separei mais um');
+                mais.onclick = function () { definirSep(it.k, it.sep + 1); };
+                st.appendChild(menos); st.appendChild(val); st.appendChild(mais); ctl.appendChild(st);
+            }
+            var b = el('button', 'btn-tudo' + (feito ? ' desfazer' : ''), feito ? 'Desfazer' : (it.qtd > 1 ? '✔ Separei tudo (' + it.qtd + ')' : '✔ Separei')); b.type = 'button';
+            b.onclick = function () { definirSep(it.k, feito ? 0 : it.qtd); };
+            ctl.appendChild(b);
+            c.appendChild(ctl);
+        }
+        return c;
+    }
+
+    // ---------- etapas (uma parte da separação por vez) ----------
+    var SECOES = [
+        { chave: 'portas', titulo: 'Portas', icone: '🚪', curto: 'Portas', ajuda: 'Portas montadas (giro) e folhas de porta de correr, que só são usinadas. Confira ambiente e medida.', agrupar: true },
+        { chave: 'ferragens', titulo: 'Fechaduras e ferragens', icone: '🔑', curto: 'Ferragens', ajuda: 'Fechaduras, puxadores/conchas e kits de correr que vão soltos, somando todos os ambientes (as dobradiças já vão montadas na porta).', agrupar: false },
+        { chave: 'avulsos', titulo: 'Vistas e itens avulsos', icone: '📦', curto: 'Avulsos', ajuda: 'As vistas dos kits vão separadas da porta. Veja também outros itens que precisam ir no mesmo carregamento.', agrupar: false }
+    ];
+    var etapaChave = '';      // 'portas' | 'ferragens' | 'avulsos' | 'conferir'
+    var animando = false;
+
+    function listaEtapas() {
+        var itens = (dados && dados.itens) || [], l = [];
+        SECOES.forEach(function (s) {
+            var lista = itens.filter(function (i) { return i.secao === s.chave; });
+            if (lista.length) l.push({ chave: s.chave, s: s, lista: lista });
+        });
+        l.push({ chave: 'conferir', curto: 'Conferir', icone: '✅' });
+        return l;
+    }
+    function etapaCompleta(e) { return !e.lista || e.lista.every(function (i) { return i.sep >= i.qtd; }); }
+    function indiceEtapa(l) {
+        for (var i = 0; i < l.length; i++) if (l[i].chave === etapaChave) return i;
+        return 0;
+    }
+    function primeiraIncompleta() {
+        var l = listaEtapas();
+        for (var i = 0; i < l.length; i++) if (l[i].lista && !etapaCompleta(l[i])) return l[i].chave;
+        return 'conferir';
+    }
+
+    // ---- ordem da lista: por tipo (montadas primeiro) e, dentro de cada tipo, do maior para o menor (100cm, 90cm, 80cm...) ----
+    function medidaCm(nome) {
+        var m = /(\d{2,3})(?:[.,]\d+)?\s*CM/i.exec(String(nome || ''));
+        return m ? parseInt(m[1], 10) : 0;
+    }
+    function subgrupoDe(secao, it) {
+        var n = String(it.nome || '').toUpperCase();
+        if (it.extra) return { r: 9, t: 'Itens acrescentados' };
+        if (secao === 'portas') {
+            if (it.tipo === 'kit') return { r: 0, t: 'Portas montadas' };
+            if (it.tipo === 'folhacorrer') return { r: 2, t: 'Folhas de porta de correr (só usinadas)' };
+            return { r: 1, t: 'Folhas de porta (sem montagem)' };
+        }
+        if (secao === 'ferragens') {
+            if (it.tipo === 'fechadura') return { r: 0, t: 'Fechaduras' };
+            if (it.tipo === 'puxador') return { r: 1, t: 'Puxadores e conchas' };
+            if (it.tipo === 'kitcorrer') return { r: 2, t: 'Kits de correr' };
+            return { r: 3, t: 'Outras ferragens' };
+        }
+        if (it.tipo === 'vista' || /^VISTA/.test(n)) return { r: 0, t: 'Vistas' };
+        if (it.tipo === 'cego' || /^CAIXILHO/.test(n)) return { r: 1, t: 'Caixilhos' };
+        return { r: 2, t: 'Outros itens' };
+    }
+    function ordenar(secao, lista) {
+        return lista.map(function (it, i) { return { it: it, i: i, g: subgrupoDe(secao, it), cm: medidaCm(it.nome) }; })
+            .sort(function (a, b) { return (a.g.r - b.g.r) || (b.cm - a.cm) || String(a.it.grupo || '').localeCompare(String(b.it.grupo || ''), 'pt-BR') || (a.i - b.i); });
+    }
+    function adicionarOrdenados(pg, secao, lista) {
+        var ult = null;
+        ordenar(secao, lista).forEach(function (x) {
+            if (x.g.t !== ult) { ult = x.g.t; pg.appendChild(el('div', 'sub-cab', ult)); }
+            pg.appendChild(cartaoItem(x.it));
+        });
+    }
+
+    function paginaSecao(e, indice, total) {
+        var pg = el('div', 'pagina');
+        if (indice === 0) pg.appendChild(guiaComoSeparar());
+        var cab = el('div', 'etapa-cab');
+        cab.appendChild(el('div', 'etapa-num', 'Etapa ' + (indice + 1) + ' de ' + total));
+        var tit = el('div', 'etapa-tit'); tit.appendChild(el('h2', null, e.s.icone + ' ' + e.s.titulo));
+        var ok = e.lista.filter(function (i) { return i.sep >= i.qtd; }).length;
+        tit.appendChild(el('span', 'cont' + (ok === e.lista.length ? ' ok' : ''), ok + '/' + e.lista.length));
+        cab.appendChild(tit);
+        cab.appendChild(el('div', 'etapa-ajuda', e.s.ajuda));
+        pg.appendChild(cab);
+        adicionarOrdenados(pg, e.s.chave, e.lista);
+        return pg;
+    }
+
+    function guiaComoSeparar() {
+        var g = document.createElement('details'); g.className = 'guia'; g.open = !lembrar('ga_carreg_guia');
+        g.appendChild(el('summary', null, '📖 Como separar (leia uma vez)'));
+        var ol = el('ol');
+        ['Toque no ✔ ou em “Separei” quando pegar o item. Se tiver mais de um, use o + e o −.',
+         'Quando tudo da etapa estiver verde, toque em “Avançar” lá embaixo. A próxima parte aparece.',
+         'Na última etapa você confere tudo, escreve uma observação (se precisar) e finaliza.'].forEach(function (p, n) {
+            var li = el('li'); li.appendChild(el('i', null, String(n + 1))); li.appendChild(el('span', null, p)); ol.appendChild(li);
+        });
+        g.appendChild(ol);
+        g.addEventListener('toggle', function () { if (!g.open) guardar('ga_carreg_guia', '1'); });
+        return g;
+    }
+
+    function cartaoBox(titulo, texto) {
+        var c = el('div', 'cartao');
+        c.appendChild(el('h2', null, titulo));
+        if (texto) c.appendChild(el('p', null, texto));
+        return c;
+    }
+
+    function paginaConferir(lista) {
+        var pg = el('div', 'pagina');
+        var cab = el('div', 'etapa-cab');
+        cab.appendChild(el('div', 'etapa-num', 'Última etapa'));
+        var tit = el('div', 'etapa-tit'); tit.appendChild(el('h2', null, '✅ Conferir e finalizar')); cab.appendChild(tit);
+        cab.appendChild(el('div', 'etapa-ajuda', 'Veja se cada parte está completa. Toque numa linha para voltar àquela etapa.'));
+        pg.appendChild(cab);
+
+        var resumo = el('div', 'resumo-lista');
+        lista.forEach(function (e) {
+            if (!e.lista) return;
+            var ok = etapaCompleta(e), feitos = e.lista.filter(function (i) { return i.sep >= i.qtd; }).length;
+            var b = el('button', 'resumo-linha' + (ok ? ' ok' : ' falta')); b.type = 'button';
+            b.appendChild(el('span', 'ic', ok ? '✔' : '!'));
+            b.appendChild(el('span', 'nm', e.s.icone + ' ' + e.s.titulo));
+            b.appendChild(el('span', 'qt', ok ? 'Completo (' + feitos + '/' + e.lista.length + ')' : 'Faltam ' + (e.lista.length - feitos)));
+            b.onclick = function () { irPara(e.chave); };
+            resumo.appendChild(b);
+        });
+        pg.appendChild(resumo);
+
+        var ex = document.createElement('details'); ex.className = 'cartao extra';
+        ex.appendChild(el('summary', null, '➕ Tem mais alguma coisa para levar? Acrescentar item'));
+        ex.appendChild(el('p', null, 'Use só se tiver algo que não está na lista.'));
+        var lf = el('div', 'linha-form');
+        var en = el('input'); en.type = 'text'; en.id = 'extraNome'; en.placeholder = 'Nome do item'; en.maxLength = 120;
+        var eq = el('input'); eq.type = 'number'; eq.id = 'extraQtd'; eq.min = '1'; eq.value = '1'; eq.inputMode = 'numeric';
+        lf.appendChild(en); lf.appendChild(eq); ex.appendChild(lf);
+        var eb = el('button', 'btn', 'Acrescentar'); eb.type = 'button'; eb.id = 'extraBtn'; eb.style.marginTop = '8px'; eb.onclick = adicionarExtra;
+        ex.appendChild(eb);
+        pg.appendChild(ex);
+
+        pg.appendChild(blocoObs(false));
+        return pg;
+    }
+
+    function blocoObs(somenteLeitura) {
+        var oc = el('div', 'cartao');
+        oc.appendChild(el('h2', null, '📝 Observação'));
+        oc.appendChild(el('p', null, somenteLeitura ? 'Anotação feita na separação.' : 'Se faltou algo, quebrou ou tem um aviso para o administrativo, escreva aqui. Se não precisar, deixe em branco.'));
+        var ta = el('textarea'); ta.id = 'obsCampo'; ta.maxLength = 1000; ta.placeholder = 'Escreva aqui (opcional)'; ta.readOnly = somenteLeitura;
+        ta.value = (obsDigitada !== null) ? obsDigitada : (dados.obs || '');
+        ta.addEventListener('input', function () { obsDigitada = ta.value; });
+        oc.appendChild(ta);
+        if (!somenteLeitura) {
+            var ob = el('button', 'btn sec', 'Salvar observação'); ob.type = 'button'; ob.id = 'obsBtn'; ob.style.marginTop = '8px'; ob.onclick = salvarObs;
+            oc.appendChild(ob);
+        }
+        return oc;
+    }
+
+    // separação já finalizada: tudo numa página só, sem botões
+    function paginaFinalizada() {
+        var pg = el('div', 'pagina');
+        var itens = dados.itens || [];
+        SECOES.forEach(function (s) {
+            var lista = itens.filter(function (i) { return i.secao === s.chave; });
+            if (!lista.length) return;
+            var cab = el('div', 'etapa-cab');
+            var tit = el('div', 'etapa-tit'); tit.appendChild(el('h2', null, s.icone + ' ' + s.titulo));
+            tit.appendChild(el('span', 'cont ok', lista.filter(function (i) { return i.sep >= i.qtd; }).length + '/' + lista.length));
+            cab.appendChild(tit); pg.appendChild(cab);
+            adicionarOrdenados(pg, s.chave, lista);
+        });
+        pg.appendChild(blocoObs(true));
+        return pg;
+    }
+
+    function montarPagina() {
+        if (finalizado()) return paginaFinalizada();
+        var l = listaEtapas(), i = indiceEtapa(l), e = l[i];
+        etapaChave = e.chave;
+        return e.chave === 'conferir' ? paginaConferir(l) : paginaSecao(e, i, l.length);
+    }
+
+    // mostra a página atual; dir = 1 (avança: a antiga sai para a esquerda), -1 (volta) ou 0 (só atualiza, sem animação)
+    function mostrarPagina(dir) {
+        var palco = $('palco');
+        var nova = montarPagina();
+        var velha = palco.querySelector('.pagina:not(.saindo)');
+        if (!dir || !velha) {
+            if (animando) return;   // não derruba a animação em andamento
+            palco.textContent = ''; palco.appendChild(nova); return;
+        }
+        animando = true;
+        velha.classList.add('saindo', dir > 0 ? 'sai-esq' : 'sai-dir');
+        nova.classList.add(dir > 0 ? 'entra-dir' : 'entra-esq');
+        palco.appendChild(nova);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(function () { if (velha.parentNode) velha.remove(); nova.classList.remove('entra-dir', 'entra-esq'); animando = false; }, 480);
+    }
+
+    function irPara(chave) {
+        var l = listaEtapas(), de = indiceEtapa(l), para = 0;
+        l.forEach(function (e, i) { if (e.chave === chave) para = i; });
+        if (para === de) return;
+        etapaChave = chave;
+        render(para > de ? 1 : -1);
+        vibrar(10);
+    }
+
+    function avancar() {
+        var l = listaEtapas(), i = indiceEtapa(l), e = l[i];
+        if (!e || e.chave === 'conferir') return;
+        var proxima = l[i + 1];
+        var passa = function () { $('camada').textContent = ''; irPara(proxima.chave); };
+        if (etapaCompleta(e)) { passa(); return; }
+        var faltam = e.lista.filter(function (x) { return x.sep < x.qtd; });
+        var cam = $('camada'); cam.textContent = '';
+        var fundo = el('div', 'fundo'), j = el('div', 'janela');
+        j.appendChild(el('h3', null, '⚠️ Faltam ' + faltam.length + (faltam.length === 1 ? ' item' : ' itens') + ' nesta etapa'));
+        j.appendChild(el('p', null, 'Separe tudo antes de avançar. Se algum item realmente não está disponível, você pode avançar e explicar na observação da última etapa.'));
+        var ul = el('ul', 'faltam-lista');
+        faltam.forEach(function (x) { var li = el('li'); li.appendChild(el('span', null, x.nome)); li.appendChild(el('b', null, 'falta ' + (x.qtd - x.sep))); ul.appendChild(li); });
+        j.appendChild(ul);
+        var bot = el('div', 'botoes');
+        var v = el('button', 'btn verde', '← Voltar e separar'); v.type = 'button'; v.onclick = function () { cam.textContent = ''; };
+        var a = el('button', 'btn sec', 'Avançar mesmo assim'); a.type = 'button'; a.onclick = passa;
+        bot.appendChild(v); bot.appendChild(a); j.appendChild(bot);
+        fundo.appendChild(j);
+        fundo.addEventListener('click', function (ev) { if (ev.target === fundo) cam.textContent = ''; });
+        cam.appendChild(fundo);
+    }
+    function voltar() {
+        var l = listaEtapas(), i = indiceEtapa(l);
+        if (i > 0) irPara(l[i - 1].chave);
+    }
+
+    function render(dir) {
+        if (!dados) return;
+        var t = totais();
+        var pct = t.total ? Math.round(t.feito * 100 / t.total) : 0;
+        $('topo').hidden = false;
+        $('pct').textContent = pct + '%';
+        $('barra').style.width = pct + '%';
+
+        var foco = document.activeElement, focoId = foco && foco.id, focoPos = foco && foco.selectionStart;
+        var rolagem = window.scrollY;
+
+        // cabeçalho fixo da tela: cliente e pedido
+        var topoPed = $('pedido');
+        topoPed.textContent = '';
+        var hero = el('div', 'hero');
+        hero.appendChild(el('div', 'rot', 'Cliente'));
+        hero.appendChild(el('div', 'cliente', dados.cliente || 'Cliente não informado'));
+        var linha = el('div', 'linha');
+        linha.appendChild(el('span', 'chip pedido', 'Pedido ' + (dados.id_pedido ? '#' + dados.id_pedido : '—')));
+        linha.appendChild(finalizado() ? el('span', 'chip ok', '✅ Separação finalizada') : el('span', 'chip', t.feito > 0 ? '⏳ Separando' : '🕒 Aguardando separação'));
+        hero.appendChild(linha);
+        topoPed.appendChild(hero);
+
+        var extras = $('extrasTopo'); extras.textContent = '';
+        var l = listaEtapas();
+        if (finalizado()) {
+            var fb = el('div', 'final-banner');
+            fb.appendChild(el('h2', null, '✅ Tudo certo! Separação finalizada'));
+            fb.appendChild(el('p', null, 'Finalizada por ' + (dados.concluido_por || '—') + ' em ' + quando(dados.concluido_em) + '.' + (dados.incompleto ? ' ⚠️ Foi finalizada com item faltando (veja a observação).' : '')));
+            extras.appendChild(fb);
+        } else {
+            var q = el('div', 'quem');
+            q.appendChild(document.createTextNode('Separando como: '));
+            q.appendChild(el('b', null, pessoa || 'ninguém ainda'));
+            var tr = el('button', 'btn-link', pessoa ? 'Trocar' : 'Informar meu nome'); tr.type = 'button'; tr.onclick = function () { pedirNome(); };
+            q.appendChild(tr);
+            extras.appendChild(q);
+            // trilha das etapas
+            var tri = el('div', 'trilha');
+            var atual = indiceEtapa(l);
+            l.forEach(function (e, i) {
+                var feita = e.lista ? etapaCompleta(e) : false;
+                var b = el('button', 'passo' + (i === atual ? ' atual' : '') + (feita ? ' feita' : '')); b.type = 'button';
+                b.appendChild(el('span', 'bola', feita ? '✔' : String(i + 1)));
+                b.appendChild(el('span', 'rot2', e.curto || e.s.curto));
+                b.onclick = function () { irPara(e.chave); };
+                tri.appendChild(b);
+                if (i < l.length - 1) tri.appendChild(el('span', 'fio' + (feita ? ' feita' : '')));
+            });
+            extras.appendChild(tri);
+        }
+
+        mostrarPagina(dir || 0);
+        if (!(dados.itens || []).length && !finalizado()) { /* sem itens: só a etapa de conferir, onde dá para acrescentar */ }
+
+        // barra de baixo
+        var acao = $('acao'), falta = $('falta'), bf = $('btnFinal'), bv = $('btnVoltar');
+        acao.hidden = finalizado();
+        if (!finalizado()) {
+            var i2 = indiceEtapa(l), e2 = l[i2], naConferencia = e2.chave === 'conferir';
+            falta.textContent = '';
+            falta.className = 'falta';
+            if (naConferencia) {
+                falta.className = 'falta' + (t.faltam === 0 ? ' ok' : '');
+                falta.appendChild(el('b', null, t.faltam === 0 ? '🎉 Tudo separado!' : 'Faltam ' + t.faltam + (t.faltam === 1 ? ' item' : ' itens')));
+                falta.appendChild(document.createTextNode(t.faltam === 0 ? 'Agora é só finalizar.' : t.faltaUn + ' unidade(s) no total'));
+                bf.textContent = t.faltam === 0 ? '✔ Finalizar' : 'Finalizar';
+                bf.className = 'btn-final' + (t.faltam === 0 && (dados.itens || []).length ? ' pronto' : '');
+            } else {
+                var completa = etapaCompleta(e2);
+                var fm = e2.lista.filter(function (x) { return x.sep < x.qtd; }).length;
+                falta.className = 'falta' + (completa ? ' ok' : '');
+                falta.appendChild(el('b', null, completa ? '✅ Etapa completa' : 'Faltam ' + fm + (fm === 1 ? ' item' : ' itens')));
+                falta.appendChild(document.createTextNode(completa ? 'Toque em Avançar.' : 'nesta etapa'));
+                bf.textContent = 'Avançar →';
+                bf.className = 'btn-final' + (completa ? ' pronto' : '');
+            }
+            bv.hidden = i2 === 0;
+        }
+        document.body.style.paddingBottom = finalizado() ? '30px' : '';
+
+        if (!dir) { window.scrollTo(0, rolagem); }
+        if (!dir && focoId) { var f2 = $(focoId); if (f2 && (f2.tagName === 'TEXTAREA' || f2.tagName === 'INPUT')) { f2.focus(); try { f2.setSelectionRange(focoPos, focoPos); } catch (e) { /* tipo sem seleção */ } } }
+    }
+
+    $('btnFinal').addEventListener('click', function () {
+        if (!dados || finalizado()) return;
+        var l = listaEtapas();
+        if (l[indiceEtapa(l)].chave === 'conferir') finalizar(); else avancar();
+    });
+    $('btnVoltar').addEventListener('click', voltar);
+
+
+    // ---------- início ----------
+    function erroTela(titulo, msg) {
+        $('app').textContent = '';
+        var e = el('div', 'erro-pag'); e.appendChild(el('h2', null, titulo)); e.appendChild(el('p', null, msg));
+        var b = el('button', 'btn', 'Tentar de novo'); b.type = 'button'; b.style.marginTop = '14px'; b.onclick = function () { location.reload(); };
+        e.appendChild(b); $('app').appendChild(e);
+    }
+    async function iniciar() {
+        if (!TOKEN) { erroTela('Link incompleto', 'Abra o link que o administrativo enviou (ele termina com ?c=...).'); return; }
+        try {
+            dados = ajustarSecoes(await api('carregamento_publico'));
+            obsSalva = dados.obs || '';
+            var app = $('app'); app.textContent = '';
+            ['pedido', 'extrasTopo', 'palco'].forEach(function (id) { var d = el('div'); d.id = id; app.appendChild(d); });
+            etapaChave = primeiraIncompleta();
+            render();
+            if (!pessoa && !finalizado()) setTimeout(function () { if (!pessoa) pedirNome(); }, 500);
+        } catch (e) {
+            erroTela(e.status === 404 ? 'Link inválido' : 'Sem conexão', e.status === 404 ? 'Peça um novo link para o administrativo.' : 'Não consegui abrir a lista. Verifique a internet e tente de novo.');
+            return;
+        }
+        // atualiza sozinho (outra pessoa pode estar separando em outro celular)
+        setInterval(function () {
+            var digitando = document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT');
+            if (pendentes === 0 && !digitando && !document.hidden && !$('camada').firstChild) recarregar(true);
+        }, INTERVALO_MS);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden && pendentes === 0) recarregar(true); });
+    }
+    iniciar();
+})();
+</script>
+</body>
+</html>

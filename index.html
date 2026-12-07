@@ -1,0 +1,3923 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 🚫 Evita que o navegador sirva uma versão antiga em cache -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Controle CGP - Sistema de Gestão</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ============================================================
+            VARIÁVEIS E RESET (MISTURA: ESTRUTURA ODAMA + CORES BUSINESS)
+        ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F3B5C; 
+            --primary-dark: #0A2A42; 
+            --primary-light: #E8F0F8;
+            --secondary: #1B4F72;
+            --accent: #E67E22;
+            --bg-body: #F4F7FE; 
+            --bg-white: #FFFFFF;
+            --border: #E2E8F0;
+            --text-dark: #1B254B;
+            --text-muted: #A3AED0;
+            --text-light: #A3AED0;
+            
+            --success: #05CD99; 
+            --warning: #FFCE20; 
+            --danger: #EE5D50; 
+            --info: #4318FF;
+            --admin: #4318FF; 
+            --coordenador: #39B8FF; 
+            --user-color: #05CD99;
+            
+            --sidebar-width: 270px; 
+            --sidebar-collapsed: 90px; 
+            --header-height: 80px;
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.02);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            --record-color: #F59E0B;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-dark); 
+            overflow: hidden; 
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .app { display: flex; height: 100vh; }
+        
+        /* ============================================================
+            SIDEBAR AZUL BUSINESS
+        ============================================================ */
+        .sidebar {
+            width: var(--sidebar-collapsed);
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #FFFFFF;
+            display: flex; flex-direction: column; 
+            transition: var(--transition);
+            position: relative; z-index: 100; 
+            box-shadow: 2px 0 15px rgba(0,0,0,0.15);
+        }
+        .sidebar:hover { width: var(--sidebar-width); } 
+        
+        .sidebar .logo-text, .sidebar .menu span, 
+        .sidebar .menu-categoria span, .sidebar .sidebar-footer { 
+            opacity: 0; white-space: nowrap; transition: 0.2s; display: none;
+        }
+        .sidebar:hover .logo-text, .sidebar:hover .menu span, 
+        .sidebar:hover .menu-categoria span, .sidebar:hover .sidebar-footer { 
+            opacity: 1; display: block;
+        }
+        
+        .logo { 
+            height: var(--header-height); display: flex; align-items: center; justify-content: center;
+            padding: 0 20px; gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05); margin-top: 10px; padding-bottom: 10px;
+        }
+        .logo-img { width: 38px; height: 38px; background: transparent; padding: 0; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .logo-text h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0px; color: #fff;}
+        .logo-text p { font-size: 0.65rem; color: #CBD5E1; text-transform: uppercase; font-weight: 600;}
+        
+        .toggle-sidebar { display: none; }
+        
+        .menu { flex: 1; padding: 30px 0; overflow-y: auto; overflow-x: hidden; }
+        .menu::-webkit-scrollbar { width: 4px; }
+        .menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        
+        .menu-categoria {
+            padding: 12px 20px; font-size: 0.7rem; font-weight: 700; color: #94A3B8;
+            text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+            transition: var(--transition);
+        }
+        .menu-categoria:hover { color: #fff; }
+        .categoria-toggle-icon { transition: transform 0.3s; font-size: 0.6rem; }
+        .categoria-toggle-icon.closed { transform: rotate(-90deg); }
+        
+        .menu-categoria-items { display: none; flex-direction: column; margin-bottom: 8px;}
+        .menu-categoria-items.open { display: flex; }
+        
+        .categoria-actions { display: none; }
+        .categoria-actions.show { display: flex; gap: 4px; }
+        
+        .menu-item {
+            padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 16px;
+            color: #CBD5E1; cursor: pointer; transition: var(--transition);
+            position: relative; margin: 4px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 500;
+        }
+        .sidebar:hover .menu-item { justify-content: flex-start; }
+        .menu-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .menu-item.active { background: rgba(255,255,255,0.15); color: #fff; }
+        .menu-item.active::before { 
+            content: ''; position: absolute; left: -16px; top: 50%; transform: translateY(-50%);
+            height: 24px; width: 4px; background: var(--accent); border-radius: 0 4px 4px 0;
+        }
+        
+        .menu-icon-wrapper {
+            width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; flex-shrink: 0; color: inherit; transition: 0.2s;
+        }
+        .menu-item.active .menu-icon-wrapper, .menu-item:hover .menu-icon-wrapper { color: var(--accent); }
+        
+        .menu-toolbar { display: none; flex-direction: column; gap: 8px; padding: 12px; margin: 0 10px 10px; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);}
+        .menu-toolbar.show { display: flex; }
+        .menu-toolbar button { padding: 8px; border: none; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.2s; color: white; background: rgba(255,255,255,0.1); }
+        .menu-toolbar button:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
+        
+        .item-actions { display: none; position: absolute; right: 10px; gap: 4px; }
+        .item-actions.show { display: flex; }
+        .drag-handle { display: none; cursor: grab; color: rgba(255,255,255,0.3); }
+        .drag-handle.show { display: flex; }
+        
+        .sidebar-footer { padding: 16px 20px; font-size: 0.65rem; color: #8F9BBA; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.1);}
+
+        /* ============================================================
+            MAIN CONTENT E HEADER LIMPO
+        ============================================================ */
+        .main { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--bg-body); transition: background-color 0.3s ease; }
+        
+        .main-header {
+            height: var(--header-height); background: transparent; border-bottom: none;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 40px; z-index: 10;
+            margin-top: 10px;
+        }
+        .page-title { 
+            font-size: 1.5rem; font-weight: 700; color: var(--text-dark); 
+            display: flex; align-items: center; gap: 12px;
+        }
+        .page-title::before { content: '\f0c9'; font-family: 'Font Awesome 5 Free'; font-weight: 900; font-size: 1.2rem; color: var(--text-muted); cursor: pointer; }
+        
+        .header-actions { display: flex; align-items: center; gap: 24px; }
+        
+        .mock-icons { display: flex; align-items: center; gap: 16px; color: var(--text-muted); font-size: 1.2rem; }
+        
+        .theme-btn-new {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-btn-new:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+        
+        .mock-icons i.fa-bell { cursor: pointer; transition: 0.2s; margin-top: 2px;}
+        .mock-icons i.fa-bell:hover { color: var(--text-dark); transform: scale(1.1);}
+        
+        .user-info { 
+            display: flex; align-items: center; gap: 12px; position: relative; cursor: pointer; 
+            background: var(--bg-white); padding: 6px 16px 6px 8px; border-radius: 50px; 
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .user-avatar { 
+            width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; font-weight: 700; color: white; font-size: 0.9rem; 
+            background: linear-gradient(135deg, var(--accent), #FFB74D);
+        }
+        .user-name { font-weight: 600; font-size: 0.9rem; color: var(--text-dark);}
+        .user-role-badge { display: none; }
+        
+        .user-dropdown {
+            position: absolute; top: 120%; right: 0; background: var(--bg-white); border: 1px solid var(--border);
+            border-radius: 16px; box-shadow: var(--shadow-md); padding: 8px 0; min-width: 220px;
+            display: none; z-index: 1000;
+        }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
+        .user-dropdown-item:hover { background: var(--bg-body); color: var(--primary); }
+
+        .sino-wrap { position: relative; }
+        .sino-badge { position: absolute; top: -2px; right: -2px; background: #EF4444; color: #fff; font-size: .6rem; font-weight: 800; border-radius: 50px; padding: 1px 5px; line-height: 1.35; min-width: 16px; text-align: center; box-shadow: 0 0 0 2px var(--bg-white); }
+        .sino-dropdown {
+            position: absolute; top: 120%; right: 0; background: var(--bg-white); border: 1px solid var(--border);
+            border-radius: 16px; box-shadow: var(--shadow-md); padding: 8px; width: 360px; max-width: calc(100vw - 24px);
+            display: none; z-index: 1000; max-height: 72vh; overflow-y: auto;
+        }
+        .sino-dropdown.show { display: block; }
+        .sino-item { padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; border-radius: 10px; transition: .15s; font-size: .82rem; color: var(--text-muted); }
+        .sino-item:hover { background: var(--bg-body); }
+        .sino-item i { color: #EF4444; margin-top: 2px; }
+        .sino-item strong { color: var(--text-dark); }
+        .sino-item .sino-qtd { font-size: .7rem; color: var(--text-light); margin-top: 2px; }
+        .sino-vazio { padding: 10px 12px; text-align: center; color: var(--text-light); font-size: .78rem; }
+        .sino-cab { display: flex; align-items: center; gap: 6px; padding: 10px 12px 4px; font-size: .68rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text-light); }
+        .sino-cab:not(:first-child) { border-top: 1px solid var(--border); margin-top: 4px; }
+        .sino-cab .sino-cab-n { background: #EF4444; color: #fff; border-radius: 50px; padding: 0 7px; line-height: 1.5; letter-spacing: 0; }
+        .sino-cab .sino-cab-n.zero { background: var(--border); color: var(--text-light); }
+        .sino-cab .sino-todos { margin-left: auto; border: none; background: none; color: var(--accent, #3B82F6); font-size: .68rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+        .sino-cab .sino-todos:hover { text-decoration: underline; }
+        .sino-item.sep i.sino-ico { color: #F59E0B; }
+        .sino-item.conc i.sino-ico { color: #10B981; }
+        .sino-item .sino-corpo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .sino-item .sino-ok { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: #10B981; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: .15s; }
+        .sino-item .sino-ok:hover { background: #10B981; color: #fff; border-color: #10B981; }
+        .sino-item .sino-ok i { color: inherit; margin-top: 0; }
+        .sino-item.sol i.sino-ico { color: #8B5CF6; }
+        .autoupd-banner { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99998; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+            background: var(--bg-white); color: var(--text-dark); border: 1px solid var(--border); border-left: 4px solid #3B82F6; border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow-md); max-width: calc(100vw - 24px); font-size: .85rem; }
+        .autoupd-banner i { color: #3B82F6; }
+        .autoupd-banner button { border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: .8rem; background: #3B82F6; color: #fff; }
+        .menc-badge { background: #3B82F6; }
+        .sino-item.menc i.sino-ico { color: #3B82F6; }
+        .sino-item.menc.lida { opacity: .55; }
+        .sino-item.menc.lida .sino-corpo { text-decoration: line-through; }
+        .sino-item.menc .menc-trecho { font-size: .76rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .sino-item.nota i.sino-ico { color: #3B82F6; }
+        .sino-item.nota.lida { opacity: .6; }
+        .sino-item .nota-tag { display: inline-block; background: #3B82F6; color: #fff; border-radius: 50px; padding: 0 7px; font-size: .62rem; font-weight: 800; margin-left: 4px; }
+        .nota-msg-box { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 38vh; overflow-y: auto; line-height: 1.5; }
+        .alarm-content .sol-box { background: var(--bg-body); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; text-align: left; font-size: .9rem; color: var(--text-dark); margin: 10px 0 4px; overflow-wrap: anywhere; }
+        .alarm-content .sol-box small { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--text-light); margin-bottom: 2px; }
+        .alarm-content .sol-obs { width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-white); color: var(--text-dark); font-size: .85rem; font-family: inherit; }
+        
+        .btn-logout-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #dc3545, #b91c1c);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.25);
+            text-decoration: none;
+            font-family: inherit;
+        }
+        .btn-logout-header:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(220, 53, 69, 0.4);
+            filter: brightness(1.05);
+        }
+        .btn-logout-header:active {
+            transform: scale(0.95);
+        }
+        .btn-logout-header i {
+            font-size: 0.9rem;
+        }
+        
+        .btn-sair { display: none; }
+        .content-frame { flex: 1; position: relative; overflow: hidden; padding: 0; }
+        
+        .btn-edit-menus {
+            background: var(--bg-white); color: var(--text-dark); border: 1px solid var(--border); padding: 8px 16px;
+            border-radius: 12px; cursor: pointer; font-size: 0.75rem; font-weight: 600;
+            box-shadow: var(--shadow-sm); transition: 0.2s;
+        }
+        .btn-edit-menus:hover { background: var(--bg-body); }
+        .btn-edit-menus.hidden { display: none !important; }
+        .sync-modal { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); align-items: center; justify-content: center; }
+        .sync-card { background: var(--bg-white); color: var(--text-dark); border-radius: 16px; padding: 22px 28px; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: .9rem; max-width: calc(100vw - 32px); }
+        .sync-card small { display: block; font-weight: 500; color: var(--text-light); font-size: .75rem; margin-top: 2px; }
+        .sync-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--border); border-top-color: #3B82F6; animation: syncgira .8s linear infinite; flex: none; }
+        @keyframes syncgira { to { transform: rotate(360deg); } }
+        /* 🔧 MODO MANUTENÇÃO: tela cheia que trava o sistema para quem não é admin */
+        .manut-overlay { display: none; position: fixed; inset: 0; z-index: 100000; background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 100%); color: #F8FAFC; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 24px; }
+        .manut-overlay .manut-ico { font-size: 3.2rem; color: #FCD34D; margin-bottom: 18px; }
+        .manut-overlay h1 { margin: 0 0 10px; font-size: 1.7rem; }
+        .manut-overlay p { margin: 0 auto; max-width: 520px; color: #CBD5E1; font-size: 1rem; line-height: 1.5; }
+        .manut-overlay .manut-spin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #FCD34D; animation: syncgira .9s linear infinite; margin-top: 26px; }
+        .manut-barra { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 99998; background: #DC2626; color: #fff; font-size: .75rem; font-weight: 700; text-align: center; padding: 4px 10px; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+        
+        /* MODAIS GLOBAIS DE SISTEMA */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 2000; animation: fadeIn 0.2s ease; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: var(--bg-white); padding: 32px; border-radius: 24px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .modal-close { position: absolute; top: 20px; right: 20px; background: var(--bg-body); border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .modal-close:hover { background: var(--danger-light); color: var(--danger); transform: scale(1.05); }
+        
+        .senha-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 3000; animation: fadeIn 0.2s ease;}
+        .senha-modal-content { background: var(--bg-white); padding: 40px; border-radius: 24px; width: 90%; max-width: 400px; text-align: center; box-shadow: var(--shadow-lg);}
+
+        /* Modal de confirmação genérico (substitui confirm() nativo do navegador) */
+        .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 4000; justify-content: center; align-items: center; padding: 16px; animation: fadeIn 0.2s ease; }
+        .confirm-overlay.active { display: flex; }
+        .confirm-box { background: var(--bg-white); border-radius: 20px; width: 100%; max-width: 380px; padding: 28px 24px 22px; text-align: center; box-shadow: var(--shadow-lg); animation: confirmPop .18s ease; }
+        @keyframes confirmPop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .confirm-box .icone { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 24px; background: rgba(238,93,80,.12); color: var(--danger); }
+        .confirm-box h4 { font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px; }
+        .confirm-box p { font-size: 13px; color: var(--text-light); line-height: 1.5; margin-bottom: 22px; white-space: pre-line; }
+        .confirm-box .acoes { display: flex; gap: 10px; }
+        .confirm-box .acoes button { flex: 1; padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+        .confirm-box .btn-cancelar { background: var(--bg-body); color: var(--text-dark); }
+        .confirm-box .btn-confirmar { display: block; background: var(--danger); color: #fff; }
+        .senha-modal input { width: 100%; padding: 14px; margin-bottom: 20px; border: 2px solid var(--border); border-radius: 12px; font-size: 1.1rem; text-align: center; transition: 0.2s; background: var(--bg-body); color: var(--text-dark);}
+        .senha-modal input:focus { border-color: var(--admin); outline: none; box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1); }
+        .senha-buttons { display: flex; gap: 12px; }
+        .senha-buttons button { flex: 1; padding: 14px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1rem;}
+        .senha-confirm { background: linear-gradient(135deg, var(--admin), #6D28D9); color: white; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.2);}
+        .senha-confirm:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(139, 92, 246, 0.3); }
+        .senha-cancel { background: var(--bg-body); color: var(--text-dark); }
+        .senha-cancel:hover { background: var(--border); }
+        .erro-senha { color: var(--danger); font-size: 0.8rem; margin-top: -12px; margin-bottom: 16px; display: none; font-weight: 600;}
+
+        .admin-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 2000; }
+        .admin-modal-content { background: var(--bg-white); padding: 32px; border-radius: 24px; width: 90%; max-width: 650px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);}
+        .admin-modal-content h3 { font-size: 1.5rem; color: var(--text-dark); margin-bottom: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--bg-body); padding-bottom: 16px;}
+        .admin-section { margin-bottom: 24px; padding: 20px; border-radius: 16px; background: var(--bg-body); border: 1px solid var(--border); }
+        .admin-section h4 { color: var(--admin); margin-bottom: 16px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+        .admin-input-group { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;}
+        .admin-input-group input, .admin-input-group select { flex: 1; min-width: 150px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.9rem; background: var(--bg-white); color: var(--text-dark);}
+        .admin-btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: 0.2s;}
+        .admin-btn-danger { background: var(--danger); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: 0.2s;}
+        .admin-btn-warning { background: var(--warning); color: var(--text-dark); border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: 0.2s;}
+        .admin-btn-primary:hover, .admin-btn-danger:hover, .admin-btn-warning:hover { filter: brightness(1.05); transform: translateY(-1px); }
+        .usuario-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg-white); border-radius: 8px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);}
+        .usuario-nome { font-weight: 600; font-size: 0.9rem; color: var(--text-dark);}
+        .usuario-badge { font-size: 0.65rem; padding: 4px 10px; border-radius: 50px; background: var(--info); color: white; font-weight: 700;}
+
+        /* ===== ALARM MODAL MELHORADO ===== */
+        .alarm-modal { 
+            display: none; 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.85); 
+            backdrop-filter: blur(8px); 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 9999; 
+        }
+        .alarm-content { 
+            background: linear-gradient(135deg, var(--bg-white) 0%, #FFFBEB 100%); 
+            border-radius: 30px; 
+            padding: 40px; 
+            width: 90%; 
+            max-width: 480px; 
+            text-align: center; 
+            box-shadow: 0 0 0 10px rgba(245,158,11,0.15); 
+            animation: pulse-alarm 2s infinite; 
+        }
+        [data-theme="dark"] .alarm-content {
+            background: linear-gradient(135deg, #1E293B 0%, #2D1B0A 100%);
+        }
+        .alarm-content .alarm-icon { font-size: 4rem; margin-bottom: 16px; display: block; }
+        .alarm-content .alarm-title { font-weight: 800; font-size: 1.3rem; color: var(--text-dark); margin-bottom: 8px; }
+        .alarm-content .alarm-desc { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .alarm-content .alarm-time { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; }
+        .alarm-content .alarm-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+        .alarm-content .alarm-buttons .btn-alarm { 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 50px; 
+            font-weight: 700; 
+            font-size: 0.85rem; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            flex: 1;
+            min-width: 100px;
+        }
+        .alarm-content .alarm-buttons .btn-alarm:hover { transform: scale(1.05); }
+        .alarm-content .alarm-buttons .btn-alarm.dismiss { background: #6B7280; color: white; }
+        .alarm-content .alarm-buttons .btn-alarm.dismiss:hover { background: #4B5563; }
+        .alarm-content .alarm-buttons .btn-alarm.go-to { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .alarm-content .alarm-buttons .btn-alarm.go-to:hover { box-shadow: 0 4px 15px rgba(15,59,92,0.3); }
+        .alarm-content .alarm-buttons .btn-alarm.snooze { background: #F59E0B; color: white; }
+        .alarm-content .alarm-buttons .btn-alarm.snooze:hover { background: #D97706; }
+        .alarm-content .snooze-options { 
+            display: flex; 
+            gap: 8px; 
+            justify-content: center; 
+            margin-top: 12px; 
+            flex-wrap: wrap;
+        }
+        .alarm-content .snooze-options .btn-snooze { 
+            padding: 6px 16px; 
+            border: 1px solid #F59E0B; 
+            border-radius: 30px; 
+            background: transparent; 
+            color: #F59E0B; 
+            font-weight: 600; 
+            font-size: 0.75rem; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+        }
+        .alarm-content .snooze-options .btn-snooze:hover { 
+            background: #F59E0B; 
+            color: white; 
+        }
+        [data-theme="dark"] .alarm-content .snooze-options .btn-snooze { 
+            border-color: #F59E0B; 
+            color: #FCD34D; 
+        }
+        [data-theme="dark"] .alarm-content .snooze-options .btn-snooze:hover { 
+            background: #F59E0B; 
+            color: #1a1a2e; 
+        }
+        .stop-alarm-btn { background: linear-gradient(135deg, var(--danger), #B91C1C); color: #fff; border: none; padding: 16px 32px; border-radius: 50px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 24px; width: 100%; transition: 0.2s; box-shadow: 0 8px 15px rgba(239,68,68,0.3); }
+        .stop-alarm-btn:hover { transform: scale(1.05); box-shadow: 0 12px 20px rgba(239,68,68,0.4);}
+        
+        .alarm-content .alarm-destaque-badge {
+            display: inline-block;
+            background: #10B981;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        /* 📨 Alerta de transferência recebida (global, qualquer módulo) */
+        .transfer-alert-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+        .transfer-alert-content {
+            background: linear-gradient(135deg, var(--bg-white) 0%, #ECFDF5 100%);
+            border-radius: 28px;
+            padding: 36px;
+            width: 90%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 0 0 10px rgba(16,185,129,0.18);
+            animation: pulse-alarm 2s infinite;
+        }
+        [data-theme="dark"] .transfer-alert-content {
+            background: linear-gradient(135deg, #1E293B 0%, #0F2E22 100%);
+        }
+        .transfer-alert-icon { font-size: 3.6rem; display: block; margin-bottom: 12px; }
+        .transfer-alert-badge {
+            display: inline-block;
+            background: #10B981;
+            color: #fff;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .transfer-alert-title { font-weight: 800; font-size: 1.25rem; color: var(--text-dark); margin-bottom: 6px; }
+        .transfer-alert-sub { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px; }
+        .transfer-alert-box {
+            text-align: left;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        [data-theme="dark"] .transfer-alert-box { background: rgba(255,255,255,0.04); }
+        .transfer-alert-box strong { color: var(--text-dark); }
+        .transfer-alert-ok {
+            margin-top: 20px;
+            width: 100%;
+            background: linear-gradient(135deg, #10B981, #1E8449);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .transfer-alert-ok:hover { transform: scale(1.03); }
+
+        /* 🔔 Container fixo: os toasts ficam EMPILHADOS aqui (o mais novo
+           entra embaixo e empurra os antigos pra cima), em vez de cada um
+           ficar fixado na mesma coordenada e um cobrir o outro. */
+        #toastContainer { position: fixed; bottom: 30px; right: 30px; z-index: 10000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+        .toast { position: relative; background: var(--bg-white); color: var(--text-dark); padding: 14px 24px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; box-shadow: var(--shadow-lg); animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); transition: opacity 0.3s ease; display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--info); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse-alarm {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        /* ============================================================
+            DARK MODE VARIABLES (BLINDADO)
+        ============================================================ */
+        html[data-theme="dark"] {
+            --bg-body: #0F172A;
+            --bg-white: #1E293B;
+            --text-dark: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-light: #64748B;
+            --border: #334155;
+            --primary-light: #1E293B;
+            
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.3);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.4);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        
+        html[data-theme="dark"] .theme-btn-new { background: #334155; border-color: #475569; }
+        html[data-theme="dark"] .theme-btn-new:hover { background: var(--accent); color: white; border-color: var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <img src="LETREIRO_04.png" alt="Controle CGP" class="logo-img" onerror="this.style.display='none'">
+                <div class="logo-text"><h2>Controle CGP</h2><p>Sistema de gestão e controle</p></div>
+                <div class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-chevron-left"></i></div>
+            </div>
+            
+            <div class="menu" id="menuContainer">
+                <!-- Agora o dashboard tem sua própria rota via iframe! -->
+                <div class="menu-item dashboard-item active" data-module="dashboard" data-title="Dashboard" data-file="dashboard.html">
+                    <div class="menu-icon-wrapper"><i class="fas fa-chart-pie"></i></div>
+                    <span>Dashboard</span>
+                </div>
+                
+                <div id="menuDinamico"></div>
+                
+                <div class="menu-toolbar" id="menuToolbar">
+                    <button class="primary" onclick="salvarLayout()"><i class="fas fa-save"></i> Salvar Layout</button>
+                    <button class="success" onclick="adicionarCategoria()"><i class="fas fa-folder-plus"></i> Nova Categoria</button>
+                    <button onclick="sairEdicao()"><i class="fas fa-times"></i> Sair</button>
+                    <button class="danger" onclick="resetarLayout()"><i class="fas fa-undo"></i> Resetar</button>
+                </div>
+
+                <div class="menu-categoria" id="adminMenuCategoria" data-cat-id="admin" style="display: none;">
+                    <span>ADMIN</span>
+                    <span class="categoria-toggle-icon closed"><i class="fas fa-chevron-down"></i></span>
+                </div>
+                <div class="menu-categoria-items" id="cat_admin">
+                    <div class="menu-item" id="adminMenuItem" data-module="admin" data-title="Painel Admin" data-file="admin.html">
+                        <div class="menu-icon-wrapper"><i class="fas fa-cog"></i></div>
+                        <span>Painel Admin</span>
+                    </div>
+                    <div class="menu-item" id="monitoramentoMenuItem" data-module="monitoramento" data-title="Monitoramento" data-file="monitoramento.html">
+                        <div class="menu-icon-wrapper"><i class="fas fa-shield-halved"></i></div>
+                        <span>Monitoramento</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div>© 2026 Central CGP</div>
+                <div class="developer">Desenvolvido por Matheus Brito</div>
+            </div>
+        </div>
+        
+        <!-- MAIN CONTENT -->
+        <div class="main">
+            <!-- HEADER -->
+            <div class="main-header">
+                <div class="page-title" id="pageTitle">Dashboard</div>
+                <div class="header-actions">
+                    <button class="btn-edit-menus hidden" id="btnEditarMenus">Edit Menu</button>
+                    <button class="btn-edit-menus hidden" id="btnManutencao" onclick="alternarManutencao()" title="Trava o sistema para todos que não são admin com a tela 'Manutenção em andamento'"><i class="fas fa-screwdriver-wrench"></i> Manutenção</button>
+                    <button class="btn-edit-menus hidden" id="btnForcarAtualizacao" onclick="forcarAtualizacaoParaTodos()" title="Faz todos que estão no sistema recarregarem agora para pegar a versão nova"><i class="fas fa-rotate"></i> Forçar atualização</button>
+                    
+                    <div class="mock-icons">
+                        <button class="theme-btn-new" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar Tema Escuro/Claro">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                        <div class="sino-wrap">
+                            <button class="theme-btn-new" id="mencBtn" onclick="event.stopPropagation();toggleMencDropdown()" title="Menções (@)">
+                                <i class="fas fa-at"></i>
+                                <span class="sino-badge menc-badge" id="mencBadge" hidden>0</span>
+                            </button>
+                            <div class="sino-dropdown" id="mencDropdown" onclick="event.stopPropagation()"></div>
+                        </div>
+                        <div class="sino-wrap">
+                            <button class="theme-btn-new" id="sinoBtn" onclick="event.stopPropagation();toggleSinoDropdown()" title="Notificações">
+                                <i class="far fa-bell"></i>
+                                <span class="sino-badge" id="sinoBadge" hidden>0</span>
+                            </button>
+                            <div class="sino-dropdown" id="sinoDropdown" onclick="event.stopPropagation()"></div>
+                        </div>
+                    </div>
+
+                    <div class="user-info" id="userInfo">
+                        <span class="user-name" id="userName">ADMIN</span>
+                        <div class="user-avatar" id="userAvatar"><i class="fas fa-user"></i></div>
+                        <i class="fas fa-chevron-down" style="font-size:0.6rem;color:var(--text-light); margin-left: 2px;"></i>
+                        <span class="user-role-badge admin" id="userRoleBadge">ADMIN</span>
+                        <div class="user-dropdown" id="userDropdown"></div>
+                    </div>
+                    
+                    <button class="btn-logout-header" id="btnLogoutHeader" onclick="sairDoSistema()" title="Sair do sistema">
+                        <i class="fas fa-sign-out-alt"></i> <span>Sair</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- FRAME PARA INJETAR OS MÓDULOS -->
+            <!-- AGORA TUDO RODA AQUI, INCLUSIVE O DASHBOARD -->
+            <div class="content-frame" id="contentFrame">
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais Estruturais Reais -->
+    <div id="senhaModal" class="senha-modal">
+        <div class="senha-modal-content">
+            <input type="password" id="senhaAdminInput" placeholder="Senha mestre">
+            <div id="erroSenha" class="erro-senha"><i class="fas fa-exclamation-circle"></i> Senha incorreta.</div>
+            <div class="senha-buttons">
+                <button class="senha-cancel" id="cancelarSenhaBtn">Cancelar</button>
+                <button class="senha-confirm" id="confirmarSenhaBtn">Acessar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmação genérico (substitui confirm() nativo do navegador) -->
+    <div id="confirmOverlay" class="confirm-overlay">
+        <div class="confirm-box">
+            <div class="icone"><i class="fas fa-triangle-exclamation"></i></div>
+            <h4 id="confirmBoxTitulo">Confirmar ação</h4>
+            <p id="confirmBoxMensagem">Tem certeza?</p>
+            <div class="acoes">
+                <button class="btn-cancelar" id="confirmBoxCancelar">Cancelar</button>
+                <button class="btn-confirmar" id="confirmBoxOk">Sair mesmo assim</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminModal" class="admin-modal">
+        <div class="admin-modal-content">
+            <h3><i class="fas fa-crown"></i> Gestão do Sistema</h3>
+            <div class="admin-section">
+                <h4><i class="fas fa-user-plus"></i> Novo Usuário</h4>
+                <div class="admin-input-group">
+                    <input type="text" id="novoUsuarioNome" placeholder="Nome de login">
+                    <button class="admin-btn-primary" id="btnAdicionarUsuario"><i class="fas fa-plus"></i> Criar</button>
+                </div>
+            </div>
+            <div class="admin-section">
+                <h4><i class="fas fa-exchange-alt"></i> Migração (Tarefas)</h4>
+                <div class="admin-input-group">
+                    <select id="transferOrigem"></select>
+                    <select id="transferDestino"></select>
+                    <button class="admin-btn-warning" id="btnTransferirMassas">Executar</button>
+                </div>
+            </div>
+            <div class="admin-section">
+                <h4><i class="fas fa-user-minus"></i> Excluir Conta</h4>
+                <div class="admin-input-group">
+                    <select id="removerUsuarioSelect"></select>
+                    <button class="admin-btn-danger" id="btnRemoverUsuario"><i class="fas fa-trash"></i> Remover</button>
+                </div>
+            </div>
+            <div class="admin-section">
+                <h4><i class="fas fa-users"></i> Contas Ativas</h4>
+                <div class="usuarios-list" id="listaUsuarios"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+                <button id="fecharAdminBtn" style="background:var(--bg-body); color:var(--text-dark); padding:12px 24px; border-radius:12px; border:1px solid var(--border); cursor:pointer; font-weight:700;">Concluir e Fechar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== ALARM MODAL MELHORADO ===== -->
+    <div id="alarmModal" class="alarm-modal">
+        <div class="alarm-content">
+            <span class="alarm-icon">🔔</span>
+            <div class="alarm-destaque-badge" id="alarmDestaqueBadge">📍 Tarefa com alarme</div>
+            <div class="alarm-title" id="alarmTaskTitle">Tarefa</div>
+            <div class="alarm-desc" id="alarmTaskDesc">Descrição</div>
+            <div class="alarm-time" id="alarmReminderTime"></div>
+            
+            <div class="alarm-buttons">
+                <button class="btn-alarm dismiss" id="alarmDismissBtn">
+                    <i class="fas fa-times"></i> DISPENSAR
+                </button>
+                <button class="btn-alarm go-to" id="alarmGoToBtn">
+                    <i class="fas fa-location-arrow"></i> IR ATÉ A DEMANDA
+                </button>
+                <button class="btn-alarm snooze" id="alarmSnoozeBtn">
+                    <i class="fas fa-clock"></i> ADIAR
+                </button>
+            </div>
+            
+            <div class="snooze-options" id="snoozeOptions" style="display:none;">
+                <button class="btn-snooze" data-minutes="10">⏰ 10 min</button>
+                <button class="btn-snooze" data-minutes="20">⏰ 20 min</button>
+                <button class="btn-snooze" data-minutes="30">⏰ 30 min</button>
+                <button class="btn-snooze" data-minutes="60">⏰ 1 hora</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ✏️ MARCENARIA PEDE ALTERAÇÃO (aparece em qualquer módulo, bipa até alguém decidir) -->
+    <div id="solAlteracaoModal" class="alarm-modal">
+        <div class="alarm-content">
+            <span class="alarm-icon">✏️</span>
+            <div class="alarm-destaque-badge" id="solBadge">🔨 Marcenaria pede alteração</div>
+            <div class="alarm-title" id="solTitulo">Pedido</div>
+            <div class="alarm-desc" id="solOQue"></div>
+            <div class="sol-box"><small>Motivo</small><span id="solMotivo"></span></div>
+            <div class="alarm-time" id="solQuem" style="margin-bottom:6px;margin-top:8px"></div>
+            <input class="sol-obs" id="solObs" type="text" maxlength="300" placeholder="Observação para a marcenaria (opcional)">
+            <div class="alarm-buttons">
+                <button class="btn-alarm dismiss" id="solRecusarBtn"><i class="fas fa-times"></i> RECUSAR</button>
+                <button class="btn-alarm go-to" id="solAceitarBtn" style="background:#10B981;"><i class="fas fa-check"></i> ACEITAR</button>
+                <button class="btn-alarm snooze" id="solDepoisBtn"><i class="fas fa-clock"></i> DEPOIS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📨 ALERTA DE TRANSFERÊNCIA RECEBIDA (funciona em qualquer módulo/aba) -->
+    <div id="transferAlertModal" class="transfer-alert-modal">
+        <div class="transfer-alert-content">
+            <span class="transfer-alert-icon">📨</span>
+            <div class="transfer-alert-badge" id="transferAlertBadge">Nova transferência</div>
+            <div class="transfer-alert-title" id="transferAlertTitle">Tarefa</div>
+            <div class="transfer-alert-sub" id="transferAlertSub"></div>
+            <div class="transfer-alert-box" id="transferAlertBox"></div>
+            <button class="transfer-alert-ok" id="transferAlertOkBtn"><i class="fas fa-check"></i> Entendi, obrigado!</button>
+        </div>
+    </div>
+
+    <!-- 🔄 SINCRONIZANDO ATUALIZAÇÃO (botão "Forçar atualização" do admin) -->
+    <div id="syncModal" class="sync-modal">
+        <div class="sync-card"><div class="sync-spin"></div><div>Sincronizando nova atualização...<small>O sistema vai recarregar em instantes.</small></div></div>
+    </div>
+
+    <!-- 🔧 MODO MANUTENÇÃO (botão "Manutenção" do admin): travado para quem não é admin -->
+    <div id="manutOverlay" class="manut-overlay">
+        <div class="manut-ico"><i class="fas fa-screwdriver-wrench"></i></div>
+        <h1>Manutenção em andamento</h1>
+        <p id="manutTexto">Aguarde, o sistema volta em instantes.</p>
+        <div class="manut-spin"></div>
+    </div>
+    <div id="manutBarra" class="manut-barra">🔧 MODO MANUTENÇÃO LIGADO — o sistema está travado para os usuários. Use "Liberar o sistema" quando terminar.</div>
+
+    <!-- 📢 NOTA DE ATUALIZAÇÃO (publicada pelo admin; cada usuário dá "Ciente") -->
+    <div id="notaModal" class="transfer-alert-modal">
+        <div class="transfer-alert-content">
+            <span class="transfer-alert-icon">📢</span>
+            <div class="transfer-alert-badge" id="notaModalBadge">Nota de atualização</div>
+            <div class="transfer-alert-title" id="notaModalTitulo">Atualização</div>
+            <div class="transfer-alert-sub" id="notaModalSub"></div>
+            <div class="transfer-alert-box nota-msg-box" id="notaModalMsg"></div>
+            <button class="transfer-alert-ok" id="notaModalOk"><i class="fas fa-check"></i> Ciente</button>
+        </div>
+    </div>
+
+    <!-- 🔁 ALARME RECORRENTE DIÁRIO (dispara em qualquer módulo) -->
+    <div id="alarmRecModal" class="alarm-modal">
+        <div class="alarm-content">
+            <span class="alarm-icon">🔁</span>
+            <div class="alarm-destaque-badge" id="alarmRecBadge">Alarme diário</div>
+            <div class="alarm-title" id="alarmRecTitulo">Tarefa</div>
+            <div class="alarm-time" id="alarmRecHora"></div>
+            <div class="alarm-buttons">
+                <button class="btn-alarm dismiss" id="alarmRecSilenciarBtn"><i class="fas fa-bell-slash"></i> SILENCIAR ATÉ AMANHÃ</button>
+                <button class="btn-alarm go-to" id="alarmRecIrBtn"><i class="fas fa-location-arrow"></i> IR ÀS TAREFAS</button>
+                <button class="btn-alarm snooze" id="alarmRecRemoverBtn" style="background:var(--danger);"><i class="fas fa-trash"></i> REMOVER</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <p id="confirmMessage" style="margin-bottom: 24px;"></p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button class="senha-cancel" onclick="document.getElementById('confirmModal').classList.remove('active')">Cancelar</button>
+                <button class="senha-confirm" id="confirmOkBtn" style="background: var(--danger);">Confirmar</button>
+            </div>
+        </div>
+    </div>
+    <button class="logout-btn" id="logoutBtn"></button>
+
+<script>
+// ============================================================
+// 🌓 TEMA DARK/LIGHT - COM COOKIES (SINCRONIZA ENTRE DOMÍNIOS)
+// ============================================================
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return null;
+}
+
+function setCookie(name, value, days = 365) {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires + '; path=/; SameSite=None; Secure';
+}
+
+function initTheme() {
+    var savedTheme = getCookie('theme') || localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+    localStorage.setItem('theme', savedTheme);
+    setCookie('theme', savedTheme);
+}
+
+function toggleTheme() {
+    var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    setCookie('theme', newTheme);
+    updateThemeIcon(newTheme);
+    
+    try {
+        var iframes = document.querySelectorAll('iframe');
+        iframes.forEach(function(iframe) {
+            try {
+                iframe.contentWindow.postMessage({ 
+                    type: 'setTheme', 
+                    theme: newTheme 
+                }, '*');
+            } catch(e) {}
+        });
+    } catch(e) {}
+}
+
+function updateThemeIcon(theme) {
+    var icon = document.getElementById('themeIcon');
+    if (icon) {
+        if (theme === 'dark') {
+            icon.className = 'fas fa-sun';
+            icon.style.color = '#FCD34D';
+        } else {
+            icon.className = 'fas fa-moon';
+            icon.style.color = 'inherit';
+        }
+    }
+}
+
+window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'themeChanged') {
+        var theme = e.data.theme || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        setCookie('theme', theme);
+        updateThemeIcon(theme);
+        
+        try {
+            var iframes = document.querySelectorAll('iframe');
+            iframes.forEach(function(iframe) {
+                try {
+                    iframe.contentWindow.postMessage({ 
+                        type: 'setTheme', 
+                        theme: theme 
+                    }, '*');
+                } catch(e) {}
+            });
+        } catch(e) {}
+    }
+});
+
+window.addEventListener('storage', function(e) {
+    if (e.key === 'theme') {
+        var theme = e.newValue || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        updateThemeIcon(theme);
+        setCookie('theme', theme);
+    }
+});
+
+initTheme();
+window.toggleTheme = toggleTheme;
+
+// ============================================================
+// 🔐 FUNÇÃO SAIR - PROFISSIONAL E SEGURA
+// ============================================================
+function sairDoSistema() {
+    mostrarToast('🔒 Encerrando sessão...', 'info');
+    sessionStorage.clear();
+    document.cookie = 'theme=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    document.cookie = 'USUARIO_LOGADO=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    setTimeout(function() {
+        window.location.href = 'login.html';
+    }, 300);
+}
+
+// ============================================================
+// 🔐 VERIFICAÇÃO DE LOGIN
+// ============================================================
+(function verificarLogin() {
+    var logado = sessionStorage.getItem('USUARIO_LOGADO');
+    if (!logado || logado !== 'true') {
+        window.location.href = 'login.html';
+        return;
+    }
+})();
+
+// ============================================================
+// 🔐 CONFIGURAÇÕES GLOBAIS E AUTENTICAÇÃO
+// ============================================================
+const API_URL = 'api/api_proxy.php';
+const API_PRODUCAO_URL = 'api/api_proxy_producao.php';
+const PRODUCAO_MANUAL_KEY = 'producao_manual_dados';
+
+const USUARIO_ATUAL = sessionStorage.getItem('USUARIO_ATUAL') || 'ADMIN';
+const USUARIO_ROLE = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+// .trim().toUpperCase() pra não depender de bater exatamente a caixa/espaços
+// salvos no login — só pra esse nome, que é tratado como super admin fixo.
+const EH_SUPER = (USUARIO_ATUAL || '').trim().toUpperCase() === 'ADMIN';
+const EH_ADMIN = USUARIO_ROLE === 'admin' || EH_SUPER;
+const EH_COORDENADOR = USUARIO_ROLE === 'coordenador' && !EH_SUPER;
+const EH_USUARIO_COMUM = USUARIO_ROLE === 'user' && !EH_SUPER;
+
+// ============================================================
+// 📋 MAPA DE MÓDULOS E MENUS PADRÃO
+// ============================================================
+// A tela pública da marcenaria fica fora do servidor da Empresa (o código-fonte não fica lá); a API dela é sempre a da Empresa.
+const MARCENARIA_URL = new URL('marcenaria.html', location.href).href;
+
+const MODULES = {
+    dashboard: { file: 'dashboard.html', title: 'Dashboard', icon: 'fa-chart-pie' },
+    farol_cgp: { file: 'farol_cgp.html', title: 'Farol CGP', icon: 'fa-chart-bar' },
+    tarefas: { file: 'tarefas.html', title: 'Tarefas', icon: 'fa-tasks' },
+    gerenciar_pedidos: { file: 'pedidos.html', title: 'Gerenciar Pedidos', icon: 'fa-boxes-stacked' },
+    controle_pendencias: { file: 'controle_pendencias.html', title: 'Pendências', icon: 'fa-clipboard-list' },
+    producao: { file: 'producao.html', title: 'Produção', icon: 'fa-industry' },
+    controle_terceiros: { file: 'controle_terceiros.html', title: 'Controle Terceiros', icon: 'fa-handshake' },
+    controle_fechaduras: { file: 'controle_fechaduras.html', title: 'Fechaduras', icon: 'fa-lock' },
+    controle_compras: { file: 'controle_compras.html', title: 'Controle de Compras', icon: 'fa-shopping-cart' },
+    produtividade: { file: 'produtividade.html', title: 'Monitor de Tráfego', icon: 'fa-microchip' },
+    etiquetas: { file: 'etiqueta.html', title: 'Gerar Etiquetas', icon: 'fa-tags' },
+    admin: { file: 'admin.html', title: 'Painel Admin', icon: 'fa-crown' },
+    posvenda: { file: 'chamado.html', title: 'Chamados - Sugestões', icon: 'fa-lightbulb' },
+    rastreio: { file: 'rastreio.html', title: 'Rastreio de Pedidos', icon: 'fa-box-open' },
+    mapaproducao: { file: 'mapaproducao.html', title: 'Mapa de Produção', icon: 'fa-file-invoice' },
+    monitoramento: { file: 'monitoramento.html', title: 'Monitoramento', icon: 'fa-shield-halved' },
+    marcenaria: { file: MARCENARIA_URL, title: 'Pedidos Marcenaria', icon: 'fa-hammer' },
+    fretes: { file: 'fretes.html', title: 'Fretes', icon: 'fa-truck-fast' }
+};
+
+const MENUS_PADRAO = {
+    version: 2,
+    categorias: [
+        { id: 'principal', label: 'PRINCIPAL', items: ['producao', 'marcenaria', 'farol_cgp', 'fretes'] },
+        { id: 'pedidos', label: 'PEDIDOS', items: ['gerenciar_pedidos', 'tarefas', 'controle_pendencias', 'etiquetas', 'rastreio', 'mapaproducao'] },
+        { id: 'produção', label: 'PRODUÇÃO', items: ['controle_terceiros'] },
+        { id: 'compras', label: 'COMPRAS', items: ['controle_compras'] },
+        { id: 'posvenda', label: 'CHAMADOS', items: ['posvenda'] }
+    ],
+    itens: MODULES,
+    renamedCategories: {},
+    renamedItems: {}
+};
+
+// ============================================================
+// 🔧 VARIÁVEIS DE ESTADO E PERMISSÕES
+// ============================================================
+let currentUser = USUARIO_ATUAL;
+let currentModule = 'dashboard';
+let currentIframe = null;
+let permissoesUsuario = {}; 
+let alarmTaskData = null;
+
+async function carregarPermissoesDoMenu() {
+    if (EH_ADMIN) return;
+    try {
+        const userRes = await apiFetch(`usuarios/${encodeURIComponent(currentUser)}`);
+        if (userRes && userRes.id) {
+            const permRes = await apiFetch(`permissoes/${userRes.id}`);
+            if (Array.isArray(permRes)) {
+                permRes.forEach(p => {
+                    permissoesUsuario[p.modulo] = {
+                        ativo: p.ativo !== false && p.ativo !== 0 && p.ativo !== '0',
+                        nivel: p.nivel_permissao || 'view'
+                    };
+                });
+            }
+        }
+    } catch (e) { console.error('Erro ao carregar permissões:', e); }
+}
+
+let usuariosSistema = [];
+let confirmCallback = null;
+let alarmeAtivo = false;
+// 📨 Alerta de transferência recebida (global)
+var TRANSF_VISTAS_KEY = 'transf_vistas_spa_' + USUARIO_ATUAL;
+var transferAlertaAtivo = false;
+var transferBipInterval = null;
+let modoEdicao = false;
+let draggedElement = null;
+let layoutAtual = null;
+
+// ============================================================
+// 🛠️ UTILITÁRIOS
+// ============================================================
+function mostrarToast(mensagem, tipo = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    const icon = tipo === 'success' ? 'fa-check-circle' : tipo === 'error' ? 'fa-times-circle' : tipo === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+    toast.style.borderLeftColor = tipo === 'success' ? 'var(--success)' : tipo === 'error' ? 'var(--danger)' : tipo === 'warning' ? 'var(--warning)' : 'var(--info)';
+    toast.innerHTML = `<i class="fas ${icon}" style="color:${toast.style.borderLeftColor}; font-size:1.2rem;"></i> <span>${mensagem}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+function escapeHtml(str) { return String(str||'').replace(/[&<>'"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' })[m]); }
+function getElementSafe(id) { return document.getElementById(id); }
+function setTextSafe(id, text) { const el = getElementSafe(id); if (el) el.textContent = text; }
+function fecharModal(id) { const el = getElementSafe(id); if (el) el.classList.remove('active'); }
+
+// ============================================================
+// 🔔 SININHO — 3 categorias: mensagens de clientes (link de rastreio), pedidos
+// separados pela expedição e pedidos concluídos na marcenaria
+// ============================================================
+const API_PEDIDOS_URL = 'api/api_pedidos.php';
+const API_EXPEDICAO_URL = 'api/api_expedicao.php';
+let mensagensPendentesSino = [];
+let sinoIdsAnteriores = null;
+let notifsPedidos = [];            // separados + concluídos na marcenaria (não lidos)
+let notifIdsAnteriores = null;
+let solicitacoesPendentes = [];   // alterações pedidas pela marcenaria, aguardando alguém aceitar/recusar
+let solIdsVistos = null;
+let solAdiadasAte = {};           // id -> até quando o pop-up fica quieto ("DEPOIS")
+let solAtualId = null;
+let solAtualTipo = null;          // 'vaga' | 'reabrir' | 'outro' | 'justificativa' (muda o texto do pop-up)
+let solSomId = null;
+
+// Quem vê o menu da marcenaria (admin ou com permissão no módulo) recebe os pedidos de alteração.
+function podeReceberSolicitacoes() {
+    if (EH_ADMIN) return true;
+    const perm = permissoesUsuario['marcenaria'];
+    return !!(perm && perm.ativo);
+}
+
+function tocarBeepSino(vezes) {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const total = vezes || 1;
+        for (let i = 0; i < total; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.type = 'sine'; osc.frequency.value = 740;
+            const t0 = ctx.currentTime + i * 0.4;
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
+            osc.start(t0);
+            osc.stop(t0 + 0.31);
+        }
+    } catch (e) {}
+}
+
+// Pop-up nativo do navegador/sistema (aparece mesmo com a aba em segundo plano).
+function notificarNavegador(titulo, corpo, tag) {
+    try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const n = new Notification(titulo, { body: corpo, tag: tag, icon: 'logo_empresa.png' });
+        n.onclick = function () { window.focus(); n.close(); };
+    } catch (e) {}
+}
+
+// "YYYY-MM-DD HH:MM:SS" -> ms (as duas pontas são lidas do mesmo jeito, então o fuso do servidor não atrapalha a diferença)
+function msDeDataServidor(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(str || ''));
+    return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : NaN;
+}
+
+function haQuanto(n) {
+    if (typeof n._idade0 !== 'number' || isNaN(n._idade0)) return '';
+    const seg = n._idade0 + (Date.now() - n._t0) / 1000;
+    const min = Math.floor(seg / 60);
+    if (min < 1) return 'agora';
+    if (min < 60) return 'há ' + min + ' min';
+    const h = Math.floor(min / 60);
+    if (h < 24) return 'há ' + h + ' h';
+    return 'há ' + Math.floor(h / 24) + ' d';
+}
+
+function totalNotificacoesSino() {
+    return mensagensPendentesSino.reduce((s, x) => s + Number(x.qtd || 1), 0) + notifsPedidos.length + solicitacoesPendentes.length + notasAtualizacao.filter(n => !n.ciente).length;
+}
+
+function atualizarSinoBadge() {
+    const badge = document.getElementById('sinoBadge');
+    if (!badge) return;
+    const total = totalNotificacoesSino();
+    if (total > 0) { badge.textContent = total > 9 ? '9+' : total; badge.hidden = false; }
+    else { badge.hidden = true; }
+}
+
+function sinoCabecalho(icone, titulo, qtd, tipoParaLer) {
+    return `<div class="sino-cab"><i class="fas ${icone}"></i> ${titulo}
+        <span class="sino-cab-n ${qtd ? '' : 'zero'}">${qtd}</span>
+        ${tipoParaLer && qtd ? `<button class="sino-todos" title="Marcar todos como lidos" onclick="marcarNotifsLidas('${tipoParaLer}')">Marcar todos</button>` : ''}
+    </div>`;
+}
+
+function sinoItemPedido(n, classe, icone, detalhe) {
+    const aoClicar = n.tipo === 'separado'
+        ? `abrirModuloViaSino('marcenaria')`
+        : `abrirPedidoNoProducao(${Number(n.producao_id)})`;
+    return `<div class="sino-item ${classe}" onclick="${aoClicar}">
+        <i class="fas ${icone} sino-ico"></i>
+        <div class="sino-corpo"><strong>#${escapeHtml(n.id_pedido)}</strong> — ${escapeHtml(n.cliente)}
+            <div class="sino-qtd">${escapeHtml(detalhe)}${haQuanto(n) ? ' • ' + haQuanto(n) : ''}</div>
+        </div>
+        <button class="sino-ok" title="Marcar como lido" onclick="event.stopPropagation();marcarNotifLida(${Number(n.id)})"><i class="fas fa-check"></i></button>
+    </div>`;
+}
+
+function renderSinoDropdown() {
+    const dd = document.getElementById('sinoDropdown');
+    if (!dd) return;
+
+    const separados = notifsPedidos.filter(n => n.tipo === 'separado');
+    const concluidos = notifsPedidos.filter(n => n.tipo === 'concluido_marcenaria');
+    const totalMsgs = mensagensPendentesSino.reduce((s, x) => s + Number(x.qtd || 1), 0);
+
+    let html = '';
+    if (notasAtualizacao.length) {
+        const novas = notasAtualizacao.filter(n => !n.ciente).length;
+        html += sinoCabecalho('fa-bullhorn', 'Notas de atualização', novas, null);
+        html += notasAtualizacao.slice(0, 5).map(n => `
+            <div class="sino-item nota ${n.ciente ? 'lida' : ''}" onclick="abrirNotaDoSino(${Number(n.id)})">
+                <i class="fas fa-bullhorn sino-ico"></i>
+                <div class="sino-corpo"><strong>${escapeHtml(n.titulo)}</strong>${n.versao ? `<span class="nota-tag">${escapeHtml(n.versao)}</span>` : ''}
+                    <div class="sino-qtd">${n.ciente ? 'Ciente' : 'Nova — clique para ler'} • ${escapeHtml(dataCurtaNota(n.criado_em))}</div>
+                </div>
+            </div>`).join('');
+    }
+    if (podeReceberSolicitacoes()) {
+        html += sinoCabecalho('fa-pen-to-square', 'Pedidos da marcenaria e da expedição', solicitacoesPendentes.length, null);
+        html += solicitacoesPendentes.length ? solicitacoesPendentes.map(sl => `
+            <div class="sino-item sol" onclick="abrirPopupSolicitacaoPorId(${Number(sl.id)})">
+                <i class="fas fa-pen-to-square sino-ico"></i>
+                <div class="sino-corpo"><strong>#${escapeHtml(sl.id_pedido)}</strong> — ${escapeHtml(sl.cliente)}
+                    <div class="sino-qtd">${escapeHtml(descreverOQueSolicitacao(sl))} • por ${escapeHtml(sl.solicitante)}${haQuanto(sl) ? ' • ' + haQuanto(sl) : ''}</div>
+                </div>
+            </div>`).join('') : '<div class="sino-vazio">Nenhum pedido aguardando resposta.</div>';
+    }
+    html += sinoCabecalho('fa-comment-dots', 'Mensagens de clientes', totalMsgs, null);
+    html += mensagensPendentesSino.length ? mensagensPendentesSino.map(m => `
+        <div class="sino-item" onclick="abrirRastreioViaSino()">
+            <i class="fas fa-comment-dots"></i>
+            <div class="sino-corpo"><strong>${escapeHtml(m.cliente_id || ('#' + m.pedido_id))}</strong> — ${escapeHtml(m.cliente_nome || '')}
+                <div class="sino-qtd">${m.qtd} mensagem${m.qtd > 1 ? 'ns' : ''} nova${m.qtd > 1 ? 's' : ''}</div>
+            </div>
+        </div>`).join('') : '<div class="sino-vazio">Nenhuma mensagem nova de cliente.</div>';
+
+    html += sinoCabecalho('fa-box-open', 'Pedidos separados', separados.length, 'separado');
+    html += separados.length
+        ? separados.map(n => sinoItemPedido(n, 'sep', 'fa-box-open', n.detalhe || 'Separado pela expedição — foi para a marcenaria')).join('')
+        : '<div class="sino-vazio">Nenhum pedido separado novo.</div>';
+
+    html += sinoCabecalho('fa-hammer', 'Concluídos na marcenaria', concluidos.length, 'concluido_marcenaria');
+    html += concluidos.length
+        ? concluidos.map(n => sinoItemPedido(n, 'conc', 'fa-hammer', n.detalhe || 'Concluído na marcenaria')).join('')
+        : '<div class="sino-vazio">Nenhum pedido concluído novo.</div>';
+
+    dd.innerHTML = html;
+}
+
+function toggleSinoDropdown() {
+    const dd = document.getElementById('sinoDropdown');
+    if (!dd) return;
+    const abrindo = !dd.classList.contains('show');
+    document.getElementById('userDropdown').classList.remove('show');
+    const md = document.getElementById('mencDropdown'); if (md) md.classList.remove('show');
+    dd.classList.toggle('show', abrindo);
+    if (abrindo) {
+        renderSinoDropdown();
+        // o pop-up nativo precisa de permissão — pedir num clique do usuário funciona melhor que ao abrir a página
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    }
+}
+
+function abrirRastreioViaSino() {
+    document.getElementById('sinoDropdown').classList.remove('show');
+    const item = document.querySelector('.menu-item[data-module="rastreio"]');
+    if (item) item.click();
+    else mostrarToast('Abra o Rastreio de Pedidos no menu Pedidos.', 'info');
+}
+
+// Abre o Produção já com o card do pedido aberto (dentro do calendário, no dia dele).
+// Se o Produção já está na tela, avisa o iframe; senão carrega o módulo com o pedido na URL.
+let pedidoParaAbrirNoProducao = null;
+function abrirPedidoNoProducao(producaoId, idPedido) {
+    document.getElementById('sinoDropdown').classList.remove('show');
+    if (currentModule === 'producao' && currentIframe && currentIframe.contentWindow) {
+        currentIframe.contentWindow.postMessage({ type: 'abrirPedido', producao_id: producaoId, id_pedido: idPedido }, '*');
+        return;
+    }
+    const item = document.querySelector('.menu-item[data-module="producao"]');
+    if (!item) { mostrarToast('O módulo Produção não está disponível no seu menu.', 'info'); return; }
+    pedidoParaAbrirNoProducao = { producaoId: producaoId, idPedido: idPedido, ate: Date.now() + 15000 };
+    item.click();
+}
+
+function abrirModuloViaSino(moduloId) {
+    document.getElementById('sinoDropdown').classList.remove('show');
+    const item = document.querySelector(`.menu-item[data-module="${moduloId}"]`);
+    if (item) item.click();
+    else mostrarToast('Esse módulo não está disponível no seu menu.', 'info');
+}
+
+async function lerNotifsNoServidor(corpo) {
+    corpo.usuario = currentUser;
+    const r = await fetch(`${API_EXPEDICAO_URL}?route=notificacoes_ler`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Usuario': currentUser },
+        body: JSON.stringify(corpo)
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+}
+
+// "Marcar como lido": some do sininho na hora e avisa o servidor (vale pra todos os usuários).
+async function marcarNotifLida(id) {
+    notifsPedidos = notifsPedidos.filter(n => Number(n.id) !== Number(id));
+    notifIdsAnteriores = new Set(notifsPedidos.map(n => Number(n.id)));
+    atualizarSinoBadge();
+    renderSinoDropdown();
+    try { await lerNotifsNoServidor({ ids: [Number(id)] }); }
+    catch (e) { mostrarToast('Não consegui marcar como lido. Tente de novo.', 'error'); verificarNotificacoesPedidos(); }
+}
+
+async function marcarNotifsLidas(tipo) {
+    notifsPedidos = notifsPedidos.filter(n => n.tipo !== tipo);
+    notifIdsAnteriores = new Set(notifsPedidos.map(n => Number(n.id)));
+    atualizarSinoBadge();
+    renderSinoDropdown();
+    try { await lerNotifsNoServidor({ tipo: tipo }); }
+    catch (e) { mostrarToast('Não consegui marcar como lidos. Tente de novo.', 'error'); verificarNotificacoesPedidos(); }
+}
+
+async function verificarMensagensPedidos() {
+    try {
+        const r = await fetch(`${API_PEDIDOS_URL}?route=pedidos/check`);
+        const data = await r.json();
+        const pendentes = data.mensagens_pendentes || [];
+
+        if (sinoIdsAnteriores !== null) {
+            const novos = pendentes.filter(x => !sinoIdsAnteriores.has(x.pedido_id));
+            if (novos.length) {
+                tocarBeepSino();
+                novos.forEach(n => {
+                    mostrarToast(`💬 ${n.cliente_id || ('#' + n.pedido_id)} — ${n.cliente_nome} mandou uma mensagem`, 'warning');
+                    notificarNavegador('💬 Mensagem de cliente', `${n.cliente_id || ('#' + n.pedido_id)} — ${n.cliente_nome} mandou uma mensagem`, 'msg-' + n.pedido_id);
+                });
+            }
+        }
+        sinoIdsAnteriores = new Set(pendentes.map(x => x.pedido_id));
+        mensagensPendentesSino = pendentes;
+        atualizarSinoBadge();
+        if (document.getElementById('sinoDropdown').classList.contains('show')) renderSinoDropdown();
+    } catch (e) {}
+}
+
+// Separados pela expedição e concluídos na marcenaria (api_expedicao.php).
+// A 1ª leitura da sessão só preenche o sininho; o aviso (toast + bipe + pop-up nativo) é só pro que chegar depois.
+async function verificarNotificacoesPedidos() {
+    try {
+        const r = await fetch(`${API_EXPEDICAO_URL}?route=notificacoes`, { cache: 'no-store' });
+        if (!r.ok) return;
+        const data = await r.json();
+        const itens = Array.isArray(data.itens) ? data.itens : [];
+        const agoraServidor = msDeDataServidor(data.agora);
+        const t0 = Date.now();
+        itens.forEach(n => {
+            n.id = Number(n.id);
+            n._idade0 = (agoraServidor - msDeDataServidor(n.criado_em)) / 1000;
+            n._t0 = t0;
+        });
+
+        if (notifIdsAnteriores !== null) {
+            const novos = itens.filter(n => !notifIdsAnteriores.has(n.id));
+            if (novos.length) {
+                tocarBeepSino(2);
+                novos.forEach(n => {
+                    if (n.tipo === 'separado') {
+                        mostrarToast(`📦 Pedido #${escapeHtml(n.id_pedido)} (${escapeHtml(n.cliente)}) foi separado pela expedição`, 'success');
+                        notificarNavegador(`📦 Pedido #${n.id_pedido} separado`, `${n.cliente} — a expedição separou e enviou para a marcenaria.`, 'notif-' + n.id);
+                    } else {
+                        mostrarToast(`🔨 Pedido #${escapeHtml(n.id_pedido)} (${escapeHtml(n.cliente)}) concluído na marcenaria — ${escapeHtml(n.detalhe || '')}`, 'success');
+                        notificarNavegador(`🔨 Pedido #${n.id_pedido} concluído na marcenaria`, `${n.cliente}${n.detalhe ? ' — ' + n.detalhe : ''}`, 'notif-' + n.id);
+                    }
+                });
+            }
+        }
+        notifIdsAnteriores = new Set(itens.map(n => n.id));
+        notifsPedidos = itens;
+        atualizarSinoBadge();
+        if (document.getElementById('sinoDropdown').classList.contains('show')) renderSinoDropdown();
+    } catch (e) {}
+}
+
+// ============================================================
+// ✏️ ALTERAÇÃO PEDIDA PELA MARCENARIA — pop-up com bipe até alguém aceitar ou recusar.
+// O pedido só chega aqui depois de escanear o QR; aceitar grava o motivo na linha do tempo do pedido.
+// ============================================================
+// Quem está pedindo: a marcenaria (vaga/reabrir/outro) ou a expedição (justificativa de atraso na separação)
+function origemDaSolicitacao(sl) {
+    return sl.tipo === 'justificativa'
+        ? { emoji: '📦', selo: '📦 Expedição pede justificativa de atraso', obs: 'Observação para a expedição (opcional)', quem: '📦 Pedido por ', aceita: '✅ Justificativa aceita: o atraso não conta na média de separação.', recusa: '🚫 Justificativa recusada.' }
+        : { emoji: '✏️', selo: '🔨 Marcenaria pede alteração', obs: 'Observação para a marcenaria (opcional)', quem: '👷 Pedido por ', aceita: '✅ Alteração aceita e registrada na linha do tempo do pedido.', recusa: '🚫 Alteração recusada.' };
+}
+
+function descreverOQueSolicitacao(sl) {
+    if (sl.tipo === 'justificativa') return 'Justificar atraso na separação (o atraso não conta na média da expedição)';
+    if (sl.tipo === 'vaga') return 'Mudar a vaga: ' + (sl.vaga_atual || '?') + ' → ' + (sl.vaga_nova || '?');
+    if (sl.tipo === 'reabrir') return 'Reabrir o pedido (voltar para produção)';
+    return 'Alteração: ' + (sl.detalhe || '');
+}
+
+function iniciarSomSolicitacao() {
+    pararSomSolicitacao();
+    tocarSomAlarme();
+    solSomId = setInterval(tocarSomAlarme, 2500);
+}
+function pararSomSolicitacao() {
+    if (solSomId) { clearInterval(solSomId); solSomId = null; }
+}
+
+function abrirPopupSolicitacao(sl) {
+    solAtualId = Number(sl.id);
+    solAtualTipo = sl.tipo;
+    const origem = origemDaSolicitacao(sl);
+    document.getElementById('solBadge').textContent = origem.selo;
+    document.getElementById('solObs').placeholder = origem.obs;
+    document.getElementById('solTitulo').textContent = '#' + sl.id_pedido + ' — ' + sl.cliente;
+    document.getElementById('solOQue').textContent = descreverOQueSolicitacao(sl);
+    document.getElementById('solMotivo').textContent = sl.motivo || '';
+    document.getElementById('solQuem').textContent = origem.quem + sl.solicitante + (haQuanto(sl) ? ' • ' + haQuanto(sl) : '') +
+        (sl.aparelho ? ' • 📱 ' + sl.aparelho : '') + (sl.ip ? ' • IP ' + sl.ip : '');
+    document.getElementById('solObs').value = '';
+    ['solRecusarBtn', 'solAceitarBtn', 'solDepoisBtn'].forEach(id => { document.getElementById(id).disabled = false; });
+    const modal = document.getElementById('solAlteracaoModal');
+    modal.style.display = 'flex';
+    modal.onclick = function (e) { e.stopPropagation(); };
+    document.getElementById('sinoDropdown').classList.remove('show');
+    iniciarSomSolicitacao();
+    if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 300]);
+}
+
+function abrirPopupSolicitacaoPorId(id) {
+    const sl = solicitacoesPendentes.find(x => Number(x.id) === Number(id));
+    if (sl) { delete solAdiadasAte[sl.id]; abrirPopupSolicitacao(sl); }
+}
+
+function fecharPopupSolicitacao() {
+    pararSomSolicitacao();
+    solAtualId = null;
+    document.getElementById('solAlteracaoModal').style.display = 'none';
+}
+
+async function decidirSolicitacao(decisao) {
+    const id = solAtualId;
+    if (!id) return;
+    ['solRecusarBtn', 'solAceitarBtn', 'solDepoisBtn'].forEach(b => { document.getElementById(b).disabled = true; });
+    try {
+        const r = await fetch(`${API_EXPEDICAO_URL}?route=solicitacao_decidir`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Usuario': currentUser, 'Authorization': 'Bearer ' + (sessionStorage.getItem('CGP_TOKEN') || '') },
+            body: JSON.stringify({ id: id, decisao: decisao, observacao: document.getElementById('solObs').value.trim() })
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        if (r.ok && data.success) {
+            const origemDecidida = origemDaSolicitacao({ tipo: solAtualTipo });
+            mostrarToast(decisao === 'aceitar' ? origemDecidida.aceita : origemDecidida.recusa, 'success');
+        } else if (r.status === 401) {
+            mostrarToast('Sua sessão expirou. Faça login de novo para decidir.', 'error');
+            ['solRecusarBtn', 'solAceitarBtn', 'solDepoisBtn'].forEach(b => { document.getElementById(b).disabled = false; });
+            return;
+        } else {
+            mostrarToast(data.error || 'Não consegui registrar a decisão.', r.status === 409 ? 'warning' : 'error');
+        }
+    } catch (e) {
+        mostrarToast('Sem conexão. Tente de novo.', 'error');
+        ['solRecusarBtn', 'solAceitarBtn', 'solDepoisBtn'].forEach(b => { document.getElementById(b).disabled = false; });
+        return;
+    }
+    fecharPopupSolicitacao();
+    verificarSolicitacoesMarcenaria();
+}
+
+document.getElementById('solAceitarBtn').addEventListener('click', () => decidirSolicitacao('aceitar'));
+document.getElementById('solRecusarBtn').addEventListener('click', () => decidirSolicitacao('recusar'));
+document.getElementById('solDepoisBtn').addEventListener('click', () => {
+    if (solAtualId) solAdiadasAte[solAtualId] = Date.now() + 2 * 60 * 1000;
+    fecharPopupSolicitacao();
+});
+
+async function verificarSolicitacoesMarcenaria() {
+    if (!podeReceberSolicitacoes()) return;
+    const token = sessionStorage.getItem('CGP_TOKEN');
+    if (!token) return;
+    try {
+        const r = await fetch(`${API_EXPEDICAO_URL}?route=solicitacoes_pendentes`, {
+            headers: { 'Authorization': 'Bearer ' + token, 'X-Usuario': currentUser },
+            cache: 'no-store'
+        });
+        if (!r.ok) return;
+        const data = await r.json();
+        const itens = Array.isArray(data.itens) ? data.itens : [];
+        const agoraServidor = msDeDataServidor(data.agora);
+        const t0 = Date.now();
+        itens.forEach(sl => {
+            sl.id = Number(sl.id);
+            sl._idade0 = (agoraServidor - msDeDataServidor(sl.criado_em)) / 1000;
+            sl._t0 = t0;
+        });
+
+        if (solIdsVistos !== null) {
+            itens.filter(sl => !solIdsVistos.has(sl.id)).forEach(sl => {
+                notificarNavegador(sl.tipo === 'justificativa' ? '📦 Expedição pede justificativa' : '✏️ Marcenaria pede alteração', `#${sl.id_pedido} — ${sl.cliente}: ${descreverOQueSolicitacao(sl)}`, 'sol-' + sl.id);
+            });
+        }
+        solIdsVistos = new Set(itens.map(sl => sl.id));
+        solicitacoesPendentes = itens;
+        atualizarSinoBadge();
+        if (document.getElementById('sinoDropdown').classList.contains('show')) renderSinoDropdown();
+
+        // Alguém já decidiu o pedido que estava aberto neste computador: fecha o pop-up.
+        if (solAtualId !== null && !solIdsVistos.has(solAtualId)) {
+            fecharPopupSolicitacao();
+            mostrarToast('Essa alteração já foi decidida por outra pessoa.', 'info');
+        }
+        // Abre o pop-up do próximo pedido que não foi adiado (não atropela outro alarme na tela).
+        if (solAtualId === null && !alarmeAtivo && !alarmeRecAtivo) {
+            const proximo = itens.find(sl => (solAdiadasAte[sl.id] || 0) < Date.now());
+            if (proximo) abrirPopupSolicitacao(proximo);
+        }
+    } catch (e) {}
+}
+
+// ============================================================
+// 📢 NOTAS DE ATUALIZAÇÃO (api_notas.php) — pop-up "Ciente" + sininho, em qualquer módulo
+// ============================================================
+const API_NOTAS_URL = 'api/api_notas.php';
+let notasAtualizacao = [];       // últimas notas (com "ciente" do usuário logado)
+let notaAtualId = null;          // nota aberta no pop-up agora
+let notasPrimeiraLeitura = true;
+
+function dataCurtaNota(v) {
+    const d = new Date(String(v || '').replace(' ', 'T'));
+    return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function abrirNotaPopup(nota, soLeitura) {
+    notaAtualId = Number(nota.id);
+    document.getElementById('notaModalBadge').textContent = soLeitura ? 'Nota de atualização' : 'Nova atualização no sistema';
+    document.getElementById('notaModalTitulo').textContent = nota.titulo;
+    document.getElementById('notaModalSub').textContent = (nota.versao ? nota.versao + ' • ' : '') + dataCurtaNota(nota.criado_em);
+    document.getElementById('notaModalMsg').textContent = nota.mensagem;
+    document.getElementById('notaModalOk').innerHTML = soLeitura ? '<i class="fas fa-xmark"></i> Fechar' : '<i class="fas fa-check"></i> Ciente';
+    document.getElementById('notaModalOk').dataset.leitura = soLeitura ? '1' : '';
+    document.getElementById('notaModal').style.display = 'flex';
+}
+
+function abrirNotaDoSino(id) {
+    document.getElementById('sinoDropdown').classList.remove('show');
+    const nota = notasAtualizacao.find(n => Number(n.id) === Number(id));
+    if (nota) abrirNotaPopup(nota, !!nota.ciente);
+}
+
+async function darCienteNota() {
+    const btn = document.getElementById('notaModalOk');
+    const id = notaAtualId;
+    if (btn.dataset.leitura === '1' || id === null) {
+        document.getElementById('notaModal').style.display = 'none';
+        notaAtualId = null;
+        return;
+    }
+    btn.disabled = true;
+    try {
+        const r = await fetch(`${API_NOTAS_URL}?route=notas/${id}/ciente`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Usuario': currentUser },
+            body: JSON.stringify({ usuario: currentUser })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const nota = notasAtualizacao.find(n => Number(n.id) === id);
+        if (nota) nota.ciente = 1;
+        document.getElementById('notaModal').style.display = 'none';
+        notaAtualId = null;
+        atualizarSinoBadge();
+        if (document.getElementById('sinoDropdown').classList.contains('show')) renderSinoDropdown();
+        setTimeout(mostrarProximaNota, 400);   // se tiver outra pendente, já mostra
+    } catch (e) {
+        mostrarToast('Não consegui registrar o "Ciente". Tente de novo.', 'error');
+    }
+    btn.disabled = false;
+}
+
+function mostrarProximaNota() {
+    if (notaAtualId !== null) return;
+    if (alarmeAtivo || alarmeRecAtivo || solAtualId !== null) return;
+    const tm = document.getElementById('transferAlertModal');
+    if (tm && tm.style.display === 'flex') return;
+    const pendentes = notasAtualizacao.filter(n => !n.ciente).sort((a, b) => Number(a.id) - Number(b.id));
+    if (!pendentes.length) return;
+    tocarBeepSino(1);
+    notificarNavegador('📢 ' + pendentes[0].titulo, 'Nova atualização no sistema — abra o CGP e dê o "Ciente".', 'nota-' + pendentes[0].id);
+    abrirNotaPopup(pendentes[0], false);
+}
+
+async function verificarNotasAtualizacao() {
+    try {
+        const r = await fetch(`${API_NOTAS_URL}?route=notas&usuario=${encodeURIComponent(currentUser)}`, { cache: 'no-store', headers: { 'X-Usuario': currentUser } });
+        if (!r.ok) return;
+        const data = await r.json();
+        notasAtualizacao = Array.isArray(data.notas) ? data.notas : [];
+        try { syncChecarForcar(data.forcar); } catch (e) {}
+        try { manutencaoAplicar(data.manutencao); } catch (e) {}
+        atualizarSinoBadge();
+        if (document.getElementById('sinoDropdown').classList.contains('show')) renderSinoDropdown();
+        mostrarProximaNota();
+    } catch (e) {}
+}
+document.getElementById('notaModalOk').addEventListener('click', darCienteNota);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarNotasAtualizacao(); });
+
+// ============================================================
+// @ MENÇÕES — quando alguém te marca (@) num comentário de pedido: ícone @ ao lado do sininho, bip e pop-up nativo do navegador.
+// Fica salvo até dar o "check"; depois de lida a menção fica riscada.
+// ============================================================
+let mencoes = [];                 // do usuário logado (não lidas + lidas dos últimos 7 dias)
+let mencIdsVistos = null;         // a 1ª leitura da sessão só preenche; o aviso é só pro que chegar depois
+
+function atualizarMencBadge() {
+    const badge = document.getElementById('mencBadge');
+    if (!badge) return;
+    const n = mencoes.filter(m => !m.lido_em).length;
+    if (n > 0) { badge.textContent = n > 9 ? '9+' : n; badge.hidden = false; }
+    else { badge.hidden = true; }
+}
+
+function renderMencDropdown() {
+    const dd = document.getElementById('mencDropdown');
+    if (!dd) return;
+    const novas = mencoes.filter(m => !m.lido_em).length;
+    let html = sinoCabecalho('fa-at', 'Você foi mencionado', novas, null);
+    html += mencoes.length ? mencoes.map(m => `
+        <div class="sino-item menc ${m.lido_em ? 'lida' : ''}" onclick="abrirMencao(${Number(m.id)})">
+            <i class="fas fa-at sino-ico"></i>
+            <div class="sino-corpo"><strong>${escapeHtml(capitalizarNome(m.de_usuario))}</strong> te marcou${m.id_pedido ? ' no pedido <strong>#' + escapeHtml(m.id_pedido) + '</strong>' : ''}${m.cliente ? ' — ' + escapeHtml(m.cliente) : ''}
+                <div class="menc-trecho">${escapeHtml(m.trecho || '')}</div>
+                <div class="sino-qtd">${escapeHtml(dataCurtaNota(m.criado_em))}${m.lido_em ? ' • lida' : ''}</div>
+            </div>
+            ${m.lido_em ? '' : `<button class="sino-ok" title="Marcar como lida" onclick="event.stopPropagation();marcarMencaoLida(${Number(m.id)})"><i class="fas fa-check"></i></button>`}
+        </div>`).join('') : '<div class="sino-vazio">Ninguém te marcou ainda.</div>';
+    dd.innerHTML = html;
+}
+
+function capitalizarNome(n) { return String(n || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); }
+
+function toggleMencDropdown() {
+    const dd = document.getElementById('mencDropdown');
+    if (!dd) return;
+    const abrindo = !dd.classList.contains('show');
+    document.getElementById('userDropdown').classList.remove('show');
+    document.getElementById('sinoDropdown').classList.remove('show');
+    dd.classList.toggle('show', abrindo);
+    if (abrindo) {
+        renderMencDropdown();
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    }
+}
+
+function abrirMencao(id) {
+    const m = mencoes.find(x => Number(x.id) === Number(id));
+    document.getElementById('mencDropdown').classList.remove('show');
+    if (m && m.tarefa_id) irParaPedidoFilaSPA(m.tarefa_id);
+}
+
+async function marcarMencaoLida(id) {
+    const m = mencoes.find(x => Number(x.id) === Number(id));
+    if (m) m.lido_em = new Date().toISOString();
+    atualizarMencBadge();
+    renderMencDropdown();
+    try {
+        const r = await fetch(`${API_NOTAS_URL}?route=mencoes/${Number(id)}/lido`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Usuario': currentUser },
+            body: JSON.stringify({ usuario: currentUser })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+    } catch (e) {
+        if (m) m.lido_em = null;
+        atualizarMencBadge();
+        renderMencDropdown();
+        mostrarToast('Não consegui marcar como lida. Tente de novo.', 'error');
+    }
+}
+
+async function verificarMencoes() {
+    try {
+        const r = await fetch(`${API_NOTAS_URL}?route=mencoes&usuario=${encodeURIComponent(currentUser)}`, { cache: 'no-store', headers: { 'X-Usuario': currentUser } });
+        if (!r.ok) return;
+        const data = await r.json();
+        const lista = Array.isArray(data.mencoes) ? data.mencoes : [];
+        if (mencIdsVistos !== null) {
+            const novas = lista.filter(m => !m.lido_em && !mencIdsVistos.has(Number(m.id)));
+            if (novas.length) {
+                tocarBeepSino(2);
+                notificarNavegador('Alguém mencionou você', 'Abra o CGP para ver a menção.', 'menc-' + novas[novas.length - 1].id);
+            }
+        }
+        mencIdsVistos = new Set(lista.map(m => Number(m.id)));
+        mencoes = lista;
+        atualizarMencBadge();
+        if (document.getElementById('mencDropdown').classList.contains('show')) renderMencDropdown();
+    } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarMencoes(); });
+verificarMencoes();
+setInterval(verificarMencoes, 15000);
+
+// ============================================================
+// 🔄 FORÇAR ATUALIZAÇÃO (admin) — grava um token novo no servidor (api_notas.php); quem está logado percebe na próxima
+// leitura das notas (até 30 s), vê "Sincronizando nova atualização..." e o sistema recarrega.
+// ============================================================
+function syncChecarForcar(token) {
+    if (typeof token !== 'string') return;
+    let visto = null;
+    try { visto = sessionStorage.getItem('cgp_forcar_visto'); } catch (e) {}
+    if (visto === null) { try { sessionStorage.setItem('cgp_forcar_visto', token); } catch (e) {} return; }   // 1ª leitura da sessão: só anota
+    if (token === visto) return;
+    try { sessionStorage.setItem('cgp_forcar_visto', token); } catch (e) {}
+    syncAplicar();
+}
+
+async function syncAplicar() {
+    const modal = document.getElementById('syncModal');
+    if (modal) modal.style.display = 'flex';
+    if (await autoUpdTemPendencia()) {
+        // tem algo digitado/não salvo: não derruba a pessoa — fica o aviso do rodapé e recarrega quando ela parar ou clicar
+        if (modal) modal.style.display = 'none';
+        AUTOUPD.mudou['__forcado'] = '1';
+        autoUpdAvaliar();
+        return;
+    }
+    setTimeout(() => { AUTOUPD.mudou['__forcado'] = '1'; autoUpdAplicar(true); }, 2500);
+}
+
+// ============================================================
+// 🔧 MODO MANUTENÇÃO (admin) — o flag fica no servidor (api_notas.php) e é lido junto com as notas (a cada 30 s).
+// Quem não é admin vê "Manutenção em andamento" por cima de tudo; admins continuam usando (com uma barra vermelha de aviso).
+// Ao liberar, quem estava travado recarrega sozinho para pegar a versão nova.
+// ============================================================
+let MANUT = { ativa: false, mensagem: '' };
+const MANUT_PADRAO = 'Aguarde, o sistema volta em instantes.';
+
+function manutencaoAplicar(m) {
+    const ativa = !!(m && m.ativa);
+    MANUT = { ativa: ativa, mensagem: (m && m.mensagem) || '' };
+    const btn = document.getElementById('btnManutencao');
+    if (btn) {
+        btn.innerHTML = ativa ? '<i class="fas fa-lock-open"></i> Liberar o sistema' : '<i class="fas fa-screwdriver-wrench"></i> Manutenção';
+        btn.style.color = ativa ? '#DC2626' : '';
+    }
+    const ov = document.getElementById('manutOverlay');
+    const barra = document.getElementById('manutBarra');
+    if (EH_ADMIN) {
+        if (barra) barra.style.display = ativa ? 'block' : 'none';
+        return;
+    }
+    if (ativa) {
+        document.getElementById('manutTexto').textContent = MANUT.mensagem || MANUT_PADRAO;
+        ov.style.display = 'flex';
+    } else if (ov.style.display === 'flex') {
+        ov.style.display = 'none';
+        location.reload();   // saiu da manutenção: recarrega para pegar a versão nova
+    }
+}
+
+async function alternarManutencao() {
+    if (!EH_ADMIN) return;
+    const ligar = !MANUT.ativa;
+    let msg = '';
+    if (ligar) {
+        const ok = await confirmarAcaoHub('Todos que NÃO são admin vão ver a tela "Manutenção em andamento" e não vão conseguir usar o sistema (em até 30 segundos). Você e os outros admins continuam usando. Ligar a manutenção?', {
+            titulo: 'Travar o sistema', textoConfirmar: 'Travar para todos'
+        });
+        if (!ok) return;
+        const digitada = prompt('Mensagem que os usuários vão ver (deixe em branco para usar: "' + MANUT_PADRAO + '"):', '');
+        if (digitada === null) return;
+        msg = digitada.trim();
+    }
+    try {
+        const r = await fetch(`${API_NOTAS_URL}?route=manutencao`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Usuario': currentUser }, body: JSON.stringify({ ativa: ligar, mensagem: msg }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        manutencaoAplicar({ ativa: ligar, mensagem: msg });
+        mostrarToast(ligar ? '🔧 Sistema travado para os usuários.' : '✅ Sistema liberado!', ligar ? 'warning' : 'success');
+    } catch (e) {
+        mostrarToast('❌ Não consegui alterar a manutenção: ' + e.message + ' (api_notas.php atualizado no servidor?)', 'error');
+    }
+}
+
+async function forcarAtualizacaoParaTodos() {
+    if (!EH_ADMIN) return;
+    const ok = await confirmarAcaoHub('Todos que estão com o sistema aberto vão ver "Sincronizando nova atualização..." e o sistema vai recarregar para pegar a versão nova (em até 30 segundos). Quem estiver digitando algo ou com alterações não salvas só atualiza quando terminar. Continuar?', {
+        titulo: 'Forçar atualização', textoConfirmar: 'Forçar para todos'
+    });
+    if (!ok) return;
+    try {
+        const r = await fetch(`${API_NOTAS_URL}?route=forcar`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Usuario': currentUser }, body: '{}' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        mostrarToast('🔄 Atualização forçada! Em até 30 segundos todos recarregam.', 'success');
+    } catch (e) {
+        mostrarToast('❌ Não consegui forçar: ' + e.message + ' (api_notas.php atualizado no servidor?)', 'error');
+    }
+}
+
+// ============================================================
+// 🔄 ATUALIZAÇÃO AUTOMÁTICA — quando um arquivo novo é enviado ao servidor, quem está com o sistema aberto recebe sozinho,
+// sem F5. A cada 60 s compara o carimbo (ETag/Last-Modified/tamanho) do index.html e da tela aberta. Se mudou:
+//  • aparece um aviso "Nova versão disponível" com botão "Atualizar agora";
+//  • e a atualização é aplicada sozinha quando a pessoa fica 3 min sem mexer e não tem nada digitado/pendente.
+// Mudou só a tela do módulo → recarrega só ela; mudou o index.html → recarrega o sistema e volta pro módulo em que estava.
+// ============================================================
+const AUTOUPD = { base: {}, mudou: {}, ultimaAtividade: Date.now(), IDLE_MS: 180000, POLL_MS: 60000, aplicando: false };
+
+function autoUpdMarcarAtividade() { AUTOUPD.ultimaAtividade = Date.now(); }
+['mousemove', 'keydown', 'click', 'touchstart', 'scroll', 'wheel'].forEach(ev => window.addEventListener(ev, autoUpdMarcarAtividade, { passive: true, capture: true }));
+
+function autoUpdArquivoIndex() { return location.pathname; }
+function autoUpdArquivoModulo() {
+    try { return currentIframe ? new URL(currentIframe.src).pathname : null; } catch (e) { return null; }
+}
+
+async function autoUpdAssinatura(caminho) {
+    const r = await fetch(caminho + '?_v=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+    if (!r.ok) return null;
+    const sig = [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|');
+    return sig === '||' ? null : sig;
+}
+
+async function autoUpdVerificar() {
+    const arquivos = [autoUpdArquivoIndex()];
+    const mod = autoUpdArquivoModulo();
+    if (mod && mod !== arquivos[0]) arquivos.push(mod);
+    for (const f of arquivos) {
+        let sig;
+        try { sig = await autoUpdAssinatura(f); } catch (e) { continue; }
+        if (!sig) continue;
+        if (!(f in AUTOUPD.base)) { AUTOUPD.base[f] = sig; continue; }
+        if (AUTOUPD.base[f] !== sig) AUTOUPD.mudou[f] = sig; else delete AUTOUPD.mudou[f];
+    }
+    autoUpdAvaliar();
+}
+
+// a tela do módulo acabou de abrir: zera o que se sabia dela e anota o carimbo atual
+function autoUpdAoCarregarModulo(iframe) {
+    let f = null;
+    try { f = new URL(iframe.src).pathname; } catch (e) {}
+    if (f) { delete AUTOUPD.base[f]; delete AUTOUPD.mudou[f]; }
+    try {
+        ['mousemove', 'keydown', 'click', 'touchstart', 'scroll', 'wheel'].forEach(ev => iframe.contentWindow.addEventListener(ev, autoUpdMarcarAtividade, { passive: true, capture: true }));
+    } catch (e) {}
+    setTimeout(autoUpdVerificar, 1500);
+}
+
+function autoUpdMostrarBanner() {
+    if (document.getElementById('autoUpdBanner')) return;
+    const b = document.createElement('div');
+    b.id = 'autoUpdBanner';
+    b.className = 'autoupd-banner';
+    b.innerHTML = '<i class="fas fa-rotate"></i><span><strong>Nova versão do sistema disponível.</strong> Ela é aplicada sozinha quando você parar de usar por uns minutos.</span><button type="button" onclick="autoUpdAplicar(true)">Atualizar agora</button>';
+    document.body.appendChild(b);
+}
+function autoUpdEsconderBanner() { const b = document.getElementById('autoUpdBanner'); if (b) b.remove(); }
+
+// algo digitado e ainda não enviado / mapa com alterações não salvas?
+function autoUpdTemPendencia() {
+    return new Promise(resolve => {
+        if (currentModule === 'mapaproducao' && currentIframe && currentIframe.contentWindow) {
+            let respondido = false;
+            const onMsg = e => {
+                if (e.data && e.data.type === 'unsavedStatus') { respondido = true; window.removeEventListener('message', onMsg); resolve(!!e.data.dirty); }
+            };
+            window.addEventListener('message', onMsg);
+            try { currentIframe.contentWindow.postMessage({ type: 'checkUnsaved' }, '*'); } catch (e) {}
+            setTimeout(() => { if (!respondido) { window.removeEventListener('message', onMsg); resolve(false); } }, 400);
+            return;
+        }
+        try {
+            const d = currentIframe && currentIframe.contentDocument;
+            const a = d && d.activeElement;
+            if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'submit', 'file'].includes(a.type)) || a.isContentEditable)) {
+                if (String(a.value || a.textContent || '').trim()) { resolve(true); return; }
+            }
+        } catch (e) {}
+        resolve(false);
+    });
+}
+
+async function autoUpdAvaliar() {
+    if (!Object.keys(AUTOUPD.mudou).length) { autoUpdEsconderBanner(); return; }
+    autoUpdMostrarBanner();
+    if (AUTOUPD.aplicando) return;
+    if (Date.now() - AUTOUPD.ultimaAtividade < AUTOUPD.IDLE_MS) return;
+    if (await autoUpdTemPendencia()) return;
+    autoUpdAplicar(false);
+}
+
+function autoUpdAplicar(manual) {
+    if (AUTOUPD.aplicando) return;
+    AUTOUPD.aplicando = true;
+    const idx = autoUpdArquivoIndex();
+    if (AUTOUPD.mudou[idx] || AUTOUPD.mudou['__forcado']) {
+        try { if (currentModule && currentModule !== 'dashboard') sessionStorage.setItem('cgp_retomar_modulo', currentModule); } catch (e) {}
+        location.reload();
+        return;
+    }
+    // só a tela do módulo mudou: recarrega só o iframe (o resto do sistema continua como está)
+    const f = autoUpdArquivoModulo();
+    if (f && currentIframe) {
+        AUTOUPD.base[f] = AUTOUPD.mudou[f];
+        delete AUTOUPD.mudou[f];
+        try {
+            const u = new URL(currentIframe.src);
+            u.searchParams.set('_t', Date.now());
+            currentIframe.src = u.toString();
+        } catch (e) { location.reload(); return; }
+    }
+    autoUpdEsconderBanner();
+    AUTOUPD.aplicando = false;
+}
+
+// depois de recarregar o sistema, volta para a tela em que a pessoa estava
+(function autoUpdRetomar() {
+    let id = null;
+    try { id = sessionStorage.getItem('cgp_retomar_modulo'); sessionStorage.removeItem('cgp_retomar_modulo'); } catch (e) {}
+    if (!id) return;
+    let tentativas = 0;
+    const t = setInterval(() => {
+        const item = document.querySelector('.menu-item[data-module="' + id + '"]');
+        if (item) { clearInterval(t); item.click(); }
+        else if (++tentativas > 40) clearInterval(t);
+    }, 400);
+})();
+
+setTimeout(autoUpdVerificar, 4000);
+setInterval(autoUpdVerificar, AUTOUPD.POLL_MS);
+setInterval(autoUpdAvaliar, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoUpdVerificar(); });
+
+document.addEventListener('click', () => { const dd = document.getElementById('sinoDropdown'); if (dd) dd.classList.remove('show'); const md = document.getElementById('mencDropdown'); if (md) md.classList.remove('show'); });
+verificarNotasAtualizacao();
+setInterval(verificarNotasAtualizacao, 30000);
+verificarMensagensPedidos();
+verificarNotificacoesPedidos();
+verificarSolicitacoesMarcenaria();
+setInterval(verificarMensagensPedidos, 15000);
+setInterval(verificarNotificacoesPedidos, 15000);
+setInterval(verificarSolicitacoesMarcenaria, 10000);
+
+// ============================================================
+// 📥 CHAMADAS DE API
+// ============================================================
+async function apiFetch(endpoint, options = {}) {
+    try {
+        const url = `${API_URL}?route=${endpoint}`;
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Usuario': currentUser };
+        const config = { ...options, headers };
+        const res = await fetch(url, config);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.error) throw new Error(data.error);
+        return data;
+    } catch (e) { console.error('API Error:', e); throw e; }
+}
+
+async function apiProducaoFetch(endpoint, options = {}) {
+    try {
+        const url = `${API_PRODUCAO_URL}?route=${endpoint}`;
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Usuario': currentUser };
+        const config = { ...options, headers };
+        const res = await fetch(url, config);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.error) throw new Error(data.error);
+        return data;
+    } catch (e) { console.error('API Produção Error:', e); throw e; }
+}
+
+// ============================================================
+// 🔒 Antes de trocar de módulo, pergunta pro iframe que está carregado
+// agora se ele tem alterações não salvas — só ferramentas que implementam
+// esse protocolo (hoje, só o Mapa de Produção) respondem; as demais são
+// ignoradas e a troca segue normal, sem atraso perceptível.
+// ============================================================
+// Modal de confirmação em Promise, no lugar do confirm() nativo do navegador.
+let _confirmHubResolve = null;
+function confirmarAcaoHub(mensagem, opcoes) {
+    opcoes = opcoes || {};
+    return new Promise(resolve => {
+        _confirmHubResolve = resolve;
+        document.getElementById('confirmBoxTitulo').textContent = opcoes.titulo || 'Confirmar ação';
+        document.getElementById('confirmBoxMensagem').textContent = mensagem;
+        document.getElementById('confirmBoxOk').textContent = opcoes.textoConfirmar || 'Confirmar';
+        document.getElementById('confirmOverlay').classList.add('active');
+    });
+}
+function _resolverConfirmHub(resultado) {
+    document.getElementById('confirmOverlay').classList.remove('active');
+    if (_confirmHubResolve) { const r = _confirmHubResolve; _confirmHubResolve = null; r(resultado); }
+}
+document.getElementById('confirmBoxCancelar').addEventListener('click', () => _resolverConfirmHub(false));
+document.getElementById('confirmBoxOk').addEventListener('click', () => _resolverConfirmHub(true));
+
+function confirmarSaidaDoIframeAtual() {
+    return new Promise(resolve => {
+        if (!currentIframe || !currentIframe.contentWindow || currentModule !== 'mapaproducao') { resolve(true); return; }
+        let respondido = false;
+        function onMsg(e) {
+            if (e.data && e.data.type === 'unsavedStatus') {
+                respondido = true;
+                window.removeEventListener('message', onMsg);
+                if (!e.data.dirty) { resolve(true); return; }
+                confirmarAcaoHub('Você tem alterações não salvas no Mapa de Produção. Se sair agora sem salvar, elas serão perdidas.', {
+                    titulo: 'Sair sem salvar?', textoConfirmar: 'Sair mesmo assim'
+                }).then(resolve);
+            }
+        }
+        window.addEventListener('message', onMsg);
+        try { currentIframe.contentWindow.postMessage({ type: 'checkUnsaved' }, '*'); } catch (e) {}
+        setTimeout(() => {
+            if (!respondido) { window.removeEventListener('message', onMsg); resolve(true); }
+        }, 250);
+    });
+}
+
+// ============================================================
+// 🛡️ MONITORAMENTO — registra login/página vista/botão direito/tentativa
+// de inspecionar elemento. Fica só em index.html (o hub) porque tudo passa
+// por aqui: cada módulo é carregado dentro do iframe, e como é tudo mesma
+// origem dá pra "alcançar" o document do iframe e instalar a proteção nele
+// sem precisar mexer em cada página individualmente.
+// ============================================================
+function registrarEventoMonitoramento(tipoEvento, pagina, paginaTitulo, detalhe) {
+    try {
+        fetch('api/api_monitoramento.php?route=eventos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                usuario_id: sessionStorage.getItem('USUARIO_ID') || null,
+                usuario_nome: currentUser,
+                tipo_evento: tipoEvento,
+                pagina: pagina,
+                pagina_titulo: paginaTitulo,
+                detalhe: detalhe
+            })
+        }).catch(() => {});
+    } catch (e) {}
+}
+
+// Sinal de "ainda estou aqui" — mandado periodicamente enquanto a aba do hub
+// está aberta, pra alimentar os "usuários online agora" do monitoramento
+// (diferente de registrarEventoMonitoramento: aqui não vira histórico, só
+// atualiza o último sinal daquele usuário).
+function enviarPresencaMonitoramento() {
+    try {
+        const modulo = MODULES[currentModule];
+        fetch('api/api_monitoramento.php?route=presenca', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                usuario_id: sessionStorage.getItem('USUARIO_ID') || null,
+                usuario_nome: currentUser,
+                pagina: currentModule,
+                pagina_titulo: modulo ? modulo.title : currentModule
+            })
+        }).catch(() => {});
+    } catch (e) {}
+}
+
+function instalarProtecaoMonitoramento(doc, paginaId, paginaTitulo) {
+    if (EH_ADMIN) return; // admin não é bloqueado — mesmo critério do bloquearFerramentasDev() do hub
+    if (!doc || doc.__monitoramentoInstalado) return;
+    doc.__monitoramentoInstalado = true;
+
+    doc.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        registrarEventoMonitoramento('clique_direito', paginaId, paginaTitulo, 'botão direito');
+    });
+
+    doc.addEventListener('keydown', function(e) {
+        const tecla = (e.key || '').toUpperCase();
+        const combos = [
+            { ok: e.key === 'F12', nome: 'F12' },
+            { ok: (e.ctrlKey || e.metaKey) && e.shiftKey && tecla === 'I', nome: 'Ctrl+Shift+I' },
+            { ok: (e.ctrlKey || e.metaKey) && e.shiftKey && tecla === 'J', nome: 'Ctrl+Shift+J' },
+            { ok: (e.ctrlKey || e.metaKey) && e.shiftKey && tecla === 'C', nome: 'Ctrl+Shift+C' },
+            { ok: (e.ctrlKey || e.metaKey) && tecla === 'U', nome: 'Ctrl+U' }
+        ];
+        const achou = combos.find(c => c.ok);
+        if (achou) {
+            e.preventDefault();
+            e.stopPropagation();
+            registrarEventoMonitoramento('devtools', paginaId, paginaTitulo, achou.nome);
+        }
+    }, true);
+}
+
+// ============================================================
+// 🎯 CARREGAR MÓDULO VIA IFRAME
+// ============================================================
+// Permissão de um módulo. "Gerenciar Pedidos" ainda não tem linha própria na tela de
+// permissões de quem já existia: enquanto não houver, herda a do módulo "Tarefas".
+function permissaoDoModulo(moduleId) {
+    const perm = permissoesUsuario[moduleId];
+    if (perm) return perm;
+    if (moduleId === 'gerenciar_pedidos') return permissoesUsuario['tarefas'];
+    return perm;
+}
+
+async function carregarModulo(moduleId, title, fileUrl) {
+    if ((moduleId === 'admin' || moduleId === 'monitoramento') && !EH_ADMIN) {
+        mostrarToast('🔒 Você não tem permissão para acessar este módulo!', 'error');
+        return;
+    }
+
+    const perm = permissaoDoModulo(moduleId);
+
+    if (!EH_ADMIN && moduleId !== 'dashboard') {
+        if (!perm || !perm.ativo) {
+            mostrarToast('🔒 Você não tem permissão para acessar este módulo!', 'error');
+            return;
+        }
+    }
+
+    if (!(await confirmarSaidaDoIframeAtual())) return;
+
+    atualizarMenuAtivo(moduleId);
+    registrarEventoMonitoramento('pagina', moduleId, title);
+
+    const contentFrame = document.getElementById('contentFrame');
+    const pageTitle = document.getElementById('pageTitle');
+    if (pageTitle) pageTitle.textContent = title;
+
+    let url = fileUrl;
+    if (!url || url === '') {
+        url = 'dashboard.html'; // Fallback natural para o dashboard
+    }
+
+    if (moduleId === 'tarefas' || moduleId === 'gerenciar_pedidos' || moduleId === 'controle_fechaduras') {
+        const sep = url.includes('?') ? '&' : '?';
+        url = `${url}${sep}usuario=${currentUser}`;
+    }
+
+    if (!EH_ADMIN && perm && perm.nivel === 'view') {
+        const sep = url.includes('?') ? '&' : '?';
+        url = `${url}${sep}readonly=true`;
+    }
+
+    if (moduleId === 'producao' && pedidoParaAbrirNoProducao && pedidoParaAbrirNoProducao.ate > Date.now()) {
+        url += (url.includes('?') ? '&' : '?') + 'abrir_producao_id=' + encodeURIComponent(pedidoParaAbrirNoProducao.producaoId) +
+               '&abrir_pedido=' + encodeURIComponent(pedidoParaAbrirNoProducao.idPedido || '');
+    }
+    pedidoParaAbrirNoProducao = null;
+
+    url += (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    const iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.allow = 'camera; clipboard-write';
+    iframe.style.cssText = 'width:100%;height:100%;border:none;border-radius:16px;box-shadow:var(--shadow-md); background:var(--bg-card);';
+
+    iframe.onload = function() {
+        try { autoUpdAoCarregarModulo(iframe); } catch (e) {}
+        try {
+            if (iframe.contentWindow) {
+                iframe.contentWindow.postMessage({ type: 'setUser', user: currentUser }, '*');
+                try { iframe.contentWindow.mostrarToast = function(msg, tipo) { window.mostrarToast(msg, tipo); }; } catch (e) { /* página de outro domínio */ }
+
+                const themeAtual = localStorage.getItem('theme') || 'light';
+                iframe.contentWindow.postMessage({
+                    type: 'setTheme',
+                    theme: themeAtual
+                }, '*');
+
+                // A marcenaria está em outro domínio, então não enxerga o login deste sistema: mando o token só pra ela
+                // (origem exata), pra liberar o painel de administração do QR pra quem é admin.
+                if (moduleId === 'marcenaria') {
+                    iframe.contentWindow.postMessage({
+                        type: 'cgpAuth',
+                        token: sessionStorage.getItem('CGP_TOKEN') || '',
+                        usuario: currentUser,
+                        role: USUARIO_ROLE,
+                        readonly: !EH_ADMIN && !!(perm && perm.nivel === 'view')   // permissão "Visualizar": a marcenaria esconde concluir/alterar
+                    }, new URL(iframe.src).origin);
+                }
+            }
+        } catch(e) {}
+        try {
+            instalarProtecaoMonitoramento(iframe.contentDocument, moduleId, title);
+        } catch (e) {}
+    };
+
+    if (contentFrame) {
+        contentFrame.style.position = 'relative';
+        contentFrame.querySelectorAll('iframe').forEach(f => f.remove());
+        contentFrame.appendChild(iframe);
+        currentIframe = iframe;
+    }
+    currentModule = moduleId;
+
+    iframe.onerror = function() {
+        if (contentFrame) contentFrame.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-light); background:var(--bg-card); border-radius:16px; margin:auto; max-width:500px; border:1px solid var(--border-color);"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:var(--danger);margin-bottom:16px;"></i><h2>⚠️ Falha na Conexão</h2><p style="margin-bottom:20px;">Não foi possível carregar a rota <strong>${fileUrl}</strong>.</p><button onclick="location.reload()" style="padding:10px 20px;background:var(--primary);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;"><i class="fas fa-sync"></i> Recarregar Sistema</button></div>`;
+    };
+}
+
+// 📦 Gera um token de acesso de curta duração no api_pedidos.php (mesmo
+// servidor deste CGP) e abre o rastreio.html — hospedado em outro domínio —
+// numa aba nova já autenticado. Sem esse token, o rastreio.html bloqueia o acesso.
+function atualizarMenuAtivo(moduleId) {
+    document.querySelectorAll('.menu-item').forEach(el => {
+        el.classList.remove('active');
+    });
+    
+    if (moduleId === 'dashboard') {
+        const dashboardItem = document.querySelector('.dashboard-item');
+        if (dashboardItem) dashboardItem.classList.add('active');
+        return;
+    }
+    
+    const targetItem = document.querySelector(`.menu-item[data-module="${moduleId}"]`);
+    if (targetItem) {
+        targetItem.classList.add('active');
+    } else {
+        const dashboardItem = document.querySelector('.dashboard-item');
+        if (dashboardItem) dashboardItem.classList.add('active');
+    }
+}
+
+// ============================================================
+// 🗂️ SISTEMA DE MENUS - COM API (GLOBAL)
+// ============================================================
+
+async function getLayoutSalvo() {
+    try {
+        const response = await fetch(`${API_URL}?route=config_menus`, {
+            headers: { 'X-Usuario': currentUser }
+        });
+        const data = await response.json();
+        if (data && data.success && data.layout) {
+            return data.layout;
+        }
+        return null;
+    } catch (e) {
+        console.error('❌ Erro ao carregar layout do servidor:', e);
+        return null;
+    }
+}
+
+async function salvarLayoutLocal(layout) {
+    try {
+        // NOVO: sem o token o servidor recusa esta rota (mesma correção do /cgp2)
+        const token = sessionStorage.getItem('CGP_TOKEN') || '';
+        const response = await fetch(`${API_URL}?route=config_menus`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Usuario': currentUser,
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({ layout: layout })
+        });
+        const data = await response.json();
+        if (data && data.success) {
+            console.log('✅ Layout salvo no servidor!');
+            return true;
+        }
+        console.error('❌ Erro ao salvar layout no servidor:', data?.error);
+        return false;
+    } catch (e) {
+        console.error('❌ Erro ao salvar layout:', e);
+        return false;
+    }
+}
+
+// 🔧 garante que módulos novos do código (ex: rastreio) apareçam no menu
+// mesmo em layouts já salvos/personalizados no banco — sem isso, um layout
+// customizado antigo nunca ganharia o item novo sozinho.
+function garantirModulosNovos(layout) {
+    const todosItems = (layout.categorias || []).flatMap(c => c.items || []);
+    // "Gerenciar Pedidos" (pedidos.html) entra como 1º item da categoria PEDIDOS
+    if (!todosItems.includes('gerenciar_pedidos')) {
+        let catPed = layout.categorias.find(c => c.id === 'pedidos');
+        if (!catPed) {
+            catPed = { id: 'pedidos', label: 'PEDIDOS', items: [] };
+            layout.categorias.push(catPed);
+        }
+        catPed.items.unshift('gerenciar_pedidos');
+    }
+    if (!todosItems.includes('rastreio')) {
+        let catPedidos = layout.categorias.find(c => c.id === 'pedidos');
+        if (!catPedidos) {
+            catPedidos = { id: 'pedidos', label: 'PEDIDOS', items: [] };
+            layout.categorias.push(catPedidos);
+        }
+        catPedidos.items.push('rastreio');
+    }
+    if (!todosItems.includes('mapaproducao')) {
+        let catPedidos = layout.categorias.find(c => c.id === 'pedidos');
+        if (!catPedidos) {
+            catPedidos = { id: 'pedidos', label: 'PEDIDOS', items: [] };
+            layout.categorias.push(catPedidos);
+        }
+        catPedidos.items.push('mapaproducao');
+    }
+    if (!todosItems.includes('marcenaria')) {
+        let catPrincipal = layout.categorias.find(c => c.id === 'principal');
+        if (!catPrincipal) {
+            catPrincipal = { id: 'principal', label: 'PRINCIPAL', items: [] };
+            layout.categorias.unshift(catPrincipal);
+        }
+        const posProducao = catPrincipal.items.indexOf('producao');
+        catPrincipal.items.splice(posProducao >= 0 ? posProducao + 1 : catPrincipal.items.length, 0, 'marcenaria');
+    }
+    // "Fretes" (fretes.html) entra no fim da categoria PRINCIPAL
+    if (!todosItems.includes('fretes')) {
+        let catPrinc = layout.categorias.find(c => c.id === 'principal');
+        if (!catPrinc) {
+            catPrinc = { id: 'principal', label: 'PRINCIPAL', items: [] };
+            layout.categorias.unshift(catPrinc);
+        }
+        catPrinc.items.push('fretes');
+    }
+    return layout;
+}
+
+async function getLayout() {
+    try {
+        const saved = await getLayoutSalvo();
+        if (saved && saved.categorias) {
+            return garantirModulosNovos(saved);
+        }
+    } catch (e) {
+        console.warn('⚠️ Erro ao carregar layout da API, usando localStorage ou padrão');
+    }
+
+    try {
+        const local = localStorage.getItem('cgp_layout_menus');
+        if (local) {
+            const parsed = JSON.parse(local);
+            if (parsed && parsed.categorias) {
+                return garantirModulosNovos(parsed);
+            }
+        }
+    } catch (e) {}
+
+    return JSON.parse(JSON.stringify(MENUS_PADRAO));
+}
+
+function getLayoutLocal() {
+    try {
+        const saved = localStorage.getItem('cgp_layout_menus');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.categorias) {
+                return parsed;
+            }
+        }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(MENUS_PADRAO));
+}
+
+async function renderizarMenus() {
+    const container = document.getElementById('menuDinamico');
+    if (!container) return;
+    
+    const layout = await getLayout();
+    layoutAtual = JSON.parse(JSON.stringify(layout));
+    const items = layout.itens || {};
+    const categorias = layout.categorias || [];
+    const renamedCategories = layout.renamedCategories || {};
+    const renamedItems = layout.renamedItems || {};
+    
+    let html = '';
+    
+    if (EH_ADMIN) {
+        document.getElementById('adminMenuCategoria').style.display = 'flex';
+        const adminCatContainer = document.getElementById('cat_admin');
+        const adminCatIcon = document.querySelector('#adminMenuCategoria .categoria-toggle-icon');
+        const isOpen = localStorage.getItem('categoria_admin') !== 'closed';
+        
+        if (adminCatContainer) {
+            if (isOpen) {
+                adminCatContainer.classList.add('open');
+                if (adminCatIcon) adminCatIcon.classList.remove('closed');
+            } else {
+                adminCatContainer.classList.remove('open');
+                if (adminCatIcon) adminCatIcon.classList.add('closed');
+            }
+        }
+    } else {
+        document.getElementById('adminMenuCategoria').style.display = 'none';
+        const adminCatContainer = document.getElementById('cat_admin');
+        if (adminCatContainer) adminCatContainer.classList.remove('open');
+    }
+
+    categorias.forEach(cat => {
+        if ((cat.id === 'admin' || cat.id === 'admin-group')) return;
+        if (!cat.items || cat.items.length === 0) return;
+        
+        const catLabel = renamedCategories[cat.id] || cat.label || cat.id;
+        
+        const itemsVisiveis = (cat.items || []).filter(moduleId => {
+            if (moduleId === 'dashboard') return false;
+            if (moduleId === 'admin' && !EH_ADMIN) return false;
+
+            // items vem do snapshot salvo no banco — um módulo novo no código
+            // (MODULES) ainda não existe lá, então cai no MODULES como respaldo
+            // pra não sumir do menu até o layout ser salvo de novo.
+            if (items[moduleId] || MODULES[moduleId]) {
+                if (EH_ADMIN) return true;
+                const perm = permissaoDoModulo(moduleId);
+                if (!perm || !perm.ativo) return false;
+                return true;
+            }
+            return false;
+        });
+        
+        if (itemsVisiveis.length === 0) return;
+        
+        const isOpen = localStorage.getItem('categoria_' + cat.id) !== 'closed';
+        
+        html += `
+            <div class="menu-categoria" data-target="${cat.id}" data-cat-id="${cat.id}">
+                <span>${catLabel}</span>
+                <span class="categoria-toggle-icon ${isOpen ? '' : 'closed'}"><i class="fas fa-chevron-down"></i></span>
+                ${EH_ADMIN ? `
+                <div class="categoria-actions ${modoEdicao ? 'show' : ''}">
+                    <button onclick="event.stopPropagation();renomearCategoria('${cat.id}')" title="Renomear"><i class="fas fa-pen"></i></button>
+                    <button class="danger" onclick="event.stopPropagation();deletarCategoria('${cat.id}')" title="Deletar"><i class="fas fa-trash"></i></button>
+                </div>
+                ` : ''}
+            </div>
+            <div class="menu-categoria-items ${isOpen ? 'open' : ''}" id="cat_${cat.id}">
+                ${itemsVisiveis.map(moduleId => {
+                    // 🔥 o código (MODULES) manda no título/arquivo/ícone — assim
+                    // renomear/trocar o arquivo de um módulo aqui reflete no menu
+                    // mesmo que o layout salvo no banco tenha uma cópia antiga.
+                    const item = MODULES[moduleId] || items[moduleId] || { title: moduleId, file: '', icon: 'fa-folder' };
+                    const itemLabel = renamedItems[moduleId] || item.title || moduleId;
+                    const icon = item.icon || 'fa-folder';
+                    const file = item.file || '';
+                    const isActive = currentModule === moduleId;
+                    
+                    return `
+                        <div class="menu-item ${isActive ? 'active' : ''}" data-module="${moduleId}" data-title="${itemLabel}" data-file="${file}" draggable="${modoEdicao && EH_ADMIN}">
+                            ${modoEdicao && EH_ADMIN ? `<span class="drag-handle show"><i class="fas fa-grip-vertical"></i></span>` : ''}
+                            <div class="menu-icon-wrapper"><i class="fas ${icon}"></i></div>
+                            <span>${itemLabel}</span>
+                            ${EH_ADMIN ? `
+                            <div class="item-actions ${modoEdicao ? 'show' : ''}">
+                                <button onclick="event.stopPropagation();renomearItem('${moduleId}')" title="Renomear"><i class="fas fa-pen"></i></button>
+                                <button class="danger" onclick="event.stopPropagation();deletarItem('${moduleId}')" title="Remover"><i class="fas fa-times"></i></button>
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('')}
+                ${modoEdicao && EH_ADMIN ? `<div class="menu-item" style="opacity:0.6;cursor:pointer;border:1px dashed rgba(255,255,255,0.3); background:transparent;" onclick="adicionarItemNaCategoria('${cat.id}')">
+                    <div class="menu-icon-wrapper"><i class="fas fa-plus"></i></div>
+                    <span>Adicionar item...</span>
+                </div>` : ''}
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+    
+    if (modoEdicao && EH_ADMIN) {
+        setupDragDrop();
+    }
+    
+    const toolbar = document.getElementById('menuToolbar');
+    if (toolbar) toolbar.classList.toggle('show', modoEdicao && EH_ADMIN);
+    
+    const btnEditar = document.getElementById('btnEditarMenus');
+    if (btnEditar) {
+        if (EH_ADMIN) {
+            btnEditar.classList.remove('hidden');
+            btnEditar.innerHTML = modoEdicao ? '<i class="fas fa-check"></i> Concluir Edição' : '<i class="fas fa-list-ul"></i> Editar Menus';
+            btnEditar.style.background = modoEdicao ? 'var(--success)' : 'var(--warning)';
+            btnEditar.style.color = modoEdicao ? '#fff' : 'var(--primary-dark)';
+        } else {
+            btnEditar.classList.add('hidden');
+        }
+    }
+    
+    document.querySelectorAll('.drag-handle').forEach(el => el.classList.toggle('show', modoEdicao && EH_ADMIN));
+    document.querySelectorAll('.item-actions').forEach(el => el.classList.toggle('show', modoEdicao && EH_ADMIN));
+    document.querySelectorAll('.categoria-actions').forEach(el => el.classList.toggle('show', modoEdicao && EH_ADMIN));
+    
+    document.querySelectorAll('.menu-item:not(.dashboard-item)').forEach(el => {
+        el.draggable = modoEdicao && EH_ADMIN;
+    });
+}
+
+// ============================================================
+// 🗂️ DRAG & DROP - EDITOR DE MENUS
+// ============================================================
+function setupDragDrop() {
+    let currentDragSource = null;
+    
+    document.querySelectorAll('.menu-item[draggable="true"]').forEach(item => {
+        item.addEventListener('dragstart', function(e) {
+            draggedElement = this;
+            currentDragSource = this.closest('.menu-categoria-items').id;
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', this.getAttribute('data-module'));
+        });
+        
+        item.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('drag-over'));
+            document.querySelectorAll('.menu-categoria').forEach(el => el.classList.remove('drag-over'));
+            draggedElement = null;
+        });
+        
+        item.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+        
+        item.addEventListener('dragleave', function() {
+            this.classList.remove('drag-over');
+        });
+        
+        item.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            if (!draggedElement || draggedElement === this) return;
+            
+            const sourceModule = draggedElement.getAttribute('data-module');
+            const targetModule = this.getAttribute('data-module');
+            const catId = this.closest('.menu-categoria-items').id.replace('cat_', '');
+            
+            reordenarItem(sourceModule, targetModule, catId);
+        });
+    });
+    
+    document.querySelectorAll('.menu-categoria').forEach(cat => {
+        cat.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = 'rgba(255,255,255,0.05)';
+        });
+        cat.addEventListener('dragleave', function() {
+            this.style.background = 'transparent';
+        });
+        cat.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.background = 'transparent';
+            if (!draggedElement) return;
+            
+            const sourceModule = draggedElement.getAttribute('data-module');
+            const targetCatId = this.getAttribute('data-cat-id') || this.getAttribute('data-target');
+            
+            moverParaCategoria(sourceModule, targetCatId);
+        });
+    });
+}
+
+function reordenarItem(sourceModule, targetModule, catId) {
+    const layout = getLayoutLocal();
+    const cat = layout.categorias.find(c => c.id === catId);
+    if (!cat) return;
+    
+    layout.categorias.forEach(c => {
+        c.items = c.items.filter(id => id !== sourceModule);
+    });
+    
+    const targetIdx = cat.items.indexOf(targetModule);
+    if (targetIdx !== -1) {
+        cat.items.splice(targetIdx, 0, sourceModule);
+    } else {
+        cat.items.push(sourceModule);
+    }
+    
+    salvarLayoutLocal(layout);
+    renderizarMenus();
+}
+
+function moverParaCategoria(moduleId, catId) {
+    const layout = getLayoutLocal();
+    layout.categorias.forEach(c => {
+        c.items = c.items.filter(id => id !== moduleId);
+    });
+    
+    const targetCat = layout.categorias.find(c => c.id === catId);
+    if (targetCat) {
+        targetCat.items.push(moduleId);
+    }
+    
+    salvarLayoutLocal(layout);
+    renderizarMenus();
+    mostrarToast('✅ Item movido com sucesso!', 'success');
+}
+
+// ============================================================
+// 🗂️ FUNÇÕES DE EDIÇÃO DE MENUS - APENAS ADMIN
+// ============================================================
+function alternarEdicaoMenus() {
+    if (!EH_ADMIN) {
+        mostrarToast('🔒 Apenas Administradores podem editar menus!', 'error');
+        return;
+    }
+    modoEdicao = !modoEdicao;
+    renderizarMenus();
+    if (!modoEdicao) {
+        salvarLayout();
+    }
+}
+
+function salvarLayout() {
+    if (!EH_ADMIN) { mostrarToast('🔒 Apenas Administradores!', 'error'); return; }
+    const layout = getLayoutLocal();
+    const items = {};
+    
+    document.querySelectorAll('.menu-item:not(.dashboard-item)').forEach(el => {
+        const mod = el.getAttribute('data-module');
+        const title = el.getAttribute('data-title');
+        const file = el.getAttribute('data-file');
+        const icon = el.querySelector('.menu-icon-wrapper i')?.className?.replace('fas ', '') || 'fa-folder';
+        if (mod && mod !== 'dashboard') {
+            items[mod] = { module: mod, title: title || mod, file: file || '', icon: icon };
+        }
+    });
+    
+    const categorias = [];
+    document.querySelectorAll('.menu-categoria').forEach(cat => {
+        const catId = cat.getAttribute('data-cat-id') || cat.getAttribute('data-target');
+        const label = cat.querySelector('span:first-child')?.textContent || catId;
+        const itemsContainer = document.getElementById('cat_' + catId);
+        if (itemsContainer) {
+            const itemModules = [];
+            itemsContainer.querySelectorAll('.menu-item:not(.dashboard-item)').forEach(el => {
+                const mod = el.getAttribute('data-module');
+                if (mod) itemModules.push(mod);
+            });
+            if (itemModules.length > 0 || catId === 'admin') {
+                categorias.push({ id: catId, label: label, items: itemModules });
+            }
+        }
+    });
+    
+    layout.categorias = categorias;
+    layout.itens = items;
+    
+    if (salvarLayoutLocal(layout)) {
+        mostrarToast('✅ Layout atualizado com sucesso!', 'success');
+        renderizarMenus();
+    } else {
+        mostrarToast('❌ Erro ao salvar layout.', 'error');
+    }
+}
+
+function resetarLayout() {
+    if (!EH_ADMIN) { mostrarToast('🔒 Apenas Administradores!', 'error'); return; }
+    if (!confirm('⚠️ Deseja realmente restaurar os menus para o padrão original?')) return;
+    localStorage.removeItem('cgp_layout_menus');
+    renderizarMenus();
+    mostrarToast('🔄 Layout resetado para o padrão!', 'info');
+}
+
+function sairEdicao() {
+    modoEdicao = false;
+    renderizarMenus();
+}
+
+function adicionarCategoria() {
+    if (!EH_ADMIN) { mostrarToast('🔒 Apenas Administradores!', 'error'); return; }
+    const nome = prompt('Nome da nova categoria de menus:');
+    if (!nome || !nome.trim()) return;
+    const layout = getLayoutLocal();
+    const id = 'cat_' + Date.now().toString(36);
+    layout.categorias.push({ id: id, label: nome.trim().toUpperCase(), items: [] });
+    salvarLayoutLocal(layout);
+    renderizarMenus();
+    mostrarToast('✅ Categoria criada!', 'success');
+}
+
+function renomearCategoria(catId) {
+    if (!EH_ADMIN) { mostrarToast('🔒 Apenas Administradores!', 'error'); return; }
+    const layout = getLayoutLocal();
+    const cat = layout.categorias.find(c => c.id === catId);
+    if (!cat) return;
+    
+    const novoNome = prompt('Novo nome para a categoria:', cat.label || catId);
+    if (novoNome && novoNome.trim()) {
+        cat.label = novoNome.trim().toUpperCase();
+        layout.renamedCategories = layout.renamedCategories || {};
+        layout.renamedCategories[catId] = cat.label;
+        salvarLayoutLocal(layout);
+        renderizarMenus();
+        mostrarToast('✅ Categoria renomeada!', 'success');
+    }
+}
+
+function deletarCategoria(catId) {
+    if (!EH_ADMIN) { 
+        mostrarToast('🔒 Apenas Administradores!', 'error'); 
+        return; 
+    }
+    
+    const layout = getLayoutAtual();
+    if (!layout || !layout.categorias) {
+        mostrarToast('❌ Erro ao carregar layout atual', 'error');
+        return;
+    }
+    
+    if (!confirm('⚠️ Atenção: Deseja excluir esta categoria inteira e todos os atalhos dentro dela?')) return;
+    
+    layout.categorias = layout.categorias.filter(c => c.id !== catId);
+    salvarLayoutLocal(layout);
+    renderizarMenus();
+    mostrarToast('🗑️ Categoria removida!', 'success');
+}
+
+function renomearItem(moduleId) {
+    if (!EH_ADMIN) { mostrarToast('🔒 Apenas Administradores!', 'error'); return; }
+    const layout = getLayoutLocal();
+    const itemInfo = layout.itens[moduleId] || MODULES[moduleId] || { title: moduleId };
+    const currName = layout.renamedItems[moduleId] || itemInfo.title;
+    const novoNome = prompt('Novo nome para o atalho:', currName);
+    
+    if (novoNome && novoNome.trim()) {
+        layout.renamedItems = layout.renamedItems || {};
+        layout.renamedItems[moduleId] = novoNome.trim();
+        salvarLayoutLocal(layout);
+        renderizarMenus();
+        mostrarToast('✅ Atalho renomeado!', 'success');
+    }
+}
+
+function deletarItem(moduleId) {
+    if (!EH_ADMIN) { 
+        mostrarToast('🔒 Apenas Administradores!', 'error'); 
+        return; 
+    }
+    if (moduleId === 'dashboard') { 
+        mostrarToast('⚠️ O Dashboard é fixo e não pode ser removido.', 'warning'); 
+        return; 
+    }
+    if (moduleId === 'admin') { 
+        mostrarToast('⚠️ O painel Admin é fixo e não pode ser removido.', 'warning'); 
+        return; 
+    }
+    if (!confirm(`⚠️ Remover o atalho "${moduleId}" do painel?`)) return;
+    
+    const layout = getLayoutAtual();
+    if (!layout || !layout.categorias) {
+        mostrarToast('❌ Erro ao carregar layout atual', 'error');
+        return;
+    }
+    
+    for (const cat of layout.categorias) {
+        if (cat.items) {
+            cat.items = cat.items.filter(id => id !== moduleId);
+        }
+    }
+    salvarLayoutLocal(layout);
+    renderizarMenus();
+    mostrarToast('🗑️ Atalho removido!', 'success');
+}
+
+function getLayoutAtual() {
+    if (layoutAtual && layoutAtual.categorias) {
+        return JSON.parse(JSON.stringify(layoutAtual));
+    }
+    const saved = localStorage.getItem('cgp_layout_menus');
+    if (saved) {
+        try {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.categorias) {
+                return parsed;
+            }
+        } catch (e) {}
+    }
+    return JSON.parse(JSON.stringify(MENUS_PADRAO));
+}
+
+function adicionarItemNaCategoria(catId) {
+    if (!EH_ADMIN) { mostrarToast('🔒 Apenas Administradores!', 'error'); return; }
+    const layout = getLayoutLocal();
+    const todosModulos = Object.keys(MODULES);
+    const usados = [];
+    for (const cat of layout.categorias) {
+        usados.push(...cat.items);
+    }
+    const disponiveis = todosModulos.filter(m => !usados.includes(m) && m !== 'dashboard' && m !== 'admin');
+    
+    if (disponiveis.length === 0) {
+        mostrarToast('⚠️ Todos os módulos já estão inseridos no layout atual.', 'warning');
+        return;
+    }
+    const resposta = prompt(
+        'Digite um dos identificadores de módulo disponíveis abaixo:\n\n' + 
+        disponiveis.join(' , '),
+        disponiveis
+    );
+    if (!resposta) return;
+    
+    const moduleId = resposta.trim();
+    if (!MODULES[moduleId]) {
+        mostrarToast('❌ Módulo não reconhecido.', 'error');
+        return;
+    }
+    
+    const cat = layout.categorias.find(c => c.id === catId);
+    if (cat) {
+        cat.items.push(moduleId);
+        salvarLayoutLocal(layout);
+        renderizarMenus();
+        mostrarToast(`✅ ${MODULES[moduleId].title} adicionado à categoria!`, 'success');
+    }
+}
+
+// ============================================================
+// 🔔 VERIFICAR ALARMES
+// ============================================================
+function verificarAlarmes() {
+    var now = new Date();
+    
+    fetch(API_URL + '?route=tarefas', {
+        headers: { 'X-Usuario': USUARIO_ATUAL }
+    })
+    .then(function(response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+    })
+    .then(function(tasks) {
+        if (!tasks || tasks.length === 0) {
+            try { verificarAlarmesRecorrentesSPA([]); } catch (e) {}
+            setTimeout(verificarAlarmes, 30000);
+            return;
+        }
+        
+        var tarefasDoUsuario = tasks.filter(function(task) {
+            return task.owner === USUARIO_ATUAL;
+        });
+
+        // 📨 checa transferências recebidas em qualquer módulo/aba
+        try { verificarTransferenciasSPA(tarefasDoUsuario); } catch (e) { console.error(e); }
+        // 📦 monitoramento das filas de pedidos (qualquer módulo / aba em segundo plano)
+        try { verificarFilasSPA(tasks); } catch (e) { console.error(e); }
+        // 🔁 checa alarmes recorrentes diários
+        try { verificarAlarmesRecorrentesSPA(tarefasDoUsuario); } catch (e) { console.error(e); }
+        // 🔔 alarmes dos pedidos: cada pessoa tem o seu (tabela pedidos_alarmes); toca só para quem criou
+        try { verificarAlarmesPedidosSPA(tasks); } catch (e) { console.error(e); }
+
+        if (tarefasDoUsuario.length === 0) {
+            setTimeout(verificarAlarmes, 30000);
+            return;
+        }
+        
+        for (var i = 0; i < tarefasDoUsuario.length; i++) {
+            var task = tarefasDoUsuario[i];
+            var triggered = task.reminder_triggered;
+            if (typeof triggered === 'string') {
+                triggered = triggered === 'true' || triggered === '1';
+            }
+            
+            if (task.reminder && triggered !== true && task.status !== 'Concluído' && task.status !== 'Arquivado') {
+                var reminderDate = new Date(task.reminder);
+                if (reminderDate <= now) {
+                    fetch(API_URL + '?route=tarefas/' + task.id, {
+                        method: 'PATCH',
+                        headers: { 
+                            'Content-Type': 'application/json', 
+                            'X-Usuario': USUARIO_ATUAL 
+                        },
+                        body: JSON.stringify({ reminder_triggered: true })
+                    }).catch(function() {});
+                    
+                    mostrarAlarme(task);
+                    return;
+                }
+            }
+        }
+        setTimeout(verificarAlarmes, 30000);
+    })
+    .catch(function(error) {
+        console.error('Erro ao verificar alarmes:', error);
+        setTimeout(verificarAlarmes, 30000);
+    });
+}
+
+// ============================================================
+// 📨 TRANSFERÊNCIA RECEBIDA (aparece em qualquer módulo do sistema)
+// ============================================================
+function verificarTransferenciasSPA(tarefas) {
+    var ativos = (tarefas || []).filter(function(t) {
+        // pedido não tem dono (é de todos): só tarefa pessoal transferida gera o aviso global
+        return t.tipo_tarefa !== 'pedido' && t.status !== 'Concluído' && t.status !== 'Arquivado';
+    });
+    var idsAtuais = ativos.map(function(t) { return t.id; });
+
+    var vistasStr = null;
+    try { vistasStr = sessionStorage.getItem(TRANSF_VISTAS_KEY); } catch (e) {}
+
+    // 1ª execução da sessão: só registra o que já existe, sem notificar
+    if (vistasStr === null) {
+        try { sessionStorage.setItem(TRANSF_VISTAS_KEY, JSON.stringify(idsAtuais)); } catch (e) {}
+        return;
+    }
+
+    var vistas = [];
+    try { vistas = JSON.parse(vistasStr) || []; } catch (e) { vistas = []; }
+
+    var novas = ativos.filter(function(t) {
+        return t.transferida_de && vistas.indexOf(t.id) === -1;
+    });
+
+    try { sessionStorage.setItem(TRANSF_VISTAS_KEY, JSON.stringify(idsAtuais)); } catch (e) {}
+
+    // se o usuário já está DENTRO do módulo Tarefas (ou Gerenciar Pedidos), a própria
+    // página mostra o alerta — não duplica aqui (mas a baseline acima já foi
+    // atualizada, então não vai reaparecer depois que ele sair de lá).
+    if (currentModule === 'tarefas') { novas = novas.filter(function(t) { return t.tipo_tarefa === 'pedido'; }); }
+    else if (currentModule === 'gerenciar_pedidos') { novas = novas.filter(function(t) { return t.tipo_tarefa !== 'pedido'; }); }
+    if (novas.length > 0) {
+        mostrarAlertaTransferenciaSPA(novas[novas.length - 1]);
+    }
+}
+
+function tocarBipTransferencia() {
+    try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.value = 0.3;
+        osc.type = 'sine';
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.3);
+        osc.stop(ctx.currentTime + 0.3);
+    } catch (e) {}
+}
+
+async function mostrarAlertaTransferenciaSPA(task) {
+    if (transferAlertaAtivo) return;
+    transferAlertaAtivo = true;
+
+    var titulo = formatarTituloParaExibicao(task);
+    var deQuem = task.transferida_de || 'Alguém';
+    var quando = task.transferida_em || 'agora';
+    var fila = task.status || 'Não iniciado';
+    var pastaFisica = task.responsavel || 'Não definida';
+    var vendedor = task.solicitante || 'Não informado';
+    var clienteHtml = task.tipo_tarefa === 'pedido'
+        ? escapeHtml(task.nome_cliente || 'Sem cliente') + ' <span style="opacity:.7;">(ID: ' + escapeHtml(task.id_pedido || 'N/A') + ')</span>'
+        : '<span style="opacity:.7;">Tarefa pessoal</span>';
+
+    document.getElementById('transferAlertBadge').textContent = 'Nova transferência recebida';
+    document.getElementById('transferAlertTitle').textContent = '📋 ' + titulo;
+    document.getElementById('transferAlertSub').innerHTML = 'transferida para você por <strong>' + escapeHtml(deQuem) + '</strong>';
+    document.getElementById('transferAlertBox').innerHTML =
+        '<div style="margin-bottom:6px;"><i class="fas fa-clock"></i> <strong>Recebida em:</strong> ' + escapeHtml(quando) + '</div>' +
+        '<div style="margin-bottom:6px;"><i class="fas fa-columns"></i> <strong>Fila:</strong> ' + escapeHtml(fila) + '</div>' +
+        '<div style="margin-bottom:6px;"><i class="fas fa-user-tag"></i> <strong>Cliente:</strong> ' + clienteHtml + '</div>' +
+        '<div style="margin-bottom:6px;"><i class="fas fa-folder-open"></i> <strong>Pasta Física:</strong> ' + escapeHtml(pastaFisica) + '</div>' +
+        '<div style="margin-bottom:6px;"><i class="fas fa-user"></i> <strong>Vendedor:</strong> ' + escapeHtml(vendedor) + '</div>' +
+        '<div id="transferAlertFeed"><i class="fas fa-comment-dots"></i> <strong>Último comentário:</strong> <span style="opacity:.7;">Carregando...</span></div>';
+
+    document.getElementById('transferAlertModal').style.display = 'flex';
+
+    // último comentário manual do feed (sem travar o pop-up)
+    try {
+        var resp = await fetch(API_URL + '?route=feed/' + task.id, { headers: { 'X-Usuario': USUARIO_ATUAL } });
+        var feed = await resp.json();
+        var manuais = (feed || []).filter(function(m) { return m.usuario !== 'SISTEMA'; });
+        var ultimo = manuais.length > 0 ? manuais[manuais.length - 1] : null;
+        var fd = document.getElementById('transferAlertFeed');
+        if (fd) {
+            fd.innerHTML = ultimo
+                ? '<i class="fas fa-comment-dots"></i> <strong>Último comentário:</strong> "' + escapeHtml(ultimo.mensagem) + '" — ' + escapeHtml(ultimo.usuario || '')
+                : '<i class="fas fa-comment-dots"></i> <strong>Último comentário:</strong> <span style="opacity:.7;">Nenhum comentário ainda</span>';
+        }
+    } catch (e) {}
+
+    // bipe repetido por 5s
+    tocarBipTransferencia();
+    if (transferBipInterval) clearInterval(transferBipInterval);
+    var inicio = Date.now();
+    transferBipInterval = setInterval(function() {
+        if (Date.now() - inicio >= 5000) {
+            clearInterval(transferBipInterval);
+            transferBipInterval = null;
+            return;
+        }
+        tocarBipTransferencia();
+    }, 700);
+
+    if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 300]);
+
+    // 🔔 pop-up do navegador também
+    try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('📨 Nova Transferência Recebida!', {
+                body: '"' + titulo + '" foi transferida para você por ' + deQuem + '\nFila: ' + fila,
+                icon: 'https://cdn-icons-png.flaticon.com/512/190/190411.png',
+                requireInteraction: true,
+                tag: 'transf_cgp_' + task.id
+            });
+        }
+    } catch (e) {}
+
+    mostrarToast('📨 Você recebeu a tarefa "' + titulo + '" de ' + deQuem, 'info');
+}
+
+function fecharAlertaTransferenciaSPA() {
+    if (transferBipInterval) { clearInterval(transferBipInterval); transferBipInterval = null; }
+    document.getElementById('transferAlertModal').style.display = 'none';
+    transferAlertaAtivo = false;
+}
+
+// ============================================================
+// 📦 MONITORAMENTO DE FILAS (pedidos) — avisa em QUALQUER módulo e com o navegador em outra aba
+// Usa as mesmas preferências (filtro de notificações) e o mesmo "já visto" do pedidos.html (localStorage),
+// então os dois nunca avisam duas vezes. Dentro do Gerenciar Pedidos, com a aba visível, quem avisa é o próprio
+// pedidos.html; fora disso (outro módulo ou outra aba) é aqui.
+// ============================================================
+var FILAS_API_SPA = 'api/api_filas.php';
+var NOTIF_PREFS_KEY_SPA = 'pedidos_notif_prefs_' + USUARIO_ATUAL;
+var NOTIF_VISTOS_KEY_SPA = 'pedidos_fila_vistos_' + USUARIO_ATUAL;
+var NOTIF_SINO_KEY_SPA = 'notificacoes_pedidos_' + USUARIO_ATUAL;   // mesmo sino do pedidos.html
+var filasSpa = { lista: [], minhas: {}, estados: {}, desde: '', cfgEm: 0, ocupado: false };
+var tituloOriginalSpa = document.title;
+var tituloPiscaSpa = null;
+
+function filasSpaFetch(rota, consulta) {
+    var url = new URL(FILAS_API_SPA, location.href);
+    url.searchParams.set('route', rota);
+    Object.keys(consulta || {}).forEach(function(k) { if (consulta[k]) { url.searchParams.set(k, consulta[k]); } });
+    return fetch(url.toString(), { headers: { 'X-Usuario': USUARIO_ATUAL } }).then(function(r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        return r.json();
+    });
+}
+function filasSpaDef(chave) {
+    for (var i = 0; i < filasSpa.lista.length; i++) { if (filasSpa.lista[i].chave === chave) { return filasSpa.lista[i]; } }
+    return null;
+}
+function filasSpaNome(chave) { var d = filasSpaDef(chave); return d ? d.nome : (chave || '—'); }
+function filasSpaPrefs() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(NOTIF_PREFS_KEY_SPA)); } catch (e) {}
+    if (!p || typeof p !== 'object') { p = {}; }
+    return { filas: Array.isArray(p.filas) ? p.filas : null, bip: p.bip !== false, nativa: p.nativa !== false, popup: p.popup !== false };
+}
+function filasSpaMonitoradas(prefs) {
+    if (prefs.filas !== null) { return prefs.filas; }
+    return filasSpa.lista.filter(function(f) { return f.tipo === 'sub' && parseInt(f.ativo, 10) === 1 && filasSpa.minhas[f.chave]; })
+        .map(function(f) { return f.chave; });
+}
+function filasSpaChave(e) {
+    return (e.fila_chave || '') + '|' + (e.subfila_chave || '') + '|' + (e.subfila_chave ? (e.subfila_status || 'pendente') : '');
+}
+
+async function verificarFilasSPA(todasTarefas) {
+    if (filasSpa.ocupado) { return; }
+    filasSpa.ocupado = true;
+    try {
+        // filas e permissões: recarrega de vez em quando; estados: só o que mudou desde a última checagem
+        if (!filasSpa.lista.length || Date.now() - filasSpa.cfgEm > 5 * 60000) {
+            var cfg = await filasSpaFetch('config', { usuario: USUARIO_ATUAL });
+            filasSpa.lista = Array.isArray(cfg.filas) ? cfg.filas : [];
+            filasSpa.minhas = {};
+            (cfg.minhas || []).forEach(function(c) { filasSpa.minhas[c] = true; });
+            filasSpa.cfgEm = Date.now();
+        }
+        if (!filasSpa.lista.length) { return; }
+        var r = await filasSpaFetch('estados', filasSpa.desde ? { desde: filasSpa.desde } : null);
+        (r.estados || []).forEach(function(e) { filasSpa.estados[e.tarefa_id] = e; });
+        if (r.agora) { filasSpa.desde = r.agora; }
+
+        // dentro do Gerenciar Pedidos, com a aba à vista, o pedidos.html cuida do aviso
+        if (currentModule === 'gerenciar_pedidos' && !document.hidden) { return; }
+
+        var atual = {};
+        Object.keys(filasSpa.estados).forEach(function(id) { atual[id] = filasSpaChave(filasSpa.estados[id]); });
+        var vistos = null;
+        try { vistos = JSON.parse(localStorage.getItem(NOTIF_VISTOS_KEY_SPA)); } catch (e) {}
+        var gravar = function(obj) { try { localStorage.setItem(NOTIF_VISTOS_KEY_SPA, JSON.stringify(obj)); } catch (e) {} };
+        if (!vistos || typeof vistos !== 'object' || Array.isArray(vistos)) { gravar(atual); return; }   // 1ª vez neste navegador: só registra
+
+        var prefs = filasSpaPrefs();
+        var monit = filasSpaMonitoradas(prefs);
+        var proximo = Object.assign({}, vistos, atual);
+        var eventos = [];
+        var porId = {};
+        (todasTarefas || []).forEach(function(t) { porId[String(t.id)] = t; });
+        Object.keys(atual).forEach(function(id) {
+            var prev = vistos[id];
+            if (prev === atual[id]) { return; }
+            var e = filasSpa.estados[id];
+            var pp = (prev || '||').split('|');
+            var entrouFila = pp[0] !== e.fila_chave;
+            var entrouSub = !!e.subfila_chave && (e.subfila_status || 'pendente') === 'pendente' && (pp[1] !== e.subfila_chave || pp[2] !== 'pendente');
+            var alvo = null;
+            if (entrouFila && monit.indexOf(e.fila_chave) !== -1) { alvo = e.fila_chave; }
+            else if (entrouSub && monit.indexOf(e.subfila_chave) !== -1) { alvo = e.subfila_chave; }
+            if (!alvo || e.atualizado_por === USUARIO_ATUAL) { return; }
+            var t = porId[id];
+            if (!t) {   // pedido ainda não veio na lista: tenta no próximo ciclo
+                if (prev === undefined) { delete proximo[id]; } else { proximo[id] = prev; }
+                return;
+            }
+            if (t.status === 'Arquivado') { return; }
+            eventos.push({ task: t, estado: e, alvo: alvo });
+        });
+        gravar(proximo);
+        if (eventos.length) { entregarAvisoFilasSPA(eventos, prefs); }
+    } catch (e) {
+        console.error('Monitoramento de filas:', e);
+    } finally {
+        filasSpa.ocupado = false;
+    }
+}
+
+function entregarAvisoFilasSPA(eventos, prefs) {
+    var texto = function(ev) {
+        var d = filasSpaDef(ev.alvo), ehSub = d && d.tipo === 'sub';
+        return '"' + formatarTituloParaExibicao(ev.task) + '" chegou ' + (ehSub ? 'na sub-fila ' : 'na fila ') + filasSpaNome(ev.alvo) +
+            (ev.estado && ev.estado.atualizado_por ? ' (por ' + ev.estado.atualizado_por + ')' : '');
+    };
+    // sino do Gerenciar Pedidos (o pedidos.html relê quando volta a ficar visível)
+    try {
+        var lista = JSON.parse(sessionStorage.getItem(NOTIF_SINO_KEY_SPA) || '[]');
+        eventos.forEach(function(ev) {
+            lista.unshift({ id: Date.now() + Math.random(), tipo: 'movimento', icone: '📦', titulo: '📦 Pedido na fila ' + filasSpaNome(ev.alvo), mensagem: texto(ev), dados: { taskId: ev.task.id, para: ev.alvo }, timestamp: new Date().toISOString(), lida: false });
+        });
+        sessionStorage.setItem(NOTIF_SINO_KEY_SPA, JSON.stringify(lista.slice(0, 100)));
+    } catch (e) {}
+
+    var ult = eventos[eventos.length - 1];
+    var varios = eventos.length > 1;
+    var resumo = varios ? eventos.length + ' pedidos chegaram nas filas que você monitora' : texto(ult);
+
+    if (prefs.popup && !transferAlertaAtivo) {
+        transferAlertaAtivo = true;
+        document.getElementById('transferAlertBadge').textContent = varios ? 'Novos pedidos nas suas filas' : 'Pedido na fila que você monitora';
+        document.getElementById('transferAlertTitle').textContent = '📦 ' + (varios ? resumo : formatarTituloParaExibicao(ult.task));
+        document.getElementById('transferAlertSub').innerHTML = varios
+            ? 'último: <strong>' + escapeHtml(formatarTituloParaExibicao(ult.task)) + '</strong> → <strong>' + escapeHtml(filasSpaNome(ult.alvo)) + '</strong>'
+            : 'chegou na fila <strong>' + escapeHtml(filasSpaNome(ult.alvo)) + '</strong>' + (ult.estado && ult.estado.atualizado_por ? ' (enviado por <strong>' + escapeHtml(ult.estado.atualizado_por) + '</strong>)' : '');
+        document.getElementById('transferAlertBox').innerHTML =
+            '<div style="margin-bottom:10px;"><i class="fas fa-user-tag"></i> <strong>Cliente:</strong> ' + escapeHtml(ult.task.nome_cliente || 'Sem cliente') + ' <span style="opacity:.7;">(ID: ' + escapeHtml(ult.task.id_pedido || 'N/A') + ')</span></div>' +
+            '<button type="button" class="transfer-alert-ok" style="margin-top:6px;" onclick="irParaPedidoFilaSPA(' + Number(ult.task.id) + ')"><i class="fas fa-location-arrow"></i> Abrir o pedido</button>';
+        document.getElementById('transferAlertModal').style.display = 'flex';
+    }
+    if (prefs.bip) {
+        tocarBipTransferencia();
+        if (transferBipInterval) { clearInterval(transferBipInterval); }
+        var inicio = Date.now();
+        transferBipInterval = setInterval(function() {
+            if (Date.now() - inicio >= 5000) { clearInterval(transferBipInterval); transferBipInterval = null; return; }
+            tocarBipTransferencia();
+        }, 700);
+    }
+    if (prefs.nativa && 'Notification' in window && Notification.permission === 'granted') {
+        var nativa = function(titulo, corpo, id) {
+            try {
+                var n = new Notification(titulo, { body: corpo, icon: 'https://cdn-icons-png.flaticon.com/512/190/190411.png', tag: 'pedidos-fila-' + (id || 'x') });
+                n.onclick = function() { try { window.focus(); } catch (e) {} if (id) { irParaPedidoFilaSPA(id); } n.close(); };
+            } catch (e) {}
+        };
+        if (eventos.length > 3) { nativa('📦 ' + resumo, 'Abra o Gerenciar Pedidos para ver.', null); }
+        else { eventos.forEach(function(ev) { nativa('📦 Pedido na fila ' + filasSpaNome(ev.alvo), texto(ev), ev.task.id); }); }
+    }
+    // aba em segundo plano: o título pisca até o usuário voltar
+    if (document.hidden && !tituloPiscaSpa) {
+        var alt = false;
+        tituloPiscaSpa = setInterval(function() { document.title = (alt = !alt) ? '📦 Pedido na sua fila!' : tituloOriginalSpa; }, 1000);
+    }
+}
+function pararPiscaTituloSPA() {
+    if (tituloPiscaSpa) { clearInterval(tituloPiscaSpa); tituloPiscaSpa = null; document.title = tituloOriginalSpa; }
+}
+document.addEventListener('visibilitychange', function() { if (!document.hidden) { pararPiscaTituloSPA(); } });
+window.addEventListener('focus', pararPiscaTituloSPA);
+
+function irParaPedidoFilaSPA(taskId) {
+    fecharAlertaTransferenciaSPA();
+    pararPiscaTituloSPA();
+    carregarModulo('gerenciar_pedidos', 'Gerenciar Pedidos', 'pedidos.html?usuario=' + encodeURIComponent(USUARIO_ATUAL) + '&buscar=' + taskId);
+}
+
+// ============================================================
+// 🔁 ALARME RECORRENTE DIÁRIO — configurado no tarefas.html e GRAVADO NO
+// BANCO (colunas alarme_recorrente / alarme_recorrente_ultimo da tarefa).
+// Aqui dispara em qualquer módulo do sistema.
+// ============================================================
+var alarmeRecAtivo = false;
+var alarmRecTaskIdAtual = null;
+var alarmRecTaskAtual = null;
+
+function _recHojeISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function verificarAlarmesRecorrentesSPA(tarefasDoUsuario) {
+    if (alarmeRecAtivo || alarmeAtivo) return;
+    var lista = tarefasDoUsuario || [];
+    if (lista.length === 0) return;
+    var agora = new Date();
+    var hhmm = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+    var hoje = _recHojeISO();
+    for (var i = 0; i < lista.length; i++) {
+        var t = lista[i];
+        if (!t || !t.alarme_recorrente) continue;
+        if (t.status === 'Concluído' || t.status === 'Arquivado') continue;
+        var ultimo = String(t.alarme_recorrente_ultimo || '').slice(0, 10);
+        if (ultimo === hoje) continue;
+        if (hhmm >= t.alarme_recorrente) {
+            t.alarme_recorrente_ultimo = hoje;
+            fetch(API_URL + '?route=tarefas/' + t.id, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO_ATUAL },
+                body: JSON.stringify({ alarme_recorrente_ultimo: hoje })
+            }).catch(function () {});
+            mostrarAlarmeRecorrenteSPA(t);
+            return;
+        }
+    }
+}
+
+function mostrarAlarmeRecorrenteSPA(task) {
+    if (alarmeRecAtivo || alarmeAtivo) return;
+    alarmeRecAtivo = true;
+    alarmRecTaskIdAtual = task.id;
+    alarmRecTaskAtual = task;
+    var btnIr = document.getElementById('alarmRecIrBtn');
+    if (btnIr) { btnIr.innerHTML = task.tipo_tarefa === 'pedido' ? '<i class="fas fa-location-arrow"></i> IR AO PEDIDO' : '<i class="fas fa-location-arrow"></i> IR ÀS TAREFAS'; }
+    var titulo = formatarTituloParaExibicao(task);
+    var hora = task.alarme_recorrente;
+    document.getElementById('alarmRecTitulo').textContent = titulo;
+    document.getElementById('alarmRecHora').textContent = '🔁 Alarme diário — todo dia às ' + hora;
+    var modal = document.getElementById('alarmRecModal');
+    modal.style.display = 'flex';
+    modal.onclick = function(e) { e.stopPropagation(); };
+    iniciarSomLoop();
+    if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 200, 100, 300]);
+    try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('🔁 ALARME DIÁRIO - Controle CGP', {
+                body: titulo + '\n⏰ Todo dia às ' + hora,
+                icon: 'https://cdn-icons-png.flaticon.com/512/190/190411.png',
+                requireInteraction: true,
+                tag: 'alarme_rec_' + task.id
+            });
+        }
+    } catch (e) {}
+    try { mostrarToast('🔁 Alarme diário: ' + titulo, 'info'); } catch (e) {}
+}
+
+function silenciarAlarmeRecSPA() {
+    pararSomLoop();
+    alarmeRecAtivo = false;
+    document.getElementById('alarmRecModal').style.display = 'none';
+}
+function removerAlarmeRecSPA() {
+    var id = alarmRecTaskIdAtual;
+    alarmRecTaskIdAtual = null;
+    silenciarAlarmeRecSPA();
+    if (id != null && alarmRecTaskAtual && alarmRecTaskAtual._alarmeId) {
+        alarmesPedidosFetch('alarmes/' + alarmRecTaskAtual._alarmeId, 'DELETE').catch(function () {});
+    } else if (id != null) {
+        fetch(API_URL + '?route=tarefas/' + id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO_ATUAL },
+            body: JSON.stringify({ alarme_recorrente: null, alarme_recorrente_ultimo: null })
+        }).catch(function () {});
+    }
+    try { mostrarToast('🗑️ Alarme recorrente removido!', 'success'); } catch (e) {}
+}
+
+// ============================================================
+// 🔔 ALARMES DOS PEDIDOS — UM POR PESSOA
+// Cada usuário tem o seu alarme no pedido (único e/ou diário), gravado em pedidos_alarmes (api_filas.php).
+// Aqui só tocam os do usuário logado; quem "ganha" o toque (claimed) é decidido no servidor, então duas abas
+// abertas não tocam duas vezes. Usa os mesmos pop-ups dos alarmes antigos.
+// ============================================================
+var alarmesPedidosOcupado = false;
+
+function alarmesPedidosFetch(rota, metodo, corpo) {
+    var url = new URL(FILAS_API_SPA, location.href);
+    url.searchParams.set('route', rota);
+    return fetch(url.toString(), {
+        method: metodo || 'GET',
+        headers: { 'Content-Type': 'application/json', 'X-Usuario': USUARIO_ATUAL },
+        body: corpo ? JSON.stringify(corpo) : undefined
+    }).then(function(r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        return r.json();
+    });
+}
+
+function verificarAlarmesPedidosSPA(todas) {
+    if (alarmesPedidosOcupado || alarmeAtivo || alarmeRecAtivo) return;
+    alarmesPedidosOcupado = true;
+    alarmesPedidosFetch('alarmes/meus').then(function(r) {
+        var lista = (r && r.alarmes) || [];
+        var agora = new Date();
+        var hhmm = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+        var hoje = _recHojeISO();
+        var alvo = null, tarefa = null;
+        for (var i = 0; i < lista.length && !alvo; i++) {
+            var a = lista[i];
+            var t = (todas || []).find(function(x) { return String(x.id) === String(a.tarefa_id); });
+            if (!t || t.status === 'Concluído' || t.status === 'Arquivado') continue;
+            var devido = a.tipo === 'unico'
+                ? (!a.disparado && new Date(String(a.quando).replace(' ', 'T')) <= agora)
+                : (String(a.ultimo_disparo || '').slice(0, 10) !== hoje && hhmm >= a.hora);
+            if (devido) { alvo = a; tarefa = t; }
+        }
+        if (!alvo) return;
+        return alarmesPedidosFetch('alarmes/' + alvo.id + '/disparado', 'POST', { dia: hoje }).then(function(res) {
+            if (res && res.claimed && !alarmeAtivo && !alarmeRecAtivo) { tocarAlarmePedidoSPA(tarefa, alvo); }
+        });
+    }).catch(function(e) { console.warn('alarmes dos pedidos:', e); }).then(function() { alarmesPedidosOcupado = false; });
+}
+
+function tocarAlarmePedidoSPA(task, a) {
+    var copia = Object.assign({}, task, { _alarmeId: a.id });
+    if (a.tipo === 'unico') {
+        copia.reminder = String(a.quando).replace(' ', 'T');
+        mostrarAlarme(copia);
+    } else {
+        copia.alarme_recorrente = a.hora;
+        mostrarAlarmeRecorrenteSPA(copia);
+    }
+}
+
+// ============================================================
+// 🔔 ALARMES (MODAL, SOM E VIBRAÇÃO)
+// ============================================================
+
+let alarmSoundIntervalId = null;
+let alarmTimeouts = [];
+let alarmTimeoutId = null;
+
+function tocarSomAlarme() {
+    try {
+        var audioContext = new(window.AudioContext || window.webkitAudioContext)();
+        var oscillator = audioContext.createOscillator();
+        var gainNode = audioContext.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.frequency.value = 1100;
+        gainNode.gain.value = 0.4;
+        oscillator.type = 'sine';
+        oscillator.start();
+        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 1);
+        oscillator.stop(audioContext.currentTime + 1);
+    } catch (e) {}
+}
+
+function iniciarSomLoop() {
+    if (alarmSoundIntervalId) {
+        clearInterval(alarmSoundIntervalId);
+    }
+    tocarSomAlarme();
+    alarmSoundIntervalId = setInterval(tocarSomAlarme, 2000);
+}
+
+function pararSomLoop() {
+    if (alarmSoundIntervalId) {
+        clearInterval(alarmSoundIntervalId);
+        alarmSoundIntervalId = null;
+    }
+    if (alarmTimeoutId) {
+        clearTimeout(alarmTimeoutId);
+        alarmTimeoutId = null;
+    }
+    alarmTimeouts.forEach(t => clearTimeout(t));
+    alarmTimeouts = [];
+}
+
+function pararAlarme() {
+    pararSomLoop();
+    alarmeAtivo = false;
+    
+    if (alarmTaskData) {
+        if (alarmTaskData.id && !alarmTaskData._alarmeId) {
+            fetch(API_URL + '?route=tarefas/' + alarmTaskData.id, {
+                method: 'PATCH',
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'X-Usuario': USUARIO_ATUAL 
+                },
+                body: JSON.stringify({ 
+                    reminder: null,
+                    reminder_triggered: true,
+                    last_movement_full: new Date().toLocaleString('pt-BR')
+                })
+            }).catch(() => {});
+        }
+        alarmTaskData = null;
+    }
+    
+    document.getElementById('alarmModal').style.display = 'none';
+    mostrarToast('🔕 Alarme dispensado!', 'info');
+}
+
+function formatarTituloParaExibicao(task) {
+    if (!task) return 'Tarefa';
+    return task.tipo_tarefa === 'pedido' 
+        ? `${task.id_pedido || '?'} - ${task.nome_cliente || 'Sem cliente'}`
+        : (task.titulo || 'Sem título');
+}
+
+function mostrarAlarme(task) {
+    if (alarmeAtivo) return;
+    alarmeAtivo = true;
+    alarmTaskData = task;
+    
+    const tituloExibicao = formatarTituloParaExibicao(task);
+    const descricao = task.descricao || 'Sem descrição';
+    const reminderTime = task.reminder ? new Date(task.reminder).toLocaleString('pt-BR') : 'Data não definida';
+    
+    document.getElementById('alarmTaskTitle').textContent = tituloExibicao;
+    document.getElementById('alarmTaskDesc').textContent = descricao;
+    document.getElementById('alarmReminderTime').textContent = '⏰ Agendado para: ' + reminderTime;
+    document.getElementById('alarmDestaqueBadge').textContent = task._alarmeId
+        ? '👤 ' + USUARIO_ATUAL + ' | 📦 Seu alarme neste pedido'
+        : '👤 ' + task.owner + (task.tipo_tarefa === 'pedido' ? ' | 📦 Pedido com alarme' : ' | 📍 Tarefa com alarme');
+    
+    document.getElementById('snoozeOptions').style.display = 'none';
+    
+    const alarmModal = document.getElementById('alarmModal');
+    alarmModal.style.display = 'flex';
+    alarmModal.onclick = function(e) {
+        e.stopPropagation();
+    };
+    
+    iniciarSomLoop();
+    
+    if ('vibrate' in navigator) {
+        navigator.vibrate([200, 100, 200, 100, 200, 100, 300]);
+    }
+    
+    if (Notification.permission === 'granted') {
+        new Notification('🔔 ALARME - Controle CGP', {
+            body: '👤 ' + task.owner + '\n📋 ' + tituloExibicao + '\n' + descricao + '\n⏰ ' + reminderTime,
+            icon: 'https://cdn-icons-png.flaticon.com/512/190/190411.png',
+            requireInteraction: true,
+            tag: 'alarme_cgp_' + task.id + '_' + task.owner,
+            silent: true
+        });
+    }
+}
+
+function dismissAlarm() {
+    if (!alarmTaskData) return;
+    if (alarmTaskData._alarmeId) {   // alarme por pessoa: já foi marcado como tocado; só fecha
+        pararAlarme();
+        mostrarToast('✅ Alarme dispensado!', 'success');
+        return;
+    }
+    
+    fetch(API_URL + '?route=tarefas/' + alarmTaskData.id, {
+        method: 'PATCH',
+        headers: { 
+            'Content-Type': 'application/json', 
+            'X-Usuario': USUARIO_ATUAL 
+        },
+        body: JSON.stringify({ 
+            reminder: null,
+            reminder_triggered: true,
+            last_movement_full: new Date().toLocaleString('pt-BR')
+        })
+    }).catch(() => {});
+    
+    pararAlarme();
+    mostrarToast('✅ Alarme dispensado!', 'success');
+}
+
+function goToTaskAlarm() {
+    if (!alarmTaskData) return;
+    
+    const taskId = alarmTaskData.id;
+    const taskOwner = alarmTaskData.owner || USUARIO_ATUAL;
+    const ehPedido = alarmTaskData.tipo_tarefa === 'pedido';
+    const modulo = ehPedido ? 'gerenciar_pedidos' : 'tarefas';
+    const titulo = ehPedido ? 'Gerenciar Pedidos' : 'Tarefas';
+    const arquivo = (ehPedido ? 'pedidos.html' : 'tarefas.html') + '?usuario=' + encodeURIComponent(taskOwner) + '&buscar=' + taskId;
+    
+    pararSomLoop();
+    alarmeAtivo = false;
+    document.getElementById('alarmModal').style.display = 'none';
+    
+    if (!alarmTaskData._alarmeId) fetch(API_URL + '?route=tarefas/' + taskId, {
+        method: 'PATCH',
+        headers: { 
+            'Content-Type': 'application/json', 
+            'X-Usuario': USUARIO_ATUAL 
+        },
+        body: JSON.stringify({ 
+            reminder: null,
+            reminder_triggered: true,
+            last_movement_full: new Date().toLocaleString('pt-BR')
+        })
+    }).catch(() => {});
+    
+    sessionStorage.setItem('buscar_item_id', taskId);
+    sessionStorage.setItem('buscar_item_tipo', 'tarefa_' + taskOwner.toLowerCase());
+    sessionStorage.setItem('buscar_item_origem', 'alarme');
+    
+    carregarModulo(modulo, titulo, arquivo);
+    
+    setTimeout(function() {
+        mostrarToast(ehPedido ? '📍 Navegando para o pedido...' : '📍 Navegando para a tarefa...', 'info');
+    }, 300);
+}
+
+function snoozeAlarm(minutes) {
+    if (!alarmTaskData) return;
+    if (alarmTaskData._alarmeId) {   // alarme por pessoa: o servidor reagenda e a verificação de 30 s toca de novo
+        var nova = new Date(Date.now() + minutes * 60000);
+        var quando = nova.getFullYear() + '-' + String(nova.getMonth() + 1).padStart(2, '0') + '-' + String(nova.getDate()).padStart(2, '0') + ' ' +
+            String(nova.getHours()).padStart(2, '0') + ':' + String(nova.getMinutes()).padStart(2, '0') + ':00';
+        alarmesPedidosFetch('alarmes/' + alarmTaskData._alarmeId + '/adiar', 'POST', { quando: quando }).catch(function() {});
+        pararSomLoop();
+        alarmeAtivo = false;
+        document.getElementById('alarmModal').style.display = 'none';
+        mostrarToast('⏰ Alarme adiado por ' + minutes + ' minutos!', 'success');
+        alarmTaskData = null;
+        return;
+    }
+    
+    const now = new Date();
+    const newReminder = new Date(now.getTime() + minutes * 60000);
+    
+    fetch(API_URL + '?route=tarefas/' + alarmTaskData.id, {
+        method: 'PATCH',
+        headers: { 
+            'Content-Type': 'application/json', 
+            'X-Usuario': USUARIO_ATUAL 
+        },
+        body: JSON.stringify({ 
+            reminder: newReminder.toISOString(),
+            reminder_triggered: false,
+            last_movement_full: new Date().toLocaleString('pt-BR') + ' (Adiado ' + minutes + ' min)'
+        })
+    }).catch(() => {});
+    
+    pararSomLoop();
+    alarmeAtivo = false;
+    document.getElementById('alarmModal').style.display = 'none';
+    
+    const checkInterval = setInterval(() => {
+        if (!alarmeAtivo) {
+            const now2 = new Date();
+            if (now2 >= newReminder) {
+                clearInterval(checkInterval);
+                fetch(API_URL + '?route=tarefas/' + alarmTaskData.id, {
+                    headers: { 'X-Usuario': USUARIO_ATUAL }
+                })
+                .then(res => res.json())
+                .then(task => {
+                    if (task && task.reminder && !task.reminder_triggered && task.owner === USUARIO_ATUAL) {
+                        mostrarAlarme(task);
+                    }
+                })
+                .catch(() => {});
+            }
+        } else {
+            clearInterval(checkInterval);
+        }
+    }, 10000);
+    
+    mostrarToast('⏰ Alarme adiado por ' + minutes + ' minutos!', 'success');
+    alarmTaskData = null;
+}
+
+// ============================================================
+// 🔥 CONFIGURAÇÃO DOS BOTÕES DO ALARME
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('alarmDismissBtn').addEventListener('click', dismissAlarm);
+    document.getElementById('alarmGoToBtn').addEventListener('click', goToTaskAlarm);
+    
+    document.getElementById('alarmSnoozeBtn').addEventListener('click', function() {
+        const options = document.getElementById('snoozeOptions');
+        if (options.style.display === 'none') {
+            options.style.display = 'flex';
+        } else {
+            options.style.display = 'none';
+        }
+    });
+    
+    document.querySelectorAll('.btn-snooze').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const minutes = parseInt(this.dataset.minutes);
+            if (!isNaN(minutes) && minutes > 0) {
+                snoozeAlarm(minutes);
+            }
+        });
+    });
+});
+
+// ============================================================
+// 👤 GESTÃO DE USUÁRIOS E DROPDOWN
+// ============================================================
+async function carregarUsuariosSistema() {
+    try {
+        const data = await apiFetch('usuarios');
+        usuariosSistema = data.map(u => ({ nome: u.nome.toUpperCase(), role: u.role || 'user' }));
+    } catch {
+        usuariosSistema = [{ nome: 'ADMIN', role: 'admin' }, { nome: 'USUARIO1', role: 'coordenador' }, { nome: 'USUARIO2', role: 'user' }, { nome: 'USUARIO3', role: 'user' }, { nome: 'USUARIO4', role: 'user' }];
+    }
+    return usuariosSistema;
+}
+
+function atualizarDropdown() {
+    const dropdown = document.getElementById('userDropdown');
+    if (!dropdown) return;
+    let html = '';
+    const list = EH_USUARIO_COMUM ? usuariosSistema.filter(u => u.nome === USUARIO_ATUAL) : usuariosSistema;
+    
+    list.forEach(u => {
+        const isCurrent = u.nome === currentUser;
+        const roleClass = u.role === 'admin' ? 'admin' : u.role === 'coordenador' ? 'coordenador' : 'user';
+        const roleLabel = (u.role || 'user').toUpperCase();
+        const disabled = EH_USUARIO_COMUM && !isCurrent;
+        
+        html += `<div class="user-dropdown-item ${disabled ? 'disabled' : ''}" data-user="${u.nome}" ${disabled ? 'style="opacity:0.5;cursor:not-allowed;"' : ''}>
+            <i class="fas ${isCurrent ? 'fa-user-check' : 'fa-user-circle'}" style="color: ${isCurrent ? 'var(--success)' : ''};"></i> ${u.nome}
+            <span class="item-role ${roleClass}">${roleLabel}</span>
+        </div>`;
+    });
+    dropdown.innerHTML = html;
+    
+    dropdown.querySelectorAll('.user-dropdown-item:not(.disabled)').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.stopPropagation();
+            mudarUsuario(this.getAttribute('data-user'));
+            dropdown.classList.remove('show');
+        });
+    });
+}
+
+function mudarUsuario(novoUser) {
+    if (novoUser === currentUser) return;
+    currentUser = novoUser;
+    document.getElementById('userName').textContent = currentUser;
+    document.getElementById('userAvatar').innerHTML = '<i class="fas fa-user"></i>';
+    
+    sessionStorage.setItem('usuario_atual', currentUser);
+
+    const elAtivo = document.querySelector(`.menu-item[data-module="${currentModule}"]`);
+    if (elAtivo) {
+        const title = elAtivo.getAttribute('data-title');
+        const fileUrl = elAtivo.getAttribute('data-file');
+        carregarModulo(currentModule, title, fileUrl);
+    }
+    
+    atualizarDropdown();
+}
+
+// ============================================================
+// 🔓 ADMIN, SENHAS E USUÁRIOS
+// ============================================================
+let adminAtivo = false;
+
+async function abrirAdmin() {
+    if (!EH_ADMIN) { mostrarToast('🔒 Acesso negado. Requer nível Administrativo.', 'error'); return; }
+    if (!adminAtivo) { document.getElementById('senhaModal').classList.add('active'); return; }
+    
+    document.getElementById('adminModal').style.display = 'flex';
+    await carregarUsuariosAdmin();
+}
+
+function bloquearFerramentasDev() {
+    if (EH_ADMIN) return;
+
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault(); mostrarToast('🔒 Acesso restrito a administradores.', 'warning');
+        registrarEventoMonitoramento('clique_direito', 'hub', 'Hub (menu lateral)', 'botão direito');
+        return false;
+    });
+
+    document.addEventListener('keydown', function(e) {
+        const tecla = (e.key || '').toUpperCase();
+        const combos = [
+            { ok: e.key === 'F12', nome: 'F12' },
+            { ok: e.ctrlKey && e.shiftKey && tecla === 'I', nome: 'Ctrl+Shift+I' },
+            { ok: e.ctrlKey && e.shiftKey && tecla === 'J', nome: 'Ctrl+Shift+J' },
+            { ok: e.ctrlKey && tecla === 'U', nome: 'Ctrl+U' },
+            { ok: e.ctrlKey && e.shiftKey && tecla === 'C', nome: 'Ctrl+Shift+C' }
+        ];
+        const achou = combos.find(c => c.ok);
+        if (achou) {
+            e.preventDefault();
+            mostrarToast('🔒 Acesso restrito.', 'warning');
+            registrarEventoMonitoramento('devtools', 'hub', 'Hub (menu lateral)', achou.nome);
+            return false;
+        }
+    });
+}
+
+async function carregarUsuariosAdmin() {
+    try {
+        const data = await apiFetch('usuarios');
+        const nomes = data.map(u => u.nome).sort();
+        ['transferOrigem', 'transferDestino', 'removerUsuarioSelect'].forEach(id => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            sel.innerHTML = `<option value="">-- Escolha um usuário --</option>`;
+            nomes.forEach(n => {
+                if (id === 'removerUsuarioSelect' && n === 'ADMIN') return;
+                const opt = document.createElement('option');
+                opt.value = n; opt.textContent = n;
+                sel.appendChild(opt);
+            });
+        });
+        document.getElementById('listaUsuarios').innerHTML = nomes.map(n => `<div class="usuario-item"><span class="usuario-nome"><i class="fas fa-user-circle" style="color:var(--text-light); margin-right:8px;"></i> ${n}</span>${n === 'ADMIN' ? '<span class="usuario-badge">👑 ADMIN</span>' : ''}</div>`).join('');
+    } catch (e) {}
+}
+
+// ============================================================
+// 🚀 INICIALIZAÇÃO DA PLATAFORMA
+// ============================================================
+async function init() {
+    console.log('🚀 [INIT] Inicializando sistema...');
+    
+    await carregarUsuariosSistema();
+    await carregarPermissoesDoMenu();
+    bloquearFerramentasDev();
+
+    enviarPresencaMonitoramento();
+    setInterval(enviarPresencaMonitoramento, 60000);
+
+    if (EH_ADMIN) {
+        document.getElementById('userRoleBadge').textContent = 'ADMIN';
+        document.getElementById('userRoleBadge').className = 'user-role-badge admin';
+        document.getElementById('userAvatar').className = 'user-avatar admin';
+        
+        document.getElementById('btnEditarMenus').classList.remove('hidden');
+        document.getElementById('btnForcarAtualizacao').classList.remove('hidden');
+        document.getElementById('btnManutencao').classList.remove('hidden');
+    } else {
+        const roleLabel = USUARIO_ROLE === 'coordenador' ? 'COORDENADOR' : 'USUÁRIO';
+        const roleClass = USUARIO_ROLE === 'coordenador' ? 'coordenador' : 'user';
+        
+        document.getElementById('userRoleBadge').textContent = roleLabel;
+        document.getElementById('userRoleBadge').className = `user-role-badge ${roleClass}`;
+        document.getElementById('userAvatar').className = `user-avatar ${roleClass}`;
+        
+        document.getElementById('btnEditarMenus').classList.add('hidden');
+    }
+    
+    document.getElementById('userName').textContent = USUARIO_ATUAL;
+    document.getElementById('userAvatar').innerHTML = '<i class="fas fa-user"></i>';
+    
+    atualizarMenuAtivo('dashboard');
+    
+    atualizarDropdown();
+    await renderizarMenus();
+
+    document.getElementById('toggleSidebar').addEventListener('click', () => {
+        const sb = document.getElementById('sidebar');
+        sb.classList.toggle('collapsed');
+        const icon = document.querySelector('#toggleSidebar i');
+        if (sb.classList.contains('collapsed')) { icon.className = 'fas fa-chevron-right'; } else { icon.className = 'fas fa-chevron-left'; }
+    });
+    
+    document.getElementById('logoutBtn').addEventListener('click', () => { 
+        if (confirm('Deseja realmente encerrar sua sessão?')) { 
+            sessionStorage.clear(); 
+            window.location.href = 'login.html'; 
+        } 
+    });
+    
+    document.getElementById('userInfo').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('userDropdown').classList.toggle('show'); });
+    document.addEventListener('click', () => document.getElementById('userDropdown').classList.remove('show'));
+    
+    document.getElementById('menuContainer').addEventListener('click', function(e) {
+        if (e.target.closest('.item-actions') || e.target.closest('.categoria-actions') || e.target.closest('.drag-handle')) return;
+        
+        const menuItem = e.target.closest('.menu-item');
+        if (menuItem) {
+            const mod = menuItem.getAttribute('data-module');
+            const title = menuItem.getAttribute('data-title');
+            const file = menuItem.getAttribute('data-file');
+            if (mod) carregarModulo(mod, title || mod, file || '');
+            return;
+        }
+
+        const menuCat = e.target.closest('.menu-categoria');
+        if (menuCat) {
+            const targetId = menuCat.getAttribute('data-cat-id') || menuCat.getAttribute('data-target');
+            const itemsContainer = document.getElementById('cat_' + targetId);
+            const icon = menuCat.querySelector('.categoria-toggle-icon');
+
+            if (itemsContainer) {
+                const isOpening = !itemsContainer.classList.contains('open');
+                itemsContainer.classList.toggle('open');
+                if (icon) { icon.style.transform = isOpening ? 'rotate(0deg)' : 'rotate(-90deg)'; }
+                localStorage.setItem('categoria_' + targetId, isOpening ? 'open' : 'closed');
+            }
+        }
+    });
+    
+    document.getElementById('btnEditarMenus').addEventListener('click', alternarEdicaoMenus);
+    
+    const SENHA_MESTRE = ''; // defina a sua; vazio = painel bloqueado
+    document.getElementById('confirmarSenhaBtn').addEventListener('click', () => {
+        if (SENHA_MESTRE && document.getElementById('senhaAdminInput').value === SENHA_MESTRE) {
+            document.getElementById('senhaModal').classList.remove('active');
+            adminAtivo = true;
+            document.getElementById('adminModal').style.display = 'flex';
+            carregarUsuariosAdmin();
+        } else { document.getElementById('erroSenha').style.display = 'block'; }
+    });
+    document.getElementById('cancelarSenhaBtn').addEventListener('click', () => document.getElementById('senhaModal').classList.remove('active'));
+    document.getElementById('fecharAdminBtn').addEventListener('click', () => document.getElementById('adminModal').style.display = 'none');
+    
+    document.getElementById('btnAdicionarUsuario').addEventListener('click', async () => {
+        const nome = document.getElementById('novoUsuarioNome').value.trim().toUpperCase();
+        if (!nome) return mostrarToast('Insira um nome válido!', 'warning');
+        try {
+            const senhaInicial = prompt('Senha inicial do usuario:');
+            if (!senhaInicial) return;
+            await apiFetch('usuarios', { method: 'POST', body: JSON.stringify({ nome, senha: senhaInicial, role: 'user' }) });
+            mostrarToast(`✅ Conta ${nome} ativada!`, 'success');
+            carregarUsuariosAdmin();
+            carregarUsuariosSistema();
+            atualizarDropdown();
+        } catch (e) { mostrarToast('Erro: ' + e.message, 'error'); }
+    });
+    
+    document.getElementById('btnRemoverUsuario').addEventListener('click', async () => {
+        const nome = document.getElementById('removerUsuarioSelect').value;
+        if (!nome) return mostrarToast('Nenhum usuário selecionado.', 'warning');
+        if (!confirm(`Confirma a EXCLUSÃO PERMANENTE da conta ${nome}?`)) return;
+        try {
+            const data = await apiFetch('usuarios');
+            const u = data.find(x => x.nome === nome);
+            if (u) {
+                await apiFetch('usuarios/' + u.id, { method: 'DELETE' });
+                mostrarToast(`🗑️ Conta ${nome} encerrada.`, 'success');
+                carregarUsuariosAdmin();
+                carregarUsuariosSistema();
+                atualizarDropdown();
+            }
+        } catch (e) { mostrarToast('Erro: ' + e.message, 'error'); }
+    });
+    
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('active');
+        if (confirmCallback) { confirmCallback(); confirmCallback = null; }
+    });
+
+    document.getElementById('transferAlertOkBtn').addEventListener('click', fecharAlertaTransferenciaSPA);
+
+    document.getElementById('alarmRecSilenciarBtn').addEventListener('click', silenciarAlarmeRecSPA);
+    document.getElementById('alarmRecRemoverBtn').addEventListener('click', removerAlarmeRecSPA);
+    document.getElementById('alarmRecIrBtn').addEventListener('click', function() {
+        var t = alarmRecTaskAtual;
+        silenciarAlarmeRecSPA();
+        if (t && t.tipo_tarefa === 'pedido') {
+            sessionStorage.setItem('buscar_item_id', t.id);
+            sessionStorage.setItem('buscar_item_tipo', 'tarefa_' + String(t.owner || USUARIO_ATUAL).toLowerCase());
+            sessionStorage.setItem('buscar_item_origem', 'alarme');
+            carregarModulo('gerenciar_pedidos', 'Gerenciar Pedidos', 'pedidos.html?usuario=' + encodeURIComponent(t.owner || USUARIO_ATUAL) + '&buscar=' + t.id);
+        } else {
+            carregarModulo('tarefas', 'Tarefas', 'tarefas.html');
+        }
+    });
+
+    setTimeout(verificarAlarmes, 3000);
+    
+    // Inicia o módulo dashboard carregando seu respectivo arquivo no iFrame
+    setTimeout(() => {
+        carregarModulo('dashboard', 'Dashboard', 'dashboard.html');
+    }, 500);
+}
+
+// ============================================================
+// 🌐 EXPORTAÇÃO GLOBAL DE ESCOPO (FUNÇÕES DISPONÍVEIS NO CONSOLE)
+// ============================================================
+window.carregarModulo = carregarModulo;
+window.pararAlarme = pararAlarme;
+window.mostrarToast = mostrarToast;
+window.renderizarMenus = renderizarMenus;
+window.alternarEdicaoMenus = alternarEdicaoMenus;
+window.salvarLayout = salvarLayout;
+window.resetarLayout = resetarLayout;
+window.adicionarCategoria = adicionarCategoria;
+window.renomearCategoria = renomearCategoria;
+window.deletarCategoria = deletarCategoria;
+window.renomearItem = renomearItem;
+window.deletarItem = deletarItem;
+window.adicionarItemNaCategoria = adicionarItemNaCategoria;
+window.sairEdicao = sairEdicao;
+window.fecharModal = fecharModal;
+window.toggleTheme = toggleTheme;
+window.sairDoSistema = sairDoSistema;
+window.dismissAlarm = dismissAlarm;
+window.goToTaskAlarm = goToTaskAlarm;
+window.snoozeAlarm = snoozeAlarm;
+
+// ============================================================
+// 🔥 BOTÃO SECRETO
+// ============================================================
+let cliqueFooter = 0;
+let timeoutFooter = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const developer = document.querySelector('.sidebar-footer .developer');
+    if (developer) {
+        developer.style.cursor = 'pointer';
+        developer.style.transition = 'all 0.2s';
+        developer.addEventListener('mouseenter', function() { this.style.color = '#F59E0B'; });
+        developer.addEventListener('mouseleave', function() { this.style.color = '#94A3B8'; });
+        
+        developer.addEventListener('click', function(e) {
+            e.stopPropagation();
+            cliqueFooter++;
+            
+            if (timeoutFooter) clearTimeout(timeoutFooter);
+            timeoutFooter = setTimeout(() => { cliqueFooter = 0; }, 1000);
+            
+            if (cliqueFooter >= 3) {
+                cliqueFooter = 0;
+                const modulo = 'produtividade';
+                const titulo = 'Monitor de Tráfego';
+                const arquivo = 'produtividade.html';
+                
+                if (USUARIO_ATUAL === 'ADMIN') {
+                    carregarModulo(modulo, titulo, arquivo);
+                    mostrarToast('🚀 Acessando Monitor de Tráfego (Admin)', 'success');
+                    return;
+                }
+                
+                const perm = permissoesUsuario[modulo];
+                if (perm && perm.ativo !== false) {
+                    carregarModulo(modulo, titulo, arquivo);
+                    mostrarToast('🚀 Acessando Monitor de Tráfego', 'success');
+                } else {
+                    mostrarToast('🔒 Você não tem permissão para acessar este módulo!', 'error');
+                }
+            }
+        });
+    }
+});
+
+if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+}
+
+// as páginas Tarefas / Gerenciar Pedidos avisam quando redirecionam uma para a outra (destaca o item certo do menu)
+window.addEventListener('message', function(e) {
+    var d = e.data;
+    if (!d || d.type !== 'cgpModuloAtivo' || !MODULES[d.modulo]) return;
+    if (!currentIframe || e.source !== currentIframe.contentWindow) return;
+    currentModule = d.modulo;
+    atualizarMenuAtivo(d.modulo);
+    var pt = document.getElementById('pageTitle');
+    if (pt) pt.textContent = d.titulo || MODULES[d.modulo].title;
+});
+
+init();
+</script>
+</body>
+</html>

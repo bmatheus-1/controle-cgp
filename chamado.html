@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>💡 Chamados - Sugestões de Melhoria | HUB Minha Empresa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F3B5C;
+            --primary-dark: #0A2A42;
+            --secondary: #1B4F72;
+            --accent: #E67E22;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --info: #3B82F6;
+            --info-light: #DBEAFE;
+            --purple: #8B5CF6;
+            --purple-light: #EDE9FE;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --surface: #FFFFFF;
+            --bg-page: #F1F5F9;
+            --border: #E5E7EB;
+            --radius: 14px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+            --shadow-md: 0 8px 24px rgba(0,0,0,.10);
+            --shadow-lg: 0 20px 45px rgba(0,0,0,.16);
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--gray-800);
+            padding: 22px;
+            min-height: 100vh;
+            font-size: 15px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 20px;
+        }
+        .header .brand h1 { font-size: 1.35rem; display: flex; align-items: center; gap: 10px; }
+        .header .brand p { font-size: .82rem; opacity: .85; margin-top: 3px; }
+        .header .brand .sub-tag {
+            display: inline-block; margin-top: 8px; font-size: .68rem; font-weight: 700;
+            background: rgba(255,255,255,.16); padding: 3px 10px; border-radius: 50px;
+        }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            border: none; border-radius: 50px; padding: 11px 20px; font-weight: 700; font-size: .85rem;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .18s;
+            font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #fff; color: var(--primary); }
+        .btn-ghost { background: rgba(255,255,255,.14); color: #fff; }
+        .btn-ghost:hover { background: rgba(255,255,255,.24); }
+
+        /* ===== DASHBOARD ===== */
+        .dash {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px; margin-bottom: 18px;
+        }
+        .dash-card {
+            background: var(--surface); border-radius: var(--radius); padding: 16px 18px;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+            cursor: pointer; transition: .18s; border-bottom: 4px solid var(--gray-300);
+        }
+        .dash-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .dash-card.active { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 2px var(--primary) inset; }
+        .dash-card .num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+        .dash-card .lbl { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-500); margin-top: 8px; }
+        .dash-card.d-todos    { border-bottom-color: var(--gray-400); }
+        .dash-card.d-aberta   { border-bottom-color: var(--info); }
+        .dash-card.d-aguardando { border-bottom-color: var(--warning); }
+        .dash-card.d-aprovada { border-bottom-color: var(--success); }
+        .dash-card.d-reprovada{ border-bottom-color: var(--danger); }
+        .dash-card.d-enviada_ti { border-bottom-color: var(--purple); }
+        .dash-card.d-concluida { border-bottom-color: var(--gray-600); }
+
+        /* ===== FILTROS / BUSCA ===== */
+        .toolbar {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+            margin-bottom: 18px; box-shadow: var(--shadow-sm);
+        }
+        .toolbar .search {
+            flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px;
+            background: var(--gray-50); border: 1px solid var(--border); border-radius: 50px; padding: 9px 16px;
+        }
+        .toolbar .search input { flex: 1; border: none; background: transparent; outline: none; font-family: inherit; font-size: .9rem; color: var(--gray-800); }
+        .chip {
+            border: 1px solid var(--border); background: transparent; color: var(--gray-600);
+            padding: 7px 15px; border-radius: 50px; font-size: .78rem; font-weight: 700; cursor: pointer; transition: .15s;
+        }
+        .chip:hover { border-color: var(--primary); color: var(--primary); }
+        .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* ===== LISTA ===== */
+        .lista { display: flex; flex-direction: column; gap: 12px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gray-400);
+            border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm);
+            transition: .15s; cursor: pointer;
+        }
+        .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .card.s-aberta    { border-left-color: var(--info); }
+        .card.s-aguardando_coordenador { border-left-color: var(--warning); }
+        .card.s-aguardando_diretor { border-left-color: var(--warning); }
+        .card.s-aprovada  { border-left-color: var(--success); }
+        .card.s-reprovada { border-left-color: var(--danger); }
+        .card.s-enviada_ti{ border-left-color: var(--purple); }
+        .card.s-concluida { border-left-color: var(--gray-600); opacity: .78; }
+        .card .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+        .card .titulo { font-weight: 800; font-size: 1rem; color: var(--gray-800); }
+        .card .cid { font-size: .72rem; font-weight: 800; color: var(--primary); background: var(--info-light); padding: 2px 8px; border-radius: 50px; }
+        .card .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .72rem; color: var(--gray-500); align-items: center; }
+        .badge { padding: 2px 9px; border-radius: 50px; font-weight: 800; font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; }
+        .b-aberta { background: var(--info-light); color: var(--info); }
+        .b-aguardando_coordenador { background: var(--warning-light); color: #B45309; }
+        .b-aguardando_diretor { background: var(--warning-light); color: #B45309; }
+        .b-aprovada { background: var(--success-light); color: #047857; }
+        .b-reprovada { background: var(--danger-light); color: var(--danger); }
+        .b-enviada_ti { background: var(--purple-light); color: #6D28D9; }
+        .b-concluida { background: var(--gray-200); color: var(--gray-600); }
+        .b-prio-baixa { background: var(--success-light); color: #047857; }
+        .b-prio-media { background: var(--warning-light); color: #B45309; }
+        .b-prio-alta { background: var(--danger-light); color: var(--danger); }
+        .b-prio-urgente { background: var(--danger); color: #fff; }
+        .card .desc-prev { margin-top: 8px; font-size: .84rem; color: var(--gray-600); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card .foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .mini { font-size: .68rem; color: var(--gray-500); display: inline-flex; align-items: center; gap: 4px; background: var(--gray-50); padding: 3px 9px; border-radius: 50px; border: 1px solid var(--border); }
+
+        .vazio { text-align: center; padding: 70px 20px; color: var(--gray-400); }
+        .vazio i { font-size: 3rem; display: block; margin-bottom: 14px; }
+
+        /* ===== MODAIS ===== */
+        .overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,.6);
+            backdrop-filter: blur(4px); z-index: 1000; padding: 20px;
+            justify-content: center; align-items: flex-start; overflow-y: auto;
+        }
+        .overlay.open { display: flex; }
+        .modal {
+            background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 680px;
+            box-shadow: var(--shadow-lg); margin: 20px auto; overflow: hidden;
+            animation: pop .22s ease;
+        }
+        .modal.wide { max-width: 820px; }
+        @keyframes pop { from { transform: translateY(20px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+        .modal-head {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-head.ok { background: linear-gradient(135deg, var(--success), #047857); }
+        .modal-head.no { background: linear-gradient(135deg, var(--danger), #B91C1C); }
+        .modal-head h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 9px; }
+        .modal-head .x { background: rgba(255,255,255,.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 1rem; }
+        .modal-body { padding: 22px; max-height: 66vh; overflow-y: auto; }
+        .modal-foot { padding: 14px 22px; background: var(--gray-50); border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+        .fg { margin-bottom: 15px; }
+        .fg label { display: block; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-600); margin-bottom: 6px; }
+        .fg label .req { color: var(--danger); }
+        .fg input, .fg select, .fg textarea {
+            width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
+            font-family: inherit; font-size: .9rem; color: var(--gray-800); background: #fff; transition: .15s;
+        }
+        .fg input:focus, .fg select:focus, .fg textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,59,92,.1); }
+        .fg textarea { resize: vertical; min-height: 78px; }
+        .fg .hint { font-size: .68rem; color: var(--gray-500); margin-top: 4px; }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media(max-width:560px){ .row2 { grid-template-columns: 1fr; } }
+
+        .btn-cancel { background: #fff; border: 1px solid var(--border); color: var(--gray-700); border-radius: 50px; padding: 10px 20px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .btn-save { background: linear-gradient(135deg, var(--success), #047857); color: #fff; border: none; border-radius: 50px; padding: 10px 24px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: 50px; padding: 10px 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); border-radius: 50px; padding: 10px 18px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; }
+        button:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+
+        /* upload de imagens */
+        .drop {
+            border: 2px dashed var(--gray-300); border-radius: 12px; padding: 20px; text-align: center;
+            color: var(--gray-500); cursor: pointer; transition: .15s; font-size: .85rem;
+        }
+        .drop:hover { border-color: var(--primary); color: var(--primary); background: var(--gray-50); }
+        .thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .thumb { position: relative; width: 92px; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .thumb .rm { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 6px; cursor: pointer; font-size: .7rem; }
+
+        /* detalhe */
+        .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .dt-item { background: var(--gray-50); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+        .dt-item .k { font-size: .62rem; font-weight: 800; text-transform: uppercase; color: var(--gray-500); letter-spacing: .5px; }
+        .dt-item .v { font-size: .9rem; font-weight: 700; color: var(--gray-800); margin-top: 3px; }
+        .dt-block { margin-bottom: 16px; }
+        .dt-block h4 { font-size: .72rem; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: .5px; margin-bottom: 6px; }
+        .dt-block .txt { font-size: .9rem; color: var(--gray-700); line-height: 1.55; white-space: pre-wrap; background: var(--gray-50); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+        .aprov-box { border: 1px solid var(--success); background: var(--success-light); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+        .aprov-box.no { border-color: var(--danger); background: var(--danger-light); }
+        .aprov-box h4 { color: #047857; }
+        .aprov-box.no h4 { color: var(--danger); }
+        .gallery { display: flex; gap: 10px; flex-wrap: wrap; }
+        .gallery img { width: 110px; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+
+        .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; margin-bottom: 10px; }
+        .feed-msg { background: var(--gray-50); border-left: 3px solid var(--gray-300); border-radius: 8px; padding: 8px 11px; }
+        .feed-msg .fh { display: flex; justify-content: space-between; font-size: .65rem; color: var(--gray-500); }
+        .feed-msg .fh strong { color: var(--primary); }
+        .feed-msg .fb { font-size: .82rem; color: var(--gray-700); margin-top: 3px; white-space: pre-wrap; }
+        .hist-list { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; font-size: .72rem; color: var(--gray-500); }
+        .hist-list div { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+
+        /* lightbox */
+        .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 2000; justify-content: center; align-items: center; padding: 30px; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+        .lightbox .x { position: absolute; top: 18px; right: 22px; background: rgba(255,255,255,.15); color: #fff; border: none; width: 40px; height: 40px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+
+        /* toast */
+        #toasts { position: fixed; bottom: 24px; right: 24px; z-index: 3000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .toast { background: #1F2937; color: #fff; padding: 12px 20px; border-radius: 12px; font-size: .85rem; font-weight: 600; box-shadow: var(--shadow-lg); border-left: 4px solid var(--info); transition: opacity .3s; max-width: 360px; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.fade { opacity: 0; }
+
+        .no-access { text-align: center; padding: 80px 20px; color: var(--gray-500); }
+        .no-access i { font-size: 3.4rem; color: var(--gray-300); display: block; margin-bottom: 16px; }
+        .confirm-strong input { text-transform: uppercase; letter-spacing: 4px; text-align: center; font-weight: 800; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="brand">
+            <h1><i class="fas fa-lightbulb"></i> Chamados — Sugestões de Melhoria</h1>
+            <p>Proponha melhorias para o <strong>HUB — Minha Empresa</strong>. A diretoria aprova, o T.I executa.</p>
+            <span class="sub-tag" id="userTag">—</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-ghost" onclick="carregar(true)"><i class="fas fa-rotate"></i> Atualizar</button>
+            <button class="btn btn-primary" onclick="abrirNova()"><i class="fas fa-plus"></i> Nova Sugestão</button>
+        </div>
+    </div>
+
+    <div class="dash" id="dash"></div>
+
+    <div class="toolbar">
+        <div class="search">
+            <i class="fas fa-magnifying-glass" style="color:var(--gray-400)"></i>
+            <input type="text" id="busca" placeholder="Buscar por título, ID, módulo ou autor...">
+        </div>
+        <button class="chip active" data-f="todos" onclick="setFiltro('todos')">Todas</button>
+        <button class="chip" data-f="aberta" onclick="setFiltro('aberta')">Abertas</button>
+        <button class="chip" data-f="aguardando" onclick="setFiltro('aguardando')">Em Assinatura</button>
+        <button class="chip" data-f="aprovada" onclick="setFiltro('aprovada')">Aprovadas</button>
+        <button class="chip" data-f="enviada_ti" onclick="setFiltro('enviada_ti')">No T.I</button>
+        <button class="chip" data-f="reprovada" onclick="setFiltro('reprovada')">Reprovadas</button>
+        <button class="chip" data-f="concluida" onclick="setFiltro('concluida')">Concluídas</button>
+    </div>
+
+    <div class="lista" id="lista">
+        <div class="vazio"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>
+    </div>
+</div>
+
+<!-- ===== MODAL NOVA / EDITAR ===== -->
+<div class="overlay" id="mNova">
+    <div class="modal wide">
+        <div class="modal-head">
+            <h2><i class="fas fa-lightbulb"></i> <span id="novaTitulo">Nova Sugestão de Melhoria</span></h2>
+            <button class="x" onclick="fechar('mNova')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editId">
+            <div class="fg">
+                <label>Título da sugestão <span class="req">*</span></label>
+                <input type="text" id="fTitulo" placeholder="Ex: Botão de exportar relatório em Excel no Dashboard">
+            </div>
+            <div class="row2">
+                <div class="fg">
+                    <label>Categoria</label>
+                    <select id="fCategoria">
+                        <option value="Nova funcionalidade">Nova funcionalidade</option>
+                        <option value="Melhoria de algo existente">Melhoria de algo existente</option>
+                        <option value="Correção de bug">Correção de bug</option>
+                        <option value="Automação">Automação</option>
+                        <option value="Layout / usabilidade">Layout / usabilidade</option>
+                        <option value="Relatório / PDF">Relatório / PDF</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label>Módulo / parte do HUB</label>
+                    <input type="text" id="fModulo" placeholder="Ex: Dashboard, Pedidos, Financeiro...">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Prioridade sugerida</label>
+                <select id="fPrioridade">
+                    <option value="baixa">🟢 Baixa</option>
+                    <option value="media" selected>🟡 Média</option>
+                    <option value="alta">🔴 Alta</option>
+                    <option value="urgente">🚨 Urgente</option>
+                </select>
+            </div>
+            <div class="fg">
+                <label>Descrição da sugestão <span class="req">*</span></label>
+                <textarea id="fDescricao" rows="4" placeholder="Descreva com detalhes o que você sugere e como deveria funcionar."></textarea>
+            </div>
+            <div class="row2">
+                <div class="fg">
+                    <label>Qual o problema hoje?</label>
+                    <textarea id="fProblema" rows="3" placeholder="O que é difícil / demorado / manual hoje?"></textarea>
+                </div>
+                <div class="fg">
+                    <label>Benefício esperado</label>
+                    <textarea id="fBeneficio" rows="3" placeholder="O que melhora com isso? (tempo, erros, organização...)"></textarea>
+                </div>
+            </div>
+            <div class="fg">
+                <label>Anexos / prints (até 6 imagens)</label>
+                <div class="drop" id="dropNova" onclick="document.getElementById('fileNova').click()">
+                    <i class="fas fa-cloud-arrow-up"></i> Clique para anexar prints ou imagens
+                </div>
+                <input type="file" id="fileNova" accept="image/*" multiple hidden>
+                <div class="thumbs" id="thumbsNova"></div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mNova')">Cancelar</button>
+            <button class="btn-save" id="btnSalvarNova" onclick="salvarSugestao()"><i class="fas fa-paper-plane"></i> Enviar Sugestão</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL DETALHE ===== -->
+<div class="overlay" id="mDet">
+    <div class="modal wide">
+        <div class="modal-head" id="detHead">
+            <h2><i class="fas fa-file-lines"></i> <span id="detTitulo">Sugestão</span></h2>
+            <button class="x" onclick="fechar('mDet')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="detBody"></div>
+        <div class="modal-foot" id="detFoot"></div>
+    </div>
+</div>
+
+<!-- ===== MODAL APROVAR ===== -->
+<div class="overlay" id="mAprovar">
+    <div class="modal">
+        <div class="modal-head ok">
+            <h2><i class="fas fa-circle-check"></i> Aprovar Sugestão</h2>
+            <button class="x" onclick="fechar('mAprovar')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:.88rem;color:var(--gray-600);margin-bottom:16px;">
+                A aprovação encaminha a sugestão para o setor de T.I com as provas da autorização da diretoria.
+            </p>
+            <div class="fg">
+                <label>Diretor que autorizou <span class="req">*</span></label>
+                <select id="aprovDiretor">
+                    <option value="">-- Selecione --</option>
+                    <option value="Fábio">Fábio</option>
+                    <option value="Domitila">Domitila</option>
+                </select>
+            </div>
+            <div class="fg" id="aprovImgWrap">
+                <label>Print da autorização da diretoria <span class="req">*</span></label>
+                <div class="drop" id="dropAprov" onclick="document.getElementById('fileAprov').click()">
+                    <i class="fas fa-image"></i> Anexar print da autorização
+                </div>
+                <input type="file" id="fileAprov" accept="image/*" hidden>
+                <div class="thumbs" id="thumbAprov"></div>
+            </div>
+            <div class="fg">
+                <label>Observação (opcional)</label>
+                <textarea id="aprovObs" rows="2" placeholder="Contexto da aprovação, condições, prazo..."></textarea>
+            </div>
+
+            <div id="semPrintArea" style="display:none;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--danger);cursor:pointer;">
+                    <input type="checkbox" id="aprovSemPrint" style="width:auto;" onchange="toggleSemPrint()">
+                    Aprovar SEM o print de autorização (somente administrador)
+                </label>
+                <div id="confirmStrong" class="fg confirm-strong" style="display:none;margin-top:12px;">
+                    <label style="color:var(--danger)">Digite <b>CONFIRMAR</b> para aprovar conscientemente sem print</label>
+                    <input type="text" id="aprovConfirmTxt" placeholder="CONFIRMAR" autocomplete="off">
+                    <div class="hint">Dupla checagem: essa aprovação fica registrada como feita sem print, sob responsabilidade do administrador.</div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mAprovar')">Cancelar</button>
+            <button class="btn-save" id="btnConfAprovar" onclick="confirmarAprovacao()"><i class="fas fa-check"></i> Aprovar e enviar ao T.I</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL REPROVAR ===== -->
+<div class="overlay" id="mReprovar">
+    <div class="modal">
+        <div class="modal-head no">
+            <h2><i class="fas fa-circle-xmark"></i> Reprovar Sugestão</h2>
+            <button class="x" onclick="fechar('mReprovar')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="fg">
+                <label>Motivo da reprovação <span class="req">*</span></label>
+                <textarea id="reprovMotivo" rows="4" placeholder="Explique por que a sugestão não será seguida agora."></textarea>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mReprovar')">Cancelar</button>
+            <button class="btn-danger" onclick="confirmarReprovacao()"><i class="fas fa-xmark"></i> Reprovar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL LINK DE ASSINATURA — ETAPA 1: COORDENADOR ===== -->
+<div class="overlay" id="mLinkCoord">
+    <div class="modal">
+        <div class="modal-head">
+            <h2><i class="fas fa-file-signature"></i> Link de assinatura — Coordenador(a)</h2>
+            <button class="x" onclick="fechar('mLinkCoord')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:.88rem;color:var(--gray-600);margin-bottom:16px;">
+                1ª etapa: o(a) coordenador(a) da área assina primeiro. Só depois dessa aprovação
+                o link da diretoria é liberado.
+            </p>
+            <div class="fg">
+                <label>Nome do(a) coordenador(a) <span class="req">*</span></label>
+                <input type="text" id="linkCoordNome" placeholder="Ex: Lia Fernandes">
+            </div>
+            <div class="fg">
+                <label>Validade do link</label>
+                <select id="linkCoordDias">
+                    <option value="3">3 dias</option>
+                    <option value="7" selected>7 dias</option>
+                    <option value="15">15 dias</option>
+                    <option value="30">30 dias</option>
+                </select>
+            </div>
+            <div id="linkCoordResultado" style="display:none;margin-top:6px;">
+                <label style="font-size:.72rem;font-weight:800;text-transform:uppercase;color:var(--gray-600);">Link gerado</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="text" id="linkCoordUrl" readonly style="flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.8rem;font-family:monospace;background:var(--gray-50);">
+                    <button class="btn-outline" onclick="copiarTexto(document.getElementById('linkCoordUrl').value)"><i class="fas fa-copy"></i> Copiar</button>
+                    <a id="linkCoordAbrir" class="btn-outline" href="#" target="_blank" style="text-decoration:none;"><i class="fas fa-up-right-from-square"></i> Abrir</a>
+                </div>
+                <div class="hint">Envie pelo WhatsApp ou e-mail. O link vale uma resposta só e expira na data escolhida.</div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mLinkCoord')">Fechar</button>
+            <button class="btn-save" id="btnGerarLinkCoord" onclick="confirmarGerarLinkCoordenador()"><i class="fas fa-link"></i> Gerar link</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL LINK DE ASSINATURA — ETAPA 2: DIRETORIA ===== -->
+<div class="overlay" id="mLink">
+    <div class="modal">
+        <div class="modal-head">
+            <h2><i class="fas fa-file-signature"></i> Link de assinatura — Diretoria</h2>
+            <button class="x" onclick="fechar('mLink')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:.88rem;color:var(--gray-600);margin-bottom:16px;">
+                2ª etapa (liberada após a aprovação do coordenador). Gera um link único para o(a) diretor(a)
+                abrir no celular e <strong>aprovar ou reprovar</strong>. A decisão volta sozinha para o sistema,
+                com data, hora, IP e assinatura.
+            </p>
+            <div class="fg">
+                <label>Diretor(a) <span class="req">*</span></label>
+                <select id="linkDiretor">
+                    <option value="">-- Selecione --</option>
+                    <option value="Fábio">Fábio</option>
+                    <option value="Domitila">Domitila</option>
+                </select>
+            </div>
+            <div class="fg">
+                <label>Validade do link</label>
+                <select id="linkDias">
+                    <option value="3">3 dias</option>
+                    <option value="7" selected>7 dias</option>
+                    <option value="15">15 dias</option>
+                    <option value="30">30 dias</option>
+                </select>
+            </div>
+            <div id="linkResultado" style="display:none;margin-top:6px;">
+                <label style="font-size:.72rem;font-weight:800;text-transform:uppercase;color:var(--gray-600);">Link gerado</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="text" id="linkUrl" readonly style="flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.8rem;font-family:monospace;background:var(--gray-50);">
+                    <button class="btn-outline" onclick="copiarTexto(document.getElementById('linkUrl').value)"><i class="fas fa-copy"></i> Copiar</button>
+                    <a id="linkAbrir" class="btn-outline" href="#" target="_blank" style="text-decoration:none;"><i class="fas fa-up-right-from-square"></i> Abrir</a>
+                </div>
+                <div class="hint">Envie pelo WhatsApp ou e-mail. O link vale uma resposta só e expira na data escolhida.</div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="fechar('mLink')">Fechar</button>
+            <button class="btn-save" id="btnGerarLink" onclick="confirmarGerarLink()"><i class="fas fa-link"></i> Gerar link</button>
+        </div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <button class="x"><i class="fas fa-times"></i></button>
+    <img id="lightboxImg" src="" alt="">
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const API_URL = 'api/api_hub_sugestoes.php';
+const USUARIO = sessionStorage.getItem('USUARIO_ATUAL') || 'SISTEMA';
+const ROLE = (sessionStorage.getItem('USUARIO_ROLE') || 'user').toLowerCase();
+const EH_ADMIN = ROLE === 'admin';
+const PODE_APROVAR = ROLE === 'admin' || ROLE === 'coordenador';
+
+const ST_LABEL = { aberta: 'Aberta', aguardando_coordenador: 'No Coordenador', aguardando_diretor: 'No Diretor', aprovada: 'Aprovada', reprovada: 'Reprovada', enviada_ti: 'No T.I', concluida: 'Concluída' };
+const PRIO_LABEL = { baixa: 'Baixa', media: 'Média', alta: 'Alta', urgente: 'Urgente' };
+
+let sugestoes = [];
+let filtro = 'todos';
+let anexosNova = [];      // [{nome,tipo,base64}]
+let anexoAprov = null;    // base64
+let detId = null;
+let ultimoHash = null;
+let carregando = false;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function toast(msg, tipo = 'info') {
+    const c = document.getElementById('toasts');
+    const t = document.createElement('div');
+    t.className = 'toast ' + tipo;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.classList.add('fade'); setTimeout(() => t.remove(), 320); }, 4200);
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+function fmtData(d) {
+    if (!d) return '—';
+    const x = new Date(d.replace(' ', 'T'));
+    if (isNaN(x)) return '—';
+    return x.toLocaleDateString('pt-BR') + ' ' + x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+function abrir(id) { document.getElementById(id).classList.add('open'); }
+function fechar(id) { document.getElementById(id).classList.remove('open'); }
+
+async function api(route, method = 'GET', body = null) {
+    const opt = {
+        method,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Usuario': USUARIO,
+            'X-User-Role': ROLE
+        }
+    };
+    if (body) opt.body = JSON.stringify(body);
+    const r = await fetch(`${API_URL}?route=${route}`, opt);
+    let data = null;
+    try { data = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((data && data.error) || ('HTTP ' + r.status));
+    return data;
+}
+
+// redimensiona/comprime imagem -> dataURL JPEG
+function lerImagemComprimida(file, maxLado = 1400, q = 0.72) {
+    return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                let { width: w, height: h } = img;
+                if (w > maxLado || h > maxLado) {
+                    if (w >= h) { h = Math.round(h * maxLado / w); w = maxLado; }
+                    else { w = Math.round(w * maxLado / h); h = maxLado; }
+                }
+                const cv = document.createElement('canvas');
+                cv.width = w; cv.height = h;
+                cv.getContext('2d').drawImage(img, 0, 0, w, h);
+                resolve(cv.toDataURL('image/jpeg', q));
+            };
+            img.onerror = reject;
+            img.src = fr.result;
+        };
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+    });
+}
+
+// O host tem um limite de tamanho de corpo de requisição bem menor que o
+// post_max_size do PHP (LiteSpeed rejeita antes de chegar no PHP com 413) —
+// mandar um print inteiro em base64 numa única requisição estoura esse
+// limite. Por isso toda imagem sobe em pedaços pequenos pra uma rota
+// temporária, e só o upload_id (uma referência pequena) é enviado junto do
+// resto do formulário (criar/editar/aprovar).
+const TAMANHO_CHUNK_ANEXO = 15000; // caracteres de base64 por pedaço
+
+function novoUploadId() {
+    return 'up' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+async function enviarAnexoEmChunks(base64) {
+    const uploadId = novoUploadId();
+    const total = Math.ceil(base64.length / TAMANHO_CHUNK_ANEXO);
+    for (let i = 0; i < total; i++) {
+        const pedaco = base64.slice(i * TAMANHO_CHUNK_ANEXO, (i + 1) * TAMANHO_CHUNK_ANEXO);
+        await api('sugestoes/anexo_chunk', 'POST', { upload_id: uploadId, indice: i, dados: pedaco });
+    }
+    return uploadId;
+}
+
+// Garante que um anexo (recém-selecionado ou já existente vindo de uma edição)
+// tenha um upload_id pronto no servidor, subindo em pedaços só na primeira vez.
+async function garantirUploadId(anexo) {
+    if (!anexo.uploadId) {
+        anexo.uploadId = await enviarAnexoEmChunks(anexo.base64);
+    }
+    return anexo.uploadId;
+}
+
+// ============================================================
+// CARREGAR / RENDER
+// ============================================================
+async function carregar(force) {
+    if (carregando) return;
+    carregando = true;
+    try {
+        sugestoes = await api('sugestoes');
+        ultimoHash = null;
+        renderDash();
+        renderLista();
+    } catch (e) {
+        document.getElementById('lista').innerHTML = `<div class="vazio"><i class="fas fa-triangle-exclamation"></i> Erro ao carregar: ${esc(e.message)}</div>`;
+    } finally {
+        carregando = false;
+    }
+}
+
+// pseudo-filtro "aguardando" agrupa as duas etapas de assinatura
+const STATUS_AGUARDANDO = ['aguardando_coordenador', 'aguardando_diretor'];
+
+function renderDash() {
+    const cont = { todos: sugestoes.length, aberta: 0, aguardando: 0, aprovada: 0, reprovada: 0, enviada_ti: 0, concluida: 0 };
+    sugestoes.forEach(s => {
+        if (STATUS_AGUARDANDO.includes(s.status)) cont.aguardando++;
+        else if (cont[s.status] != null) cont[s.status]++;
+    });
+    const defs = [
+        ['todos', 'Total'], ['aberta', 'Abertas'], ['aguardando', 'Em Assinatura'], ['aprovada', 'Aprovadas'],
+        ['enviada_ti', 'No T.I'], ['reprovada', 'Reprovadas'], ['concluida', 'Concluídas']
+    ];
+    document.getElementById('dash').innerHTML = defs.map(([k, lbl]) => `
+        <div class="dash-card d-${k} ${filtro === k ? 'active' : ''}" onclick="setFiltro('${k}')">
+            <div class="num">${cont[k] || 0}</div>
+            <div class="lbl">${lbl}</div>
+        </div>`).join('');
+}
+
+function setFiltro(f) {
+    filtro = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+    renderDash();
+    renderLista();
+}
+
+function renderLista() {
+    const q = (document.getElementById('busca').value || '').toLowerCase().trim();
+    let arr = sugestoes.slice();
+    if (filtro === 'aguardando') arr = arr.filter(s => STATUS_AGUARDANDO.includes(s.status));
+    else if (filtro !== 'todos') arr = arr.filter(s => s.status === filtro);
+    if (q) arr = arr.filter(s =>
+        (s.titulo || '').toLowerCase().includes(q) ||
+        (s.id || '').toLowerCase().includes(q) ||
+        (s.modulo || '').toLowerCase().includes(q) ||
+        (s.criado_por || '').toLowerCase().includes(q)
+    );
+
+    const el = document.getElementById('lista');
+    if (!arr.length) {
+        el.innerHTML = `<div class="vazio"><i class="fas fa-inbox"></i> Nenhuma sugestão ${filtro !== 'todos' ? 'nesse status' : 'ainda'}.</div>`;
+        return;
+    }
+    el.innerHTML = arr.map(s => {
+        const prio = s.prioridade || 'media';
+        return `
+        <div class="card s-${s.status}" onclick="abrirDetalhe('${s.id}')">
+            <div class="top">
+                <div>
+                    <span class="cid">${esc(s.id)}</span>
+                    <span class="titulo" style="margin-left:8px;">${esc(s.titulo)}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge b-${s.status}">${ST_LABEL[s.status] || s.status}</span>
+                    <span class="badge b-prio-${prio}">${PRIO_LABEL[prio] || prio}</span>
+                </div>
+            </div>
+            <div class="meta">
+                <span><i class="fas fa-user"></i> ${esc(s.criado_por || '—')}</span>
+                <span><i class="fas fa-calendar"></i> ${fmtData(s.data_criacao)}</span>
+                ${s.categoria ? `<span><i class="fas fa-tag"></i> ${esc(s.categoria)}</span>` : ''}
+                ${s.modulo ? `<span><i class="fas fa-cube"></i> ${esc(s.modulo)}</span>` : ''}
+            </div>
+            <div class="desc-prev">${esc(s.descricao || '')}</div>
+            <div class="foot">
+                ${Number(s.qtd_anexos) > 0 ? `<span class="mini"><i class="fas fa-paperclip"></i> ${s.qtd_anexos} anexo(s)</span>` : ''}
+                ${Number(s.total_feed) > 0 ? `<span class="mini"><i class="fas fa-comment"></i> ${s.total_feed}</span>` : ''}
+                ${s.coord_aprovado_por ? `<span class="mini"><i class="fas fa-user-check"></i> Coord.: ${esc(s.coord_aprovado_por)}</span>` : ''}
+                ${s.status === 'aprovada' || s.status === 'enviada_ti' ? `<span class="mini"><i class="fas fa-user-check"></i> ${esc(s.aprovado_por || '')} · autoriz. ${esc(s.diretor_autorizou || '')}</span>` : ''}
+                ${s.status === 'reprovada' ? `<span class="mini" style="color:var(--danger)"><i class="fas fa-ban"></i> ${esc(s.reprovado_por || '')} (${esc(s.reprovado_etapa || 'manual')})</span>` : ''}
+                ${s.link_pendente_etapa === 'coordenador' ? `<span class="mini" style="color:#B45309;background:var(--warning-light);border-color:#FCD34D;"><i class="fas fa-hourglass-half"></i> Aguardando coordenador ${esc(s.coord_token_nome || '')}</span>` : ''}
+                ${s.link_pendente_etapa === 'diretor' ? `<span class="mini" style="color:#B45309;background:var(--warning-light);border-color:#FCD34D;"><i class="fas fa-hourglass-half"></i> Aguardando ${esc(s.aprov_token_diretor || 'diretor')}</span>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ============================================================
+// NOVA / EDITAR SUGESTÃO
+// ============================================================
+function abrirNova() {
+    document.getElementById('editId').value = '';
+    document.getElementById('novaTitulo').textContent = 'Nova Sugestão de Melhoria';
+    ['fTitulo', 'fModulo', 'fDescricao', 'fProblema', 'fBeneficio'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fCategoria').value = 'Nova funcionalidade';
+    document.getElementById('fPrioridade').value = 'media';
+    anexosNova = [];
+    renderThumbsNova();
+    document.getElementById('btnSalvarNova').innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Sugestão';
+    abrir('mNova');
+}
+
+function editarSugestao(s) {
+    document.getElementById('editId').value = s.id;
+    document.getElementById('novaTitulo').textContent = 'Editar Sugestão ' + s.id;
+    document.getElementById('fTitulo').value = s.titulo || '';
+    document.getElementById('fCategoria').value = s.categoria || 'Outro';
+    document.getElementById('fModulo').value = s.modulo || '';
+    document.getElementById('fPrioridade').value = s.prioridade || 'media';
+    document.getElementById('fDescricao').value = s.descricao || '';
+    document.getElementById('fProblema').value = s.problema_atual || '';
+    document.getElementById('fBeneficio').value = s.beneficio || '';
+    anexosNova = Array.isArray(s.anexos) ? s.anexos.slice() : [];
+    renderThumbsNova();
+    document.getElementById('btnSalvarNova').innerHTML = '<i class="fas fa-save"></i> Salvar alterações';
+    fechar('mDet');
+    abrir('mNova');
+}
+
+document.getElementById('fileNova').addEventListener('change', async e => {
+    for (const f of e.target.files) {
+        if (anexosNova.length >= 6) { toast('Máximo de 6 imagens.', 'warning'); break; }
+        if (!f.type.startsWith('image/')) continue;
+        try {
+            const b64 = await lerImagemComprimida(f);
+            anexosNova.push({ nome: f.name, tipo: 'image/jpeg', base64: b64 });
+        } catch (x) { toast('Falha ao ler ' + f.name, 'error'); }
+    }
+    e.target.value = '';
+    renderThumbsNova();
+});
+
+function renderThumbsNova() {
+    document.getElementById('thumbsNova').innerHTML = anexosNova.map((a, i) => `
+        <div class="thumb">
+            <img src="${a.base64}" alt="">
+            <button class="rm" onclick="anexosNova.splice(${i},1);renderThumbsNova()"><i class="fas fa-times"></i></button>
+        </div>`).join('');
+}
+
+async function salvarSugestao() {
+    const btn = document.getElementById('btnSalvarNova');
+    const id = document.getElementById('editId').value;
+    const titulo = document.getElementById('fTitulo').value.trim();
+    const descricao = document.getElementById('fDescricao').value.trim();
+    if (!titulo || !descricao) { toast('Preencha título e descrição.', 'warning'); return; }
+
+    const labelOriginal = btn.innerHTML;
+    btn.disabled = true;
+    try {
+        const anexosEnviados = [];
+        for (let i = 0; i < anexosNova.length; i++) {
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Enviando imagem ${i + 1}/${anexosNova.length}...`;
+            const uploadId = await garantirUploadId(anexosNova[i]);
+            anexosEnviados.push({ nome: anexosNova[i].nome, tipo: anexosNova[i].tipo, upload_id: uploadId });
+        }
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+        const payload = {
+            titulo,
+            categoria: document.getElementById('fCategoria').value,
+            modulo: document.getElementById('fModulo').value.trim(),
+            prioridade: document.getElementById('fPrioridade').value,
+            descricao,
+            problema_atual: document.getElementById('fProblema').value.trim(),
+            beneficio: document.getElementById('fBeneficio').value.trim(),
+            anexos: anexosEnviados
+        };
+
+        if (id) {
+            await api('sugestoes/' + id, 'PUT', payload);
+            toast('Sugestão atualizada!', 'success');
+        } else {
+            await api('sugestoes', 'POST', payload);
+            toast('Sugestão enviada! Aguarde a análise.', 'success');
+        }
+        fechar('mNova');
+        await carregar();
+    } catch (e) {
+        toast('Erro: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = labelOriginal;
+    }
+}
+
+// ============================================================
+// DETALHE
+// ============================================================
+async function abrirDetalhe(id) {
+    detId = id;
+    document.getElementById('detTitulo').textContent = id;
+    document.getElementById('detBody').innerHTML = '<div class="vazio"><i class="fas fa-spinner fa-spin"></i></div>';
+    document.getElementById('detFoot').innerHTML = '';
+    abrir('mDet');
+    let s;
+    try { s = await api('sugestoes/' + id); }
+    catch (e) { document.getElementById('detBody').innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+
+    window.__detAtual = s;
+    const prio = s.prioridade || 'media';
+    const head = document.getElementById('detHead');
+    head.className = 'modal-head' + (s.status === 'aprovada' || s.status === 'enviada_ti' ? ' ok' : s.status === 'reprovada' ? ' no' : '');
+    document.getElementById('detTitulo').textContent = s.id + ' — ' + s.titulo;
+
+    // 🔗 Esquema de assinatura em 2 etapas: 1) coordenador da área,
+    // 2) diretoria (Fábio/Domitila) — só liberada depois que o coordenador
+    // aprovar. Cada etapa mostra sua própria caixa de status, e o link
+    // (quando existe e a sugestão ainda não foi respondida) só é exibido
+    // pra quem PODE_APROVAR — a API já nem manda o link pra quem não pode.
+    const boxes = [];
+
+    if (s.coord_aprovado_por) {
+        boxes.push(`<div class="aprov-box">
+            <h4><i class="fas fa-user-check"></i> COORDENADOR APROVOU</h4>
+            <div style="font-size:.85rem;color:var(--gray-700);line-height:1.6;">
+                Aprovado por <strong>${esc(s.coord_aprovado_por)}</strong> em ${fmtData(s.coord_aprovado_em)}
+                ${s.coord_assinatura_img ? '<br>✍️ Assinado digitalmente via link' + (s.coord_ip ? ' (IP ' + esc(s.coord_ip) + ')' : '') : ''}
+                ${s.coord_observacao ? '<br>Obs.: ' + esc(s.coord_observacao) : ''}
+            </div>
+            ${s.coord_assinatura_img ? `<div class="gallery" style="margin-top:10px;"><img src="${s.coord_assinatura_img}" style="background:#fff;object-fit:contain;" onclick="verImg('${s.coord_assinatura_img.replace(/'/g,"\\'")}')"></div>` : ''}
+        </div>`);
+    } else if (s.status === 'aguardando_coordenador') {
+        boxes.push(`<div class="aprov-box" style="border-color:var(--warning);background:var(--warning-light);">
+            <h4 style="color:#B45309;"><i class="fas fa-hourglass-half"></i> AGUARDANDO O COORDENADOR</h4>
+            <div style="font-size:.85rem;color:var(--gray-700);line-height:1.6;">
+                Link de assinatura enviado para <strong>${esc(s.coord_token_nome || 'coordenador(a)')}</strong>.
+                Expira em ${fmtData(s.coord_token_expira)}.<br>
+                A resposta aparece aqui automaticamente.
+            </div>
+            ${(PODE_APROVAR && s.link_coordenador_url) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <input type="text" readonly value="${esc(s.link_coordenador_url)}" style="flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:.75rem;font-family:monospace;background:#fff;">
+                <button class="btn-outline" onclick="copiarTexto('${s.link_coordenador_url}')"><i class="fas fa-copy"></i> Copiar</button>
+            </div>` : ''}
+        </div>`);
+    }
+
+    if (s.status === 'aprovada' || s.status === 'enviada_ti' || s.status === 'concluida') {
+        boxes.push(`<div class="aprov-box">
+            <h4><i class="fas fa-circle-check"></i> APROVADA PELA DIRETORIA</h4>
+            <div style="font-size:.85rem;color:var(--gray-700);line-height:1.6;">
+                Aprovada por <strong>${esc(s.aprovado_por)}</strong> em ${fmtData(s.aprovado_em)}<br>
+                Diretor que autorizou: <strong>${esc(s.diretor_autorizou || '—')}</strong><br>
+                ${Number(s.aprovacao_sem_print) === 1
+                    ? '<span style="color:var(--danger);font-weight:700;">⚠️ Aprovada por administrador SEM print de autorização (confirmação dupla registrada).</span>'
+                    : (s.autorizacao_img ? '<em>Print da autorização anexado abaixo.</em>' : '')}
+                ${s.aprov_assinatura_img ? '<br>✍️ Assinado digitalmente via link' + (s.aprov_ip ? ' (IP ' + esc(s.aprov_ip) + ')' : '') : ''}
+                ${s.observacao_aprovacao ? '<br>Obs.: ' + esc(s.observacao_aprovacao) : ''}
+                ${s.status === 'enviada_ti' || s.status === 'concluida' ? `<br><span style="color:#6D28D9;font-weight:700;">📤 Encaminhada ao T.I em ${fmtData(s.enviado_ti_em)} por ${esc(s.enviado_ti_por)}</span>` : ''}
+            </div>
+            <div class="gallery" style="margin-top:10px;">
+                ${s.autorizacao_img ? `<img src="${s.autorizacao_img}" onclick="verImg('${s.autorizacao_img.replace(/'/g,"\\'")}')">` : ''}
+                ${s.aprov_assinatura_img ? `<img src="${s.aprov_assinatura_img}" style="background:#fff;object-fit:contain;" onclick="verImg('${s.aprov_assinatura_img.replace(/'/g,"\\'")}')">` : ''}
+            </div>
+        </div>`);
+    } else if (s.status === 'aguardando_diretor' && s.aprov_token_diretor && Number(s.aprov_token_usado) !== 1) {
+        boxes.push(`<div class="aprov-box" style="border-color:var(--warning);background:var(--warning-light);">
+            <h4 style="color:#B45309;"><i class="fas fa-hourglass-half"></i> AGUARDANDO A DIRETORIA</h4>
+            <div style="font-size:.85rem;color:var(--gray-700);line-height:1.6;">
+                Link de assinatura enviado para <strong>${esc(s.aprov_token_diretor || 'diretoria')}</strong>.
+                Expira em ${fmtData(s.aprov_token_expira)}.<br>
+                A resposta (Aprovada / Reprovada) aparece aqui automaticamente.
+            </div>
+            ${(PODE_APROVAR && s.link_diretor_url) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <input type="text" readonly value="${esc(s.link_diretor_url)}" style="flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:.75rem;font-family:monospace;background:#fff;">
+                <button class="btn-outline" onclick="copiarTexto('${s.link_diretor_url}')"><i class="fas fa-copy"></i> Copiar</button>
+            </div>` : ''}
+        </div>`);
+    }
+
+    if (s.status === 'reprovada') {
+        const etapaLbl = { coordenador: 'ETAPA DO COORDENADOR', diretor: 'ETAPA DA DIRETORIA', manual: 'MANUAL' }[s.reprovado_etapa] || '';
+        boxes.push(`<div class="aprov-box no">
+            <h4><i class="fas fa-circle-xmark"></i> REPROVADA${etapaLbl ? ' — ' + etapaLbl : ''}</h4>
+            <div style="font-size:.85rem;color:var(--gray-700);line-height:1.6;">
+                Reprovada por <strong>${esc(s.reprovado_por)}</strong> em ${fmtData(s.reprovado_em)}<br>
+                Motivo: ${esc(s.motivo_reprovacao || '—')}
+            </div>
+        </div>`);
+    }
+
+    const aprovHtml = boxes.join('');
+
+    const anexos = Array.isArray(s.anexos) ? s.anexos : [];
+    document.getElementById('detBody').innerHTML = `
+        <div class="dt-grid">
+            <div class="dt-item"><div class="k">Status</div><div class="v"><span class="badge b-${s.status}">${ST_LABEL[s.status] || s.status}</span></div></div>
+            <div class="dt-item"><div class="k">Prioridade</div><div class="v"><span class="badge b-prio-${prio}">${PRIO_LABEL[prio] || prio}</span></div></div>
+            <div class="dt-item"><div class="k">Categoria</div><div class="v">${esc(s.categoria || '—')}</div></div>
+            <div class="dt-item"><div class="k">Módulo</div><div class="v">${esc(s.modulo || '—')}</div></div>
+            <div class="dt-item"><div class="k">Autor</div><div class="v">${esc(s.criado_por || '—')}</div></div>
+            <div class="dt-item"><div class="k">Criada em</div><div class="v" style="font-size:.8rem">${fmtData(s.data_criacao)}</div></div>
+        </div>
+        ${aprovHtml}
+        <div class="dt-block"><h4>Descrição da sugestão</h4><div class="txt">${esc(s.descricao || '')}</div></div>
+        ${s.problema_atual ? `<div class="dt-block"><h4>Problema atual</h4><div class="txt">${esc(s.problema_atual)}</div></div>` : ''}
+        ${s.beneficio ? `<div class="dt-block"><h4>Benefício esperado</h4><div class="txt">${esc(s.beneficio)}</div></div>` : ''}
+        ${anexos.length ? `<div class="dt-block"><h4>Anexos (${anexos.length})</h4><div class="gallery">${anexos.map(a => `<img src="${a.base64}" onclick="verImg('${a.base64.replace(/'/g,"\\'")}')">`).join('')}</div></div>` : ''}
+        <div class="dt-block">
+            <h4>Observações</h4>
+            <div class="feed-list" id="detFeed">${(s.feed || []).map(f => `
+                <div class="feed-msg"><div class="fh"><strong>${esc(f.usuario)}</strong><span>${fmtData(f.data_criacao)}</span></div><div class="fb">${esc(f.mensagem)}</div></div>`).join('') || '<div style="font-size:.8rem;color:var(--gray-400)">Sem observações.</div>'}</div>
+            <div style="display:flex;gap:8px;">
+                <input type="text" id="detFeedInput" placeholder="Escrever observação..." style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;">
+                <button class="btn-outline" onclick="enviarFeed()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <div class="dt-block"><h4>Histórico</h4><div class="hist-list">${(s.historico || []).map(h => `<div>${fmtData(h.data_criacao)} · <strong>${esc(h.usuario)}</strong> — ${esc(h.acao)}</div>`).join('') || '<div>—</div>'}</div></div>
+    `;
+
+    // rodapé de ações
+    const podeEditar = (s.criado_por === USUARIO && s.status === 'aberta') || PODE_APROVAR;
+    const emAberto = ['aberta', 'aguardando_coordenador', 'aguardando_diretor'].includes(s.status);
+    let foot = `<button class="btn-outline" onclick="gerarPdfSugestao()"><i class="fas fa-file-pdf"></i> PDF da Sugestão</button>`;
+    if (s.status === 'aprovada' || s.status === 'enviada_ti' || s.status === 'concluida')
+        foot += `<button class="btn-outline" onclick="gerarPdfTI()"><i class="fas fa-file-pdf"></i> PDF para o T.I</button>`;
+    if (podeEditar && s.status === 'aberta')
+        foot += `<button class="btn-outline" onclick="editarSugestao(window.__detAtual)"><i class="fas fa-pen"></i> Editar</button>`;
+
+    if (PODE_APROVAR) {
+        // etapa 1 — link do coordenador (enquanto ele não aprovou)
+        if (!s.coord_aprovado_por && (s.status === 'aberta' || s.status === 'aguardando_coordenador')) {
+            const temPendente = s.status === 'aguardando_coordenador';
+            foot += `<button class="btn-outline" onclick="gerarLinkCoordenador()"><i class="fas fa-file-signature"></i> ${temPendente ? 'Gerar novo link do coordenador' : 'Link p/ coordenador assinar'}</button>`;
+        }
+        // etapa 2 — link do diretor (só depois que o coordenador aprovou)
+        if (s.status === 'aguardando_diretor') {
+            const temPendenteDir = s.aprov_token_diretor && Number(s.aprov_token_usado) !== 1;
+            foot += `<button class="btn-outline" onclick="gerarLinkAssinatura()"><i class="fas fa-file-signature"></i> ${temPendenteDir ? 'Gerar novo link do diretor' : 'Link p/ diretoria assinar'}</button>`;
+        }
+        if (emAberto) {
+            foot += `<button class="btn-danger" onclick="abrirReprovar()"><i class="fas fa-xmark"></i> Reprovar</button>`;
+            foot += `<button class="btn-save" onclick="abrirAprovar()"><i class="fas fa-check"></i> Aprovar manualmente</button>`;
+        }
+    }
+    if (PODE_APROVAR && s.status === 'aprovada')
+        foot += `<button class="btn-save" onclick="enviarTI()"><i class="fas fa-paper-plane"></i> Marcar como enviada ao T.I</button>`;
+    if (PODE_APROVAR && s.status === 'enviada_ti')
+        foot += `<button class="btn-outline" onclick="marcarConcluida()"><i class="fas fa-flag-checkered"></i> Marcar concluída</button>`;
+    if (PODE_APROVAR)
+        foot += `<button class="btn-cancel" onclick="excluirSugestao('${s.id}')"><i class="fas fa-trash"></i></button>`;
+    document.getElementById('detFoot').innerHTML = foot;
+}
+
+async function enviarFeed() {
+    const inp = document.getElementById('detFeedInput');
+    const msg = inp.value.trim();
+    if (!msg) return;
+    try {
+        await api('sugestoes_feed', 'POST', { sugestao_id: detId, mensagem: msg });
+        inp.value = '';
+        abrirDetalhe(detId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirSugestao(id) {
+    if (!confirm('Excluir esta sugestão? Ela sai da lista para todos.')) return;
+    try {
+        await api('sugestoes/' + id, 'DELETE');
+        toast('Sugestão excluída.', 'success');
+        fechar('mDet');
+        await carregar();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function marcarConcluida() {
+    try {
+        await api('sugestoes/' + detId, 'PATCH', { status: 'concluida' });
+        toast('Marcada como concluída.', 'success');
+        await carregar();
+        abrirDetalhe(detId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function enviarTI() {
+    if (!confirm('Confirmar envio ao setor de T.I? Gere e envie também o PDF para o T.I.')) return;
+    try {
+        await api('sugestoes/' + detId + '/enviar_ti', 'POST', {});
+        toast('Encaminhada ao T.I!', 'success');
+        await carregar();
+        abrirDetalhe(detId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// APROVAÇÃO
+// ============================================================
+function abrirAprovar() {
+    document.getElementById('aprovDiretor').value = '';
+    document.getElementById('aprovObs').value = '';
+    document.getElementById('aprovConfirmTxt').value = '';
+    document.getElementById('aprovSemPrint').checked = false;
+    document.getElementById('confirmStrong').style.display = 'none';
+    document.getElementById('aprovImgWrap').style.display = 'block';
+    anexoAprov = null;
+    document.getElementById('thumbAprov').innerHTML = '';
+    // opção "sem print" só para admin
+    document.getElementById('semPrintArea').style.display = EH_ADMIN ? 'block' : 'none';
+    fechar('mDet');
+    abrir('mAprovar');
+}
+
+function toggleSemPrint() {
+    const on = document.getElementById('aprovSemPrint').checked;
+    document.getElementById('confirmStrong').style.display = on ? 'block' : 'none';
+    document.getElementById('aprovImgWrap').style.display = on ? 'none' : 'block';
+}
+
+document.getElementById('fileAprov').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f || !f.type.startsWith('image/')) return;
+    try {
+        anexoAprov = await lerImagemComprimida(f, 1600, 0.75);
+        document.getElementById('thumbAprov').innerHTML = `<div class="thumb"><img src="${anexoAprov}"><button class="rm" onclick="anexoAprov=null;document.getElementById('thumbAprov').innerHTML=''"><i class="fas fa-times"></i></button></div>`;
+    } catch (x) { toast('Falha ao ler imagem.', 'error'); }
+    e.target.value = '';
+});
+
+async function confirmarAprovacao() {
+    const diretor = document.getElementById('aprovDiretor').value;
+    const semPrint = EH_ADMIN && document.getElementById('aprovSemPrint').checked;
+    if (!diretor) { toast('Selecione o diretor que autorizou (Fábio ou Domitila).', 'warning'); return; }
+
+    if (semPrint) {
+        const confirmacao = document.getElementById('aprovConfirmTxt').value.trim();
+        if (confirmacao.toUpperCase() !== 'CONFIRMAR') {
+            toast('Digite CONFIRMAR para aprovar sem o print.', 'warning'); return;
+        }
+        if (!confirm(`APROVAR SEM PRINT DE AUTORIZAÇÃO?\n\nAutorização verbal de: ${diretor}\nResponsável: ${USUARIO} (administrador)\n\nEssa ação fica registrada. Confirmar?`)) return;
+    } else {
+        if (!anexoAprov) { toast('Anexe o print da autorização da diretoria.', 'warning'); return; }
+    }
+
+    const btn = document.getElementById('btnConfAprovar');
+    const labelOriginal = btn.innerHTML;
+    btn.disabled = true;
+    try {
+        let uploadId = null;
+        if (!semPrint) {
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando print...';
+            uploadId = await enviarAnexoEmChunks(anexoAprov);
+        }
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aprovando...';
+
+        const payload = {
+            diretor,
+            observacao: document.getElementById('aprovObs').value.trim(),
+            sem_print: semPrint,
+            confirmacao: semPrint ? document.getElementById('aprovConfirmTxt').value.trim() : null,
+            autorizacao_upload_id: uploadId
+        };
+
+        await api('sugestoes/' + detId + '/aprovar', 'POST', payload);
+        toast('Sugestão aprovada!', 'success');
+        fechar('mAprovar');
+        await carregar();
+        abrirDetalhe(detId);
+    } catch (e) {
+        toast('Erro: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = labelOriginal;
+    }
+}
+
+function abrirReprovar() {
+    document.getElementById('reprovMotivo').value = '';
+    fechar('mDet');
+    abrir('mReprovar');
+}
+async function confirmarReprovacao() {
+    const motivo = document.getElementById('reprovMotivo').value.trim();
+    if (!motivo) { toast('Informe o motivo.', 'warning'); return; }
+    try {
+        await api('sugestoes/' + detId + '/reprovar', 'POST', { motivo });
+        toast('Sugestão reprovada.', 'success');
+        fechar('mReprovar');
+        await carregar();
+        abrirDetalhe(detId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// LINKS DE ASSINATURA — 1) COORDENADOR  2) DIRETORIA
+// Só quem pode aprovar (admin/coordenador) vê e gera esses links — os
+// botões já ficam escondidos pra quem não é PODE_APROVAR, e a própria API
+// nunca devolve o token cru pra quem não tem esse papel.
+// ============================================================
+function copiarTexto(texto) {
+    if (!texto) return;
+    function fallback() {
+        const ta = document.createElement('textarea');
+        ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Link copiado!', 'success'); }
+        catch (e2) { toast('Não foi possível copiar automaticamente. Selecione e copie o link manualmente.', 'warning'); }
+        ta.remove();
+    }
+    // O writeText() é assíncrono: quando o navegador bloqueia via permissions
+    // policy (comum em iframe/preview), ele rejeita a Promise em vez de
+    // lançar exceção síncrona — por isso precisa do .catch(), não só try/catch.
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto)
+                .then(() => toast('Link copiado!', 'success'))
+                .catch(fallback);
+        } else {
+            fallback();
+        }
+    } catch (e) {
+        fallback();
+    }
+}
+
+// ---- Etapa 1: coordenador ----
+function gerarLinkCoordenador() {
+    document.getElementById('linkCoordNome').value = '';
+    document.getElementById('linkCoordDias').value = '7';
+    document.getElementById('linkCoordResultado').style.display = 'none';
+    document.getElementById('btnGerarLinkCoord').disabled = false;
+    fechar('mDet');
+    abrir('mLinkCoord');
+}
+async function confirmarGerarLinkCoordenador() {
+    const nome = document.getElementById('linkCoordNome').value.trim();
+    const dias = parseInt(document.getElementById('linkCoordDias').value) || 7;
+    if (!nome) { toast('Informe o nome do coordenador(a).', 'warning'); return; }
+    const btn = document.getElementById('btnGerarLinkCoord');
+    btn.disabled = true;
+    try {
+        const r = await api('sugestoes/' + detId + '/gerar_link_coordenador', 'POST', { nome, dias });
+        document.getElementById('linkCoordUrl').value = r.url;
+        document.getElementById('linkCoordAbrir').href = r.url;
+        document.getElementById('linkCoordResultado').style.display = 'block';
+        toast('Link gerado para ' + nome + '. Copie e envie.', 'success');
+        carregar();
+    } catch (e) {
+        toast('Erro: ' + e.message, 'error');
+        btn.disabled = false;
+    }
+}
+
+// ---- Etapa 2: diretoria (só libera depois do coordenador aprovar) ----
+function gerarLinkAssinatura() {
+    document.getElementById('linkDiretor').value = '';
+    document.getElementById('linkDias').value = '7';
+    document.getElementById('linkResultado').style.display = 'none';
+    document.getElementById('btnGerarLink').disabled = false;
+    fechar('mDet');
+    abrir('mLink');
+}
+async function confirmarGerarLink() {
+    const diretor = document.getElementById('linkDiretor').value;
+    const dias = parseInt(document.getElementById('linkDias').value) || 7;
+    if (!diretor) { toast('Selecione o diretor(a).', 'warning'); return; }
+    const btn = document.getElementById('btnGerarLink');
+    btn.disabled = true;
+    try {
+        const r = await api('sugestoes/' + detId + '/gerar_link', 'POST', { diretor, dias });
+        document.getElementById('linkUrl').value = r.url;
+        document.getElementById('linkAbrir').href = r.url;
+        document.getElementById('linkResultado').style.display = 'block';
+        toast('Link gerado para ' + diretor + '. Copie e envie.', 'success');
+        carregar();
+    } catch (e) {
+        toast('Erro: ' + e.message, 'error');
+        btn.disabled = false;
+    }
+}
+
+// ============================================================
+// LIGHTBOX
+// ============================================================
+function verImg(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+}
+
+// ============================================================
+// PDFs (jsPDF)
+// ============================================================
+function _novoDoc() {
+    const { jsPDF } = window.jspdf;
+    return new jsPDF({ unit: 'mm', format: 'a4' });
+}
+function _cab(doc, titulo, sub) {
+    doc.setFillColor(15, 59, 92);
+    doc.rect(0, 0, 210, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+    doc.text('MINHA EMPRESA', 14, 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    doc.text(titulo, 14, 19);
+    if (sub) { doc.setFontSize(8); doc.text(sub, 14, 23.5); }
+    doc.setTextColor(30, 30, 30);
+}
+function _linhaCampo(doc, y, k, v) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+    doc.text(k, 14, y);
+    doc.setFont('helvetica', 'normal');
+    const linhas = doc.splitTextToSize(String(v || '—'), 150);
+    doc.text(linhas, 50, y);
+    return y + Math.max(6, linhas.length * 4.6);
+}
+function _bloco(doc, y, titulo, texto) {
+    if (y > 255) { doc.addPage(); y = 20; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+    doc.setTextColor(15, 59, 92);
+    doc.text(titulo, 14, y); y += 5;
+    doc.setTextColor(40, 40, 40);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    const linhas = doc.splitTextToSize(String(texto || '—'), 182);
+    linhas.forEach(l => {
+        if (y > 280) { doc.addPage(); y = 20; }
+        doc.text(l, 14, y); y += 5;
+    });
+    return y + 3;
+}
+function _imagens(doc, y, imgs, titulo) {
+    if (!imgs || !imgs.length) return y;
+    if (y > 240) { doc.addPage(); y = 20; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+    doc.setTextColor(15, 59, 92);
+    doc.text(titulo, 14, y); y += 5;
+    doc.setTextColor(40, 40, 40);
+    let x = 14;
+    imgs.forEach(src => {
+        try {
+            if (x + 60 > 196) { x = 14; y += 62; }
+            if (y > 230) { doc.addPage(); y = 20; x = 14; }
+            doc.addImage(src, 'JPEG', x, y, 58, 58);
+            doc.setDrawColor(200); doc.rect(x, y, 58, 58);
+            x += 62;
+        } catch (e) {}
+    });
+    return y + 64;
+}
+
+// marca "X" numa caixa de checkbox do PDF só quando a condição é verdadeira
+function _marca(condicao) { return condicao ? 'X' : ' '; }
+
+// bloco de assinatura reutilizável — desenha o título, as caixinhas
+// (X) APROVADO / (X) REPROVADO já marcadas conforme o status real,
+// opcionalmente as caixinhas de qual diretor autorizou, nome + data de
+// quem assinou, e embute a imagem da assinatura (ou deixa a linha em
+// branco pra assinar à caneta se ainda não tiver).
+function _blocoAssinatura(doc, y, opts) {
+    if (y > 225) { doc.addPage(); y = 20; }
+    doc.setDrawColor(15, 59, 92); doc.line(14, y, 196, y); y += 8;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 59, 92);
+    doc.text(opts.titulo, 14, y); y += 8;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(30, 30, 30);
+    doc.text(`( ${_marca(opts.aprovado)} ) APROVADO        ( ${_marca(opts.reprovado)} ) REPROVADO`, 14, y); y += 10;
+    if (opts.diretorOptions) {
+        const linha = opts.diretorOptions.map(nome => `( ${_marca(opts.diretorMarcado === nome)} ) ${nome}`).join('      ');
+        doc.text('Diretor(a):  ' + linha, 14, y); y += 10;
+    }
+    doc.text('Nome: ' + (opts.nome || '—') + '        Data: ' + (opts.data || '—'), 14, y); y += 6;
+    if (opts.obs) {
+        doc.setFontSize(8.5);
+        doc.splitTextToSize('Obs.: ' + opts.obs, 182).forEach(l => { doc.text(l, 14, y); y += 4.5; });
+        doc.setFontSize(9.5);
+    }
+    y += 4;
+    if (opts.assinaturaImg) {
+        try {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+            doc.text('ASSINATURA:', 14, y); y += 3;
+            doc.addImage(opts.assinaturaImg, 'PNG', 14, y, 65, 24);
+            doc.setDrawColor(200); doc.rect(14, y, 65, 24);
+            y += 28;
+        } catch (e) { y += 4; }
+    } else {
+        doc.text('Assinatura: ______________________________', 14, y); y += 8;
+    }
+    return y + 4;
+}
+
+function gerarPdfSugestao() {
+    const s = window.__detAtual;
+    if (!s) return;
+    const doc = _novoDoc();
+    _cab(doc, 'Sugestão de Melhoria do Sistema HUB', 'Documento para análise e aprovação da diretoria');
+    let y = 36;
+    doc.setFontSize(13); doc.setFont('helvetica', 'bold');
+    doc.text(doc.splitTextToSize(s.titulo || '', 182), 14, y);
+    y += 10;
+    y = _linhaCampo(doc, y, 'Chamado nº', s.id);
+    y = _linhaCampo(doc, y, 'Colaborador', s.criado_por);
+    y = _linhaCampo(doc, y, 'Data', fmtData(s.data_criacao));
+    y = _linhaCampo(doc, y, 'Categoria', s.categoria);
+    y = _linhaCampo(doc, y, 'Módulo do HUB', s.modulo);
+    y = _linhaCampo(doc, y, 'Prioridade', PRIO_LABEL[s.prioridade] || s.prioridade);
+    y += 3;
+    y = _bloco(doc, y, 'DESCRIÇÃO DA SUGESTÃO', s.descricao);
+    if (s.problema_atual) y = _bloco(doc, y, 'PROBLEMA ATUAL', s.problema_atual);
+    if (s.beneficio) y = _bloco(doc, y, 'BENEFÍCIO ESPERADO', s.beneficio);
+    y = _imagens(doc, y, (s.anexos || []).map(a => a.base64), 'ANEXOS / PRINTS DO COLABORADOR');
+
+    y += 4;
+    // 🔧 Antes essas duas caixas saíam sempre em branco, mesmo já
+    // aprovado/reprovado. Agora marcam X sozinhas e trazem a assinatura
+    // de verdade (desenhada no link) quando ela existe.
+    y = _blocoAssinatura(doc, y, {
+        titulo: 'APROVAÇÃO DO COORDENADOR DA ÁREA',
+        aprovado: !!s.coord_aprovado_por,
+        reprovado: s.status === 'reprovada' && s.reprovado_etapa === 'coordenador',
+        nome: s.coord_aprovado_por || (s.reprovado_etapa === 'coordenador' ? s.reprovado_por : null),
+        data: fmtData(s.coord_aprovado_em || (s.reprovado_etapa === 'coordenador' ? s.reprovado_em : null)),
+        assinaturaImg: s.coord_assinatura_img,
+        obs: s.coord_observacao
+    });
+    y = _blocoAssinatura(doc, y, {
+        titulo: 'APROVAÇÃO DA DIRETORIA',
+        aprovado: s.status === 'aprovada' || s.status === 'enviada_ti' || s.status === 'concluida',
+        reprovado: s.status === 'reprovada' && s.reprovado_etapa === 'diretor',
+        diretorOptions: ['Fábio', 'Domitila'],
+        diretorMarcado: s.diretor_autorizou || null,
+        nome: s.aprovado_por || (s.reprovado_etapa === 'diretor' ? s.reprovado_por : null),
+        data: fmtData(s.aprovado_em || (s.reprovado_etapa === 'diretor' ? s.reprovado_em : null)),
+        assinaturaImg: s.aprov_assinatura_img,
+        obs: s.observacao_aprovacao
+    });
+
+    doc.setFontSize(7.5); doc.setTextColor(140);
+    doc.text('Gerado pelo Sistema de Chamados — Minha Empresa em ' + new Date().toLocaleString('pt-BR'), 14, 290);
+    doc.save('Sugestao_' + s.id + '.pdf');
+}
+
+function gerarPdfTI() {
+    const s = window.__detAtual;
+    if (!s) return;
+    const doc = _novoDoc();
+    _cab(doc, 'Autorização de Atualização — Setor de T.I', 'Sugestão aprovada pela diretoria — programar implementação');
+    let y = 36;
+    doc.setFontSize(13); doc.setFont('helvetica', 'bold');
+    doc.text(doc.splitTextToSize(s.titulo || '', 182), 14, y);
+    y += 10;
+    y = _linhaCampo(doc, y, 'Chamado nº', s.id);
+    y = _linhaCampo(doc, y, 'Colaborador', s.criado_por);
+    y = _linhaCampo(doc, y, 'Categoria', s.categoria);
+    y = _linhaCampo(doc, y, 'Módulo do HUB', s.modulo);
+    y = _linhaCampo(doc, y, 'Prioridade', PRIO_LABEL[s.prioridade] || s.prioridade);
+    y += 2;
+
+    // caixa de aprovação do coordenador da área (1ª etapa)
+    if (s.coord_aprovado_por) {
+        if (y > 235) { doc.addPage(); y = 20; }
+        doc.setFillColor(219, 234, 254);
+        doc.rect(14, y, 182, 20, 'F');
+        doc.setDrawColor(59, 130, 246); doc.rect(14, y, 182, 20);
+        doc.setTextColor(29, 78, 216); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+        doc.text('APROVADO PELO COORDENADOR DA ÁREA', 18, y + 7);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(30, 58, 138);
+        doc.text('Aprovado por: ' + s.coord_aprovado_por + '   em ' + fmtData(s.coord_aprovado_em), 18, y + 13);
+        y += 26;
+        doc.setTextColor(40, 40, 40);
+        if (s.coord_assinatura_img) {
+            try {
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+                doc.text('ASSINATURA DO(A) COORDENADOR(A):', 14, y); y += 3;
+                doc.addImage(s.coord_assinatura_img, 'PNG', 14, y, 65, 24);
+                doc.setDrawColor(200); doc.rect(14, y, 65, 24);
+                y += 30;
+            } catch (e) {}
+        }
+    }
+
+    // caixa de aprovação da diretoria (2ª etapa)
+    if (y > 240) { doc.addPage(); y = 20; }
+    doc.setFillColor(209, 250, 229);
+    doc.rect(14, y, 182, 26, 'F');
+    doc.setDrawColor(16, 185, 129); doc.rect(14, y, 182, 26);
+    doc.setTextColor(4, 120, 87); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+    doc.text('APROVADO PELA DIRETORIA', 18, y + 7);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(20, 60, 45);
+    doc.text('Aprovado por: ' + (s.aprovado_por || '—') + '   em ' + fmtData(s.aprovado_em), 18, y + 13);
+    doc.text('Diretor que autorizou: ' + (s.diretor_autorizou || '—'), 18, y + 18);
+    doc.text(s.aprov_assinatura_img
+        ? ('Assinado digitalmente via link de aprovacao' + (s.aprov_ip ? ' - IP ' + s.aprov_ip : ''))
+        : (Number(s.aprovacao_sem_print) === 1
+            ? 'Observacao: aprovada por ADMINISTRADOR sem print (autorizacao verbal / confirmacao dupla registrada).'
+            : 'Print da autorizacao anexado neste documento.'), 18, y + 23);
+    y += 32;
+    if (s.aprov_assinatura_img) {
+        try {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(15, 59, 92);
+            doc.text('ASSINATURA DO(A) DIRETOR(A):', 14, y); y += 3;
+            doc.addImage(s.aprov_assinatura_img, 'PNG', 14, y, 70, 26);
+            doc.setDrawColor(200); doc.rect(14, y, 70, 26);
+            y += 32; doc.setTextColor(40, 40, 40);
+        } catch (e) {}
+    }
+    doc.setTextColor(40, 40, 40);
+    if (s.observacao_aprovacao) y = _bloco(doc, y, 'OBSERVAÇÃO DA APROVAÇÃO', s.observacao_aprovacao);
+
+    y = _bloco(doc, y, 'O QUE FOI SOLICITADO', s.descricao);
+    if (s.problema_atual) y = _bloco(doc, y, 'PROBLEMA QUE RESOLVE', s.problema_atual);
+    if (s.beneficio) y = _bloco(doc, y, 'BENEFÍCIO ESPERADO', s.beneficio);
+
+    const provas = [];
+    if (s.autorizacao_img) provas.push(s.autorizacao_img);
+    y = _imagens(doc, y, provas, 'PROVA — PRINT DA AUTORIZAÇÃO DA DIRETORIA');
+    y = _imagens(doc, y, (s.anexos || []).map(a => a.base64), 'ANEXOS / PRINTS DO COLABORADOR');
+
+    doc.setFontSize(7.5); doc.setTextColor(140);
+    doc.text('Gerado pelo Sistema de Chamados — Minha Empresa em ' + new Date().toLocaleString('pt-BR'), 14, 290);
+    doc.save('TI_' + s.id + '.pdf');
+}
+
+// ============================================================
+// POLLING
+// ============================================================
+async function polling() {
+    try {
+        const c = await api('sugestoes/check' + (ultimoHash ? '&ultimo=' + encodeURIComponent(ultimoHash) : ''));
+        if (ultimoHash && c.ultima_atualizacao !== ultimoHash) {
+            const abertoDet = document.getElementById('mDet').classList.contains('open');
+            await carregar();
+            if (abertoDet && detId) abrirDetalhe(detId);
+        }
+        ultimoHash = c.ultima_atualizacao;
+    } catch (e) {}
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.getElementById('busca').addEventListener('input', () => { renderLista(); });
+document.getElementById('userTag').textContent = USUARIO + ' · ' + (ROLE === 'admin' ? 'Administrador' : ROLE === 'coordenador' ? 'Coordenador' : 'Colaborador');
+if ('Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
+
+carregar();
+setInterval(polling, 15000);
+</script>
+</body>
+</html>

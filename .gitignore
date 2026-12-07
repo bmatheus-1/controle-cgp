@@ -1,0 +1,6 @@
+api/config.php
+api/sensio_config.php
+api/gralha_config.php
+tmp_uploads/*
+!tmp_uploads/.htaccess
+*.log

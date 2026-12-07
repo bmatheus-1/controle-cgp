@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 Controle de Terceiros - Minha Empresa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F3B5C;
+            --secondary: #1B4F72;
+            --primary-light: #E8F0F8;   /* antes ficava indefinido */
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --info: #3B82F6;
+            --info-light: #DBEAFE;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            /* superfícies / textos — trocam no modo escuro */
+            --bg-page: #F9FAFB;
+            --surface: #FFFFFF;
+            --surface-2: #F9FAFB;
+            --surface-hoje: #F0F7FF;
+            --border-color: #E5E7EB;
+            --radius-md: 8px;           /* antes ficava indefinido */
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            color-scheme: light;
+        }
+        /* ===== MODO ESCURO ===== inverte a escala de cinzas (usada em
+           quase tudo pra texto/borda) e troca as superfícies. */
+        html[data-theme="dark"] {
+            --primary: #4F93D9;
+            --secondary: #3B6FA0;
+            --primary-light: #1E3A5F;
+            --success-light: rgba(16,185,129,0.16);
+            --warning-light: rgba(245,158,11,0.16);
+            --danger-light: rgba(239,68,68,0.16);
+            --info-light: rgba(59,130,246,0.16);
+            --gray-50: #26344A;
+            --gray-100: #2E3E56;
+            --gray-200: #3A4A63;
+            --gray-300: #475569;
+            --gray-400: #64748B;
+            --gray-500: #94A3B8;
+            --gray-600: #CBD5E1;
+            --gray-700: #E2E8F0;
+            --gray-800: #F1F5F9;
+            --bg-page: #0F172A;
+            --surface: #1E293B;
+            --surface-2: #26344A;
+            --surface-hoje: #1E3A5F;
+            --border-color: #334155;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+            --shadow-md: 0 4px 8px -1px rgba(0,0,0,0.5);
+            --shadow-lg: 0 12px 20px -3px rgba(0,0,0,0.6);
+            color-scheme: dark;
+        }
+        body {
+            background-color: var(--bg-page);
+            font-family: 'Inter', -apple-system, sans-serif;
+            color: var(--gray-800);
+            user-select: none;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            background: var(--surface);
+            padding: 20px 24px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header h1 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header h1 .badge {
+            font-size: 0.65rem;
+            background: var(--primary);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        
+        .btn-padrao {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-padrao:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); filter: brightness(1.05); }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--gray-600);
+            border: 1px solid var(--gray-300);
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover { background: var(--gray-50); color: var(--primary); border-color: var(--primary); }
+        .btn-icon-only { padding: 10px 14px; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .dash-card {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 4px solid transparent;
+        }
+        .dash-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .dash-card .numero { font-size: 2rem; font-weight: 800; color: var(--gray-800); line-height: 1; }
+        .dash-card .label { font-size: 0.7rem; color: var(--gray-500); font-weight: 600; margin-top: 8px; text-transform: uppercase; }
+        .dash-card.total { border-bottom-color: var(--gray-400); }
+        .dash-card.solicitado { border-bottom-color: var(--warning); }
+        .dash-card.producao { border-bottom-color: var(--info); }
+        .dash-card.atrasado { border-bottom-color: var(--danger); }
+        .dash-card.pronto { border-bottom-color: var(--success); }
+
+        .filtros {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            background: var(--surface);
+            padding: 14px 20px;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+            align-items: center;
+        }
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--gray-300);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover { background: var(--gray-50); border-color: var(--primary); color: var(--primary); }
+        .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .mes-navegacao {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 16px;
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+        }
+        .mes-navegacao .mes-titulo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mes-navegacao .mes-titulo .ano {
+            font-weight: 400;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+        .mes-navegacao .nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .mes-navegacao .nav-buttons button {
+            background: var(--gray-100);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--gray-700);
+            transition: all 0.2s;
+        }
+        .mes-navegacao .nav-buttons button:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        .mes-navegacao .hoje-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+        .mes-navegacao .hoje-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.05);
+        }
+        .dica-scroll {
+            font-size: 0.65rem;
+            color: var(--gray-500);
+            background: var(--gray-100);
+            padding: 2px 10px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ===== BANNER DE ATRASADOS ===== */
+        .banner-atrasados {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--danger), #B91C1C);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: var(--radius-xl);
+            margin-bottom: 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-md);
+        }
+        .banner-atrasados.show { display: flex; }
+        .banner-atrasados .banner-num {
+            background: rgba(255,255,255,0.25);
+            padding: 2px 12px;
+            border-radius: 50px;
+            font-weight: 800;
+        }
+        .banner-atrasados button {
+            margin-left: auto;
+            background: #fff;
+            color: var(--danger);
+            border: none;
+            padding: 7px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .banner-atrasados button:hover { transform: translateY(-1px); }
+
+        /* ===== BUSCADOR ===== */
+        .busca-bar {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .busca-bar .busca-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-xl);
+            padding: 10px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .busca-bar .busca-input-wrap i { color: var(--gray-400); }
+        .busca-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--gray-800);
+        }
+        .busca-bar .busca-limpar {
+            background: none; border: none; cursor: pointer;
+            color: var(--gray-400); font-size: 0.9rem; display: none;
+        }
+        .busca-resultados {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0; right: 0;
+            background: var(--surface);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            max-height: 340px;
+            overflow-y: auto;
+            z-index: 60;
+            display: none;
+        }
+        .busca-resultados.show { display: block; }
+        .busca-resultado-item {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--gray-100);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+        .busca-resultado-item:last-child { border-bottom: none; }
+        .busca-resultado-item:hover { background: var(--gray-50); }
+        .busca-resultado-item .r-id { font-weight: 800; color: var(--primary); }
+        .busca-resultado-item .r-cliente { font-weight: 600; color: var(--gray-800); }
+        .busca-resultado-item .r-meta { margin-left: auto; text-align: right; color: var(--gray-500); font-size: 0.7rem; white-space: nowrap; }
+        .busca-resultado-item .r-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .busca-vazio { padding: 16px; text-align: center; color: var(--gray-400); font-size: 0.8rem; }
+
+        /* ===== PAINEL DE PENDÊNCIAS ===== */
+        .painel-pendencias {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .pend-col {
+            background: var(--surface);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-top: 4px solid var(--gray-400);
+        }
+        .pend-col.col-atrasado { border-top-color: var(--danger); }
+        .pend-col.col-semana   { border-top-color: var(--warning); }
+        .pend-col.col-proximos { border-top-color: var(--info); }
+        .pend-col-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .pend-col-header .pend-count {
+            margin-left: auto;
+            background: var(--gray-100);
+            color: var(--gray-700);
+            padding: 1px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+        .pend-col.col-atrasado .pend-count { background: var(--danger-light); color: var(--danger); }
+        .pend-list {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+        .pend-item {
+            background: var(--surface-2);
+            border: 1px solid var(--gray-200);
+            border-left: 3px solid var(--gray-400);
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: transform 0.12s;
+        }
+        .pend-item:hover { transform: translateX(3px); border-color: var(--primary); }
+        .pend-item.s-atrasado    { border-left-color: var(--danger); }
+        .pend-item.s-em_producao { border-left-color: var(--info); }
+        .pend-item.s-solicitado  { border-left-color: var(--gray-400); }
+        .pend-item.s-pronto      { border-left-color: var(--success); }
+        .pend-item .pi-linha1 { display: flex; align-items: center; gap: 6px; }
+        .pend-item .pi-id { font-weight: 800; font-size: 0.75rem; color: var(--primary); }
+        .pend-item .pi-cliente { font-size: 0.75rem; color: var(--gray-800); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pend-item .pi-linha2 { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 0.65rem; color: var(--gray-500); }
+        .pend-item .pi-atraso { background: var(--danger); color: #fff; padding: 0 6px; border-radius: 50px; font-weight: 700; }
+        .pend-item .pi-quando { background: var(--warning-light); color: var(--warning); padding: 0 6px; border-radius: 50px; font-weight: 700; }
+        .pend-vazio { padding: 20px 10px; text-align: center; color: var(--gray-400); font-size: 0.75rem; }
+
+        /* ===== TOGGLE DE VISÃO ===== */
+        .view-toggle {
+            display: inline-flex;
+            background: var(--gray-100);
+            border-radius: 50px;
+            padding: 3px;
+            gap: 2px;
+        }
+        .view-toggle button {
+            border: none;
+            background: transparent;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .view-toggle button.active { background: var(--primary); color: #fff; }
+
+        /* ===== BADGE DE CONTAGEM NAS SETAS DE MÊS ===== */
+        .nav-badge {
+            display: inline-block;
+            min-width: 16px;
+            padding: 0 5px;
+            margin-left: 5px;
+            background: var(--danger);
+            color: #fff;
+            border-radius: 50px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            line-height: 16px;
+            vertical-align: middle;
+        }
+        .nav-badge.zero { display: none; }
+        .nav-badge.só-abertos { background: var(--info); }
+
+        /* ===== VISÃO EM LISTA (AGENDA) ===== */
+        .lista-agenda { display: flex; flex-direction: column; gap: 18px; }
+        .agenda-grupo-titulo {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 0.9rem;
+            color: var(--gray-700);
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--gray-200);
+            margin-bottom: 10px;
+        }
+        .agenda-grupo-titulo .ag-count { background: var(--gray-100); color: var(--gray-600); padding: 1px 10px; border-radius: 50px; font-size: 0.75rem; }
+        .agenda-grupo.g-atrasado .agenda-grupo-titulo { color: var(--danger); border-bottom-color: var(--danger); }
+        .agenda-grupo.g-hoje .agenda-grupo-titulo { color: var(--warning); border-bottom-color: var(--warning); }
+        .agenda-item {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--gray-200);
+            border-left: 5px solid var(--gray-400);
+            border-radius: var(--radius-lg);
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+        .agenda-item:hover { transform: translateX(4px); box-shadow: var(--shadow-md); }
+        .agenda-item.s-atrasado    { border-left-color: var(--danger); }
+        .agenda-item.s-em_producao { border-left-color: var(--info); }
+        .agenda-item.s-solicitado  { border-left-color: var(--gray-400); }
+        .agenda-item.s-pronto      { border-left-color: var(--success); opacity: 0.75; }
+        .agenda-item .ai-data {
+            flex-shrink: 0; text-align: center; width: 58px;
+            border-right: 1px solid var(--gray-200); padding-right: 12px;
+        }
+        .agenda-item .ai-data .ai-dia { font-size: 1.4rem; font-weight: 800; color: var(--gray-800); line-height: 1; }
+        .agenda-item .ai-data .ai-mes { font-size: 0.65rem; text-transform: uppercase; color: var(--gray-500); font-weight: 700; }
+        .agenda-item .ai-info { flex: 1; min-width: 0; }
+        .agenda-item .ai-linha1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .agenda-item .ai-id { font-weight: 800; color: var(--primary); }
+        .agenda-item .ai-cliente { font-weight: 600; color: var(--gray-800); }
+        .agenda-item .ai-terceiro { font-size: 0.7rem; background: var(--gray-100); color: var(--gray-600); padding: 1px 8px; border-radius: 50px; }
+        .agenda-item .ai-linha2 { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 0.7rem; color: var(--gray-500); flex-wrap: wrap; }
+        .agenda-item .ai-badge { padding: 1px 8px; border-radius: 50px; font-weight: 700; font-size: 0.62rem; }
+        .agenda-item .ai-badge.b-atraso { background: var(--danger); color: #fff; }
+        .agenda-item .ai-badge.b-alta { background: var(--danger-light); color: var(--danger); }
+        .agenda-item .ai-actions { flex-shrink: 0; display: flex; gap: 4px; }
+        .agenda-item .ai-actions button { background: none; border: none; cursor: pointer; color: var(--gray-400); padding: 6px; border-radius: 6px; }
+        .agenda-item .ai-actions button:hover { color: var(--primary); background: var(--gray-100); }
+        .agenda-item .ai-actions .btn-delete:hover { color: var(--danger); background: var(--danger-light); }
+        .agenda-vazia { text-align: center; padding: 50px 20px; color: var(--gray-400); }
+
+        @media (max-width: 900px) {
+            .painel-pendencias { grid-template-columns: 1fr; }
+        }
+
+        .calendario {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .cabecalho-dia {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            padding: 6px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cabecalho-dia.domingo { color: var(--danger); }
+
+        .dia-cell {
+            background: var(--surface);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            min-height: 198px;
+            height: 198px;
+            max-height: 198px;
+            padding: 6px 5px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .dia-cell.dia-outro-mes { background: var(--gray-50); opacity: 0.4; }
+        .dia-cell.dia-hoje { border: 2px solid var(--primary); background: var(--surface-hoje); }
+        .dia-cell.dia-hoje .dia-numero { color: var(--primary); }
+        .dia-cell.domingo { background: var(--gray-50); opacity: 0.6; cursor: not-allowed; }
+        .dia-cell.domingo .dia-vazio-msg { display: none; }
+        .dia-cell.domingo .btn-add-card { display: none; }
+        .dia-cell.drag-over { background: var(--info-light); border: 2px dashed var(--info); }
+        
+        .dia-numero {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--gray-100);
+            padding-bottom: 3px;
+            flex-shrink: 0;
+        }
+        .dia-numero .dia-count {
+            font-size: 0.55rem;
+            background: var(--gray-200);
+            color: var(--gray-700);
+            padding: 1px 6px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        .dia-hoje-badge {
+            font-size: 0.45rem;
+            background: var(--primary);
+            color: #fff;
+            padding: 1px 5px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        .dia-domingo-badge {
+            font-size: 0.45rem;
+            background: var(--danger);
+            color: #fff;
+            padding: 1px 5px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .dia-eventos {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 2px;
+            margin-top: 3px;
+        }
+        .dia-eventos::-webkit-scrollbar { width: 4px; }
+        .dia-eventos::-webkit-scrollbar-thumb { background: var(--gray-400); border-radius: 10px; }
+
+        .btn-add-card {
+            flex-shrink: 0;
+            padding: 3px 6px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-light);
+            border: 1px dashed var(--primary);
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            max-height: 22px;
+        }
+        .btn-add-card:hover {
+            background: var(--primary);
+            color: #fff;
+            border: 1px solid var(--primary);
+        }
+
+        .evento-card {
+            flex-shrink: 0;
+            padding: 5px 7px;
+            font-size: 0.68rem;
+            cursor: grab;
+            border-radius: 5px;
+            border-left: 5px solid var(--gray-400);
+            background: var(--surface-2);
+            border: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 34px;
+            max-height: 40px;
+            overflow: hidden;
+            transition: all 0.15s;
+            position: relative;
+        }
+        .evento-atraso-chip {
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.52rem;
+            font-weight: 800;
+            padding: 0 5px;
+            border-radius: 50px;
+            flex-shrink: 0;
+        }
+        .evento-card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: var(--shadow-md); 
+            border-color: var(--primary); 
+            z-index: 2; 
+        }
+        .evento-card:active { cursor: grabbing; }
+
+        .evento-card.status-solicitado { 
+            border-left-color: var(--gray-400); 
+            background: var(--gray-50);
+        }
+        .evento-card.status-em_producao { 
+            border-left-color: var(--info); 
+            background: var(--info-light);
+        }
+        .evento-card.status-atrasado { 
+            border-left-color: var(--danger); 
+            background: var(--danger-light);
+        }
+        .evento-card.status-pronto { 
+            border-left-color: var(--success); 
+            background: var(--success-light);
+        }
+
+        .evento-card.prioridade-alta {
+            animation: pulse-alta 2s ease-in-out infinite;
+        }
+        @keyframes pulse-alta {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
+        }
+
+        .evento-card .evento-top {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            min-width: 0;
+        }
+        .evento-card .evento-id {
+            font-weight: 700;
+            font-size: 0.6rem;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        .evento-card .evento-cliente {
+            font-weight: 500;
+            font-size: 0.6rem;
+            color: var(--gray-700);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 60px;
+        }
+        .evento-card .evento-terceiro {
+            font-size: 0.55rem;
+            color: var(--gray-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 50px;
+        }
+        .evento-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+        .evento-status-dot.solicitado { background: var(--gray-400); }
+        .evento-status-dot.em_producao { background: var(--info); }
+        .evento-status-dot.atrasado { background: var(--danger); }
+        .evento-status-dot.pronto { background: var(--success); }
+
+        .evento-card .evento-actions {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .evento-card .evento-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray-400);
+            font-size: 0.55rem;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: 0.2s;
+        }
+        .evento-card .evento-actions button:hover { color: var(--primary); background: var(--gray-100); }
+        .evento-card .evento-actions .btn-delete:hover { color: var(--danger); background: var(--danger-light); }
+
+        .dia-vazio-msg {
+            font-size: 0.6rem;
+            color: var(--gray-400);
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 4px;
+            border: 1px dashed var(--gray-300);
+            border-radius: 4px;
+            margin-top: auto;
+            transition: all 0.2s;
+        }
+        .dia-vazio-msg:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-light); }
+
+        .ver-mais-card {
+            flex-shrink: 0;
+            padding: 2px 5px;
+            font-size: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-light);
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px dashed var(--primary);
+            transition: 0.2s;
+            max-height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .ver-mais-card:hover { background: var(--primary); color: #fff; }
+
+        .status-info {
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 50px;
+            background: var(--gray-200);
+            color: var(--gray-700);
+            display: inline-block;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .status-info.success { background: var(--success-light); color: var(--success); }
+        .status-info.error { background: var(--danger-light); color: var(--danger); }
+        .status-info.loading { background: var(--warning-light); color: var(--warning); }
+
+        /* MODAIS - NÃO FECHA AO CLICAR FORA */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 650px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s ease;
+            pointer-events: auto;
+        }
+        .modal-overlay {
+            pointer-events: none;
+        }
+        .modal-overlay .modal {
+            pointer-events: auto;
+        }
+        @keyframes modalSlideIn {
+            from { transform: translateY(30px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .modal-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        }
+        .modal-header h2 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-lg);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.2s;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+        .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+        .modal-footer {
+            padding: 16px 24px;
+            background: var(--gray-50);
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+        }
+
+        .btn-cancel {
+            background: var(--surface);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-cancel:hover { background: var(--gray-50); }
+        .btn-submit {
+            background: linear-gradient(135deg, var(--success), #1E8449);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-danger-action {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-danger-action:hover { background: #DC2626; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--gray-600); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .form-group label .required { color: var(--danger); }
+        .form-control, .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-lg);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: var(--surface);
+            font-family: inherit;
+            color: var(--gray-800);
+        }
+        .form-control:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15,59,92,0.1);
+        }
+        .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .form-row .form-group { flex: 1; min-width: 150px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+        .info-item {
+            padding: 8px 12px;
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid var(--primary);
+        }
+        .info-item .label { font-size: 0.65rem; text-transform: uppercase; color: var(--gray-500); font-weight: 600; }
+        .info-item .value { font-size: 0.85rem; font-weight: 600; color: var(--gray-800); }
+
+        .servico-detalhes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+        /* 🔔 Container fixo: os toasts EMPILHAM aqui (novo embaixo, empurra os
+           antigos pra cima) em vez de cada um ficar preso na mesma coordenada
+           e um cobrir o outro. */
+        #toastContainer {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .toast {
+            position: relative;
+            background: #1F2937;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dica {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            color: var(--gray-800);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+        .dica kbd {
+            background: var(--surface);
+            border: 1px solid var(--gray-300);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 0.7rem;
+            font-family: inherit;
+            color: var(--gray-700);
+        }
+
+        /* FEED */
+        .feed-container { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--gray-200); }
+        .feed-title { font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .feed-messages { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding-right: 5px; }
+        .feed-message { background: var(--gray-50); border-radius: var(--radius-lg); padding: 10px 12px; border-left: 3px solid var(--gray-400); }
+        .feed-message-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .feed-message-author { font-size: 0.7rem; font-weight: 700; color: var(--primary); }
+        .feed-message-date { font-size: 0.6rem; color: var(--gray-500); }
+        .feed-message-text { font-size: 0.75rem; color: var(--gray-700); line-height: 1.3; white-space: pre-wrap; }
+        .nova-mensagem-area textarea { width: 100%; padding: 10px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); font-size: 0.8rem; font-family: inherit; resize: vertical; min-height: 50px; }
+        .btn-publicar { margin-top: 8px; width: 100%; background: linear-gradient(135deg, var(--warning), #D35400); color: #fff; border: none; padding: 8px; border-radius: var(--radius-md); font-weight: 700; cursor: pointer; transition: 0.2s; }
+
+        /* MODAL LISTA STATUS */
+        .modal-lista-status .modal {
+            max-width: 800px;
+        }
+        .lista-status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--surface);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            border-left: 4px solid var(--gray-400);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lista-status-item:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+        .lista-status-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+        .lista-status-item .info .titulo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .lista-status-item .info .titulo .id {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--primary);
+        }
+        .lista-status-item .info .titulo .cliente {
+            font-size: 0.8rem;
+            color: var(--gray-700);
+        }
+        .lista-status-item .info .titulo .terceiro {
+            font-size: 0.65rem;
+            background: var(--gray-100);
+            padding: 2px 8px;
+            border-radius: 50px;
+            color: var(--gray-600);
+        }
+        .lista-status-item .info .titulo .status-badge {
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+        }
+        .lista-status-item .info .detalhes {
+            display: flex;
+            gap: 12px;
+            font-size: 0.65rem;
+            color: var(--gray-500);
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .lista-status-item .actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+        .lista-status-item .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray-400);
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        .lista-status-item .actions button:hover {
+            color: var(--primary);
+            background: var(--gray-100);
+        }
+        .lista-status-item .actions .btn-delete:hover {
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        @media (max-width: 768px) {
+            .form-row-3 { grid-template-columns: 1fr; }
+            .calendario { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+            .dia-cell { min-height: 120px; height: 120px; max-height: 120px; padding: 4px; }
+            .dia-numero { font-size: 0.7rem; }
+            .evento-card { font-size: 0.5rem; min-height: 20px; max-height: 24px; padding: 2px 4px; }
+            .evento-card .evento-cliente { max-width: 30px; }
+            .evento-card .evento-terceiro { display: none; }
+            .mes-navegacao .mes-titulo { font-size: 0.9rem; }
+            .header h1 { font-size: 1rem; }
+            .dica-scroll { display: none; }
+            .modal-lista-status .modal { max-width: 100%; }
+            .lista-status-item { flex-wrap: wrap; }
+            .lista-status-item .info .titulo { font-size: 0.75rem; }
+            .lista-status-item .info .detalhes { font-size: 0.55rem; gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>
+            <i class="fas fa-handshake"></i>
+            Controle de Terceiros
+            <span class="badge">Minha Empresa</span>
+        </h1>
+        <div class="header-actions">
+            <button class="btn-padrao" onclick="abrirModalAdicionar()"><i class="fas fa-plus"></i> Novo Serviço</button>
+            <button class="btn-outline" onclick="abrirGerenciarTerceiros()"><i class="fas fa-building"></i> Terceiros</button>
+            <button class="btn-outline btn-icon-only" id="btnTema" onclick="alternarTema()" title="Alternar tema claro/escuro"><i class="fas fa-moon"></i></button>
+        </div>
+    </div>
+
+    <!-- BANNER DE ATRASADOS (sempre visível quando há atraso, em qualquer mês) -->
+    <div class="banner-atrasados" id="bannerAtrasados">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span><span class="banner-num" id="bannerAtrasadosNum">0</span> serviço(s) atrasado(s) — de qualquer data</span>
+        <button onclick="setView('lista'); setTimeout(()=>{var g=document.querySelector('.agenda-grupo.g-atrasado'); if(g) g.scrollIntoView({behavior:'smooth',block:'start'});}, 100);">Ver atrasados</button>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="busca-bar">
+        <div class="busca-input-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="buscaInput" placeholder="Buscar por nº do pedido ou nome do cliente..." autocomplete="off">
+            <button class="busca-limpar" id="buscaLimpar" title="Limpar"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="busca-resultados" id="buscaResultados"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard">
+        <div class="dash-card total" onclick="abrirListaPorStatus('TODOS')">
+            <div class="numero" id="totalServicos">0</div>
+            <div class="label">Total</div>
+        </div>
+        <div class="dash-card solicitado" onclick="abrirListaPorStatus('SOLICITADO')">
+            <div class="numero" id="totalSolicitado">0</div>
+            <div class="label">Solicitados</div>
+        </div>
+        <div class="dash-card producao" onclick="abrirListaPorStatus('EM_PRODUCAO')">
+            <div class="numero" id="totalProducao">0</div>
+            <div class="label">Em Produção</div>
+        </div>
+        <div class="dash-card atrasado" onclick="abrirListaPorStatus('ATRASADO')">
+            <div class="numero" id="totalAtrasado">0</div>
+            <div class="label">Atrasados</div>
+        </div>
+        <div class="dash-card pronto" onclick="abrirListaPorStatus('PRONTO')">
+            <div class="numero" id="totalPronto">0</div>
+            <div class="label">Prontos</div>
+        </div>
+    </div>
+
+    <!-- PAINEL DE PENDÊNCIAS (independente do mês em tela) -->
+    <div class="painel-pendencias">
+        <div class="pend-col col-atrasado">
+            <div class="pend-col-header"><i class="fas fa-fire"></i> Atrasados <span class="pend-count" id="pendCountAtrasado">0</span></div>
+            <div class="pend-list" id="pendListaAtrasado"></div>
+        </div>
+        <div class="pend-col col-semana">
+            <div class="pend-col-header"><i class="fas fa-calendar-week"></i> Hoje / Esta semana <span class="pend-count" id="pendCountSemana">0</span></div>
+            <div class="pend-list" id="pendListaSemana"></div>
+        </div>
+        <div class="pend-col col-proximos">
+            <div class="pend-col-header"><i class="fas fa-forward"></i> Próximos 30 dias <span class="pend-count" id="pendCountProximos">0</span></div>
+            <div class="pend-list" id="pendListaProximos"></div>
+        </div>
+    </div>
+
+    <div class="filtros" id="filtroTerceiros">
+        <span style="font-weight:600;font-size:0.8rem;color:var(--gray-500);">Terceiro:</span>
+        <button class="filter-btn active" data-terceiro="TODOS" onclick="filtrarTerceiro('TODOS')">TODOS</button>
+        <div id="filtroButtons" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="mes-navegacao">
+        <div class="mes-titulo">
+            <span id="mesNome">JULHO</span>
+            <span class="ano" id="mesAno">2026</span>
+            <span class="dica-scroll" id="dicaScroll"><i class="fas fa-mouse-pointer"></i> SHIFT + Scroll</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="view-toggle" id="viewToggle">
+                <button data-view="calendario" class="active" onclick="setView('calendario')"><i class="fas fa-calendar-days"></i> Calendário</button>
+                <button data-view="lista" onclick="setView('lista')"><i class="fas fa-list-ul"></i> Lista</button>
+            </div>
+            <button class="hoje-btn" onclick="irParaHoje()"><i class="fas fa-calendar-day"></i> Hoje</button>
+            <div class="nav-buttons" id="navButtons">
+                <button onclick="mesAnterior()"><i class="fas fa-chevron-left"></i><span class="nav-badge zero" id="navBadgeAnterior">0</span></button>
+                <button onclick="proximoMes()"><span class="nav-badge zero" id="navBadgeProximo">0</span><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dica" id="dicaBox">
+        💡 <strong>Calendário:</strong> <kbd>SHIFT</kbd> + Scroll troca o mês. O card fica na <strong>DATA PREVISTA</strong>.
+        🔴 atrasado · 🔵 em produção · ⚪ solicitado · 🟢 pronto ·
+        <span style="display:inline-block;animation:pulse-alta 2s ease-in-out infinite;color:var(--danger);font-weight:700;">🔴 PRIORIDADE ALTA</span> pisca.
+        Use a <strong>Lista</strong> pra ver tudo em ordem, mesmo de outros meses.
+    </div>
+
+    <div id="statusMsg" class="status-info loading">🔄 Carregando...</div>
+    <div id="calendarioContainer" style="text-align:center;padding:40px;color:var(--gray-500);">⏳ Carregando...</div>
+    <div id="listaAgendaContainer" style="display:none;"></div>
+</div>
+
+<!-- MODAL ADICIONAR -->
+<div class="modal-overlay" id="modalAdicionar">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fas fa-plus-circle"></i> Novo Serviço</h2>
+            <button class="modal-close" onclick="fecharModal('modalAdicionar')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="formAdicionar" onsubmit="salvarServico(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data <span class="required">*</span></label>
+                        <input type="date" id="addData" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Terceiro <span class="required">*</span></label>
+                        <select id="addTerceiro" class="form-control" required onchange="preencherDataPrevista()">
+                            <option value="">-- Selecione --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data Prevista <span class="required">*</span></label>
+                        <input type="date" id="addDataPrevista" required>
+                        <div style="font-size:0.6rem;color:var(--gray-500);margin-top:4px;">📌 O card vai aparecer NESTA DATA no calendário.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="addStatus" class="form-control">
+                            <option value="SOLICITADO">📋 Solicitado</option>
+                            <option value="EM_PRODUCAO">⚙️ Em Produção</option>
+                            <option value="ATRASADO">⚠️ Atrasado</option>
+                            <option value="PRONTO">✅ Pronto</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nº Pedido</label>
+                        <input type="text" id="addIdPedido" placeholder="Ex: 20913">
+                    </div>
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <input type="text" id="addCliente" placeholder="Ex: CLIENTE A">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Prioridade</label>
+                        <select id="addPrioridade" class="form-control">
+                            <option value="BAIXA">🟢 Baixa</option>
+                            <option value="MEDIA" selected>🟡 Média</option>
+                            <option value="ALTA">🔴 Alta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Alarme</label>
+                        <input type="datetime-local" id="addAlarme">
+                    </div>
+                    <div class="form-group">
+                        <label>Tags</label>
+                        <input type="text" id="addTags" placeholder="Ex: urgente">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea id="addDescricao" rows="2" placeholder="Detalhes do serviço..."></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="fecharModal('modalAdicionar')">Cancelar</button>
+            <button class="btn-submit" id="btnSubmitAdicionar"><i class="fas fa-save"></i> Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modalEditar">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fas fa-edit"></i> Editar Serviço</h2>
+            <button class="modal-close" onclick="fecharModal('modalEditar')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="formEditar" onsubmit="salvarEdicao(event)">
+                <input type="hidden" id="editId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data <span class="required">*</span></label>
+                        <input type="date" id="editData" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Terceiro <span class="required">*</span></label>
+                        <select id="editTerceiro" class="form-control" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data Prevista <span class="required">*</span></label>
+                        <input type="date" id="editDataPrevista" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStatus" class="form-control">
+                            <option value="SOLICITADO">📋 Solicitado</option>
+                            <option value="EM_PRODUCAO">⚙️ Em Produção</option>
+                            <option value="ATRASADO">⚠️ Atrasado</option>
+                            <option value="PRONTO">✅ Pronto</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nº Pedido</label>
+                        <input type="text" id="editIdPedido">
+                    </div>
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <input type="text" id="editCliente">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Prioridade</label>
+                        <select id="editPrioridade" class="form-control">
+                            <option value="BAIXA">🟢 Baixa</option>
+                            <option value="MEDIA">🟡 Média</option>
+                            <option value="ALTA">🔴 Alta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Alarme</label>
+                        <input type="datetime-local" id="editAlarme">
+                    </div>
+                    <div class="form-group">
+                        <label>Tags</label>
+                        <input type="text" id="editTags">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea id="editDescricao" rows="2"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="fecharModal('modalEditar')">Cancelar</button>
+            <button class="btn-submit" id="btnSubmitEditar"><i class="fas fa-save"></i> Atualizar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETALHES DO DIA -->
+<div class="modal-overlay" id="modalDetalhes">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="detalhesTitulo"><i class="fas fa-calendar-day"></i> Detalhes</h2>
+            <button class="modal-close" onclick="fecharModal('modalDetalhes')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="detalhesBody"></div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="fecharModal('modalDetalhes')">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RESUMO DO SERVIÇO -->
+<div class="modal-overlay" id="modalResumo">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="resumoTitulo"><i class="fas fa-clipboard-list"></i> Resumo do Serviço</h2>
+            <button class="modal-close" onclick="fecharModal('modalResumo')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="resumoBody"></div>
+        <div class="modal-footer" style="justify-content:space-between;">
+            <div>
+                <button class="btn-outline" onclick="transferirParaTarefa()"><i class="fas fa-exchange-alt"></i> Tarefas</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn-danger-action" onclick="excluirServicoDoResumo()"><i class="fas fa-trash"></i> Excluir</button>
+                <button class="btn-submit" onclick="editarDoResumo()"><i class="fas fa-edit"></i> Editar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL LISTA POR STATUS -->
+<div class="modal-overlay modal-lista-status" id="modalListaStatus">
+    <div class="modal">
+        <div class="modal-header" id="listaStatusHeader">
+            <h2 id="listaStatusTitulo"><i class="fas fa-list"></i> Lista de Serviços</h2>
+            <button class="modal-close" onclick="fecharModal('modalListaStatus')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" style="padding:16px;">
+            <div id="listaStatusContainer"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="fecharModal('modalListaStatus')">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TERCEIROS -->
+<div class="modal-overlay" id="modalTerceiros">
+    <div class="modal" style="max-width:500px;">
+        <div class="modal-header">
+            <h2><i class="fas fa-building"></i> Gerenciar Terceiros</h2>
+            <button class="modal-close" onclick="fecharModal('modalTerceiros')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row" style="margin-bottom:16px;">
+                <div class="form-group" style="flex:2;">
+                    <input type="text" id="novoTerceiroInput" placeholder="Nome do terceiro" class="form-control">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <input type="number" id="novoTerceiroPrazo" placeholder="Prazo (dias)" value="30" class="form-control">
+                </div>
+                <div class="form-group" style="flex:0 0 auto;">
+                    <button onclick="adicionarTerceiro()" class="btn-submit" style="height:100%;"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            <div id="listaTerceirosContainer" style="max-height:300px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-lg);"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="fecharModal('modalTerceiros')">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO (substitui o confirm() do navegador) -->
+<div class="modal-overlay" id="modalConfirmar">
+    <div class="modal" style="max-width:440px;">
+        <div class="modal-header" id="confirmarHeader">
+            <h2 id="confirmarTitulo"><i class="fas fa-circle-question"></i> Confirmar</h2>
+        </div>
+        <div class="modal-body">
+            <p id="confirmarMensagem" style="font-size:0.95rem;line-height:1.5;color:var(--gray-700);"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" id="confirmarBtnCancelar">Cancelar</button>
+            <button class="btn-submit" id="confirmarBtnOk">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TRANSFERIR PARA TAREFAS (substitui o prompt() do navegador) -->
+<div class="modal-overlay" id="modalTransferir">
+    <div class="modal" style="max-width:460px;">
+        <div class="modal-header">
+            <h2><i class="fas fa-exchange-alt"></i> Transferir para Tarefas</h2>
+            <button class="modal-close" onclick="fecharModal('modalTransferir')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="transferirResumoInfo" style="padding:10px 12px;background:var(--gray-50);border-radius:var(--radius-lg);border-left:4px solid var(--primary);margin-bottom:14px;font-size:0.85rem;color:var(--gray-700);"></div>
+            <div class="form-group">
+                <label>Usuário de destino <span class="required">*</span></label>
+                <input type="text" id="transferirDestino" class="form-control" placeholder="Ex: ADMIN, USUARIO3..." autocomplete="off">
+                <div style="font-size:0.65rem;color:var(--gray-500);margin-top:4px;">O serviço vira uma tarefa no quadro desse usuário e é removido daqui.</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="fecharModal('modalTransferir')">Cancelar</button>
+            <button class="btn-submit" id="btnConfirmarTransferencia"><i class="fas fa-exchange-alt"></i> Transferir</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toastContainer"></div>
+
+<script>
+// ============================================================
+// 🐞 DEBUG LOG
+// ============================================================
+const DEBUG = true;
+function debugLog(msg, tipo = 'info') {
+    if (!DEBUG) return;
+    const emojis = { info: 'ℹ️', success: '✅', error: '❌', warning: '⚠️' };
+    console.log(`[${emojis[tipo] || '📌'}] ${msg}`);
+}
+
+// ============================================================
+// CONFIGURAÇÃO
+// ============================================================
+const API_URL = 'api/api_proxy.php';
+const STATUS_LABELS = {
+    'SOLICITADO': 'Solicitado',
+    'EM_PRODUCAO': 'Em Produção',
+    'ATRASADO': 'Atrasado',
+    'PRONTO': 'Pronto'
+};
+
+let dadosServicos = {};
+let listaTerceiros = [];
+let terceiroFiltro = 'TODOS';
+let statusFiltro = 'TODOS';
+let usuarioAtual = sessionStorage.getItem('USUARIO_ATUAL') || 'SISTEMA';
+let servicoResumoAtual = null;
+let dataResumoAtual = null;
+
+let anoAtual = new Date().getFullYear();
+let mesAtual = new Date().getMonth();
+const meses = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+
+// POLLING INTELIGENTE
+let ultimoHash = null;
+
+// ============================================================
+// TEMA CLARO / ESCURO
+// ============================================================
+function aplicarTema(tema) {
+    const t = tema === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    const icone = document.querySelector('#btnTema i');
+    if (icone) icone.className = t === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    try { localStorage.setItem('theme', t); } catch (e) {}
+}
+function alternarTema() {
+    const atual = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    aplicarTema(atual === 'dark' ? 'light' : 'dark');
+}
+// aplica cedo (antes do DOMContentLoaded) pra não "piscar" branco
+(function () {
+    let salvo = 'light';
+    try { salvo = localStorage.getItem('theme') || 'light'; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', salvo === 'dark' ? 'dark' : 'light');
+})();
+// quando roda dentro do sistema (index.html), o pai manda o tema por postMessage
+window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'setTheme') aplicarTema(e.data.theme);
+});
+
+// ============================================================
+// FUNÇÃO PARA VERIFICAR SE É DOMINGO
+// ============================================================
+function ehDomingo(dataStr) {
+    if (!dataStr) return false;
+    const partes = dataStr.split('-');
+    if (partes.length !== 3) return false;
+    const ano = parseInt(partes[0]);
+    const mes = parseInt(partes[1]) - 1;
+    const dia = parseInt(partes[2]);
+    const dataObj = new Date(ano, mes, dia);
+    return dataObj.getDay() === 0;
+}
+
+// ============================================================
+// FUNÇÃO PARA AJUSTAR DATA QUE CAIU NO DOMINGO
+// ============================================================
+function ajustarDomingo(dataStr) {
+    if (!dataStr) return dataStr;
+    if (!ehDomingo(dataStr)) return dataStr;
+    
+    const partes = dataStr.split('-');
+    const ano = parseInt(partes[0]);
+    const mes = parseInt(partes[1]) - 1;
+    const dia = parseInt(partes[2]);
+    const dataObj = new Date(ano, mes, dia);
+    
+    // Avança para o próximo dia (segunda-feira)
+    dataObj.setDate(dataObj.getDate() + 1);
+    
+    const novoAno = dataObj.getFullYear();
+    const novoMes = String(dataObj.getMonth() + 1).padStart(2, '0');
+    const novoDia = String(dataObj.getDate()).padStart(2, '0');
+    const novaData = `${novoAno}-${novoMes}-${novoDia}`;
+    
+    return novaData;
+}
+
+// ============================================================
+// UTILITÁRIOS
+// ============================================================
+function mostrarToast(msg, tipo = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    const cores = {
+        success: '#10B981',
+        error: '#EF4444',
+        warning: '#F59E0B',
+        info: '#0F3B5C'
+    };
+    const icons = {
+        success: 'fa-check-circle',
+        error: 'fa-exclamation-circle',
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle'
+    };
+    toast.innerHTML = `<i class="fas ${icons[tipo]}" style="color:${cores[tipo]}"></i> ${msg}`;
+    toast.style.borderLeft = `4px solid ${cores[tipo]}`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>'"]/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[m]);
+}
+
+function formatarData(data) {
+    if (!data) return 'N/A';
+    const partes = data.split('-');
+    if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+    return data;
+}
+
+function formatarDataHora(data) {
+    if (!data) return 'N/A';
+    const d = new Date(data);
+    if (!isNaN(d.getTime())) {
+        return d.toLocaleString('pt-BR');
+    }
+    return data;
+}
+
+function fecharModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function abrirModal(id) {
+    document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// CONFIRMAÇÃO PROFISSIONAL (substitui window.confirm)
+// Uso: if (await confirmar({ ... })) { ... }
+// ============================================================
+let _confirmarResolve = null;
+function confirmar(opts) {
+    opts = opts || {};
+    return new Promise(resolve => {
+        _confirmarResolve = resolve;
+        document.getElementById('confirmarTitulo').innerHTML =
+            `<i class="fas ${opts.icone || 'fa-circle-question'}"></i> ${opts.titulo || 'Confirmar'}`;
+        document.getElementById('confirmarMensagem').textContent = opts.mensagem || 'Tem certeza?';
+        const btnOk = document.getElementById('confirmarBtnOk');
+        btnOk.innerHTML = opts.textoOk || 'Confirmar';
+        btnOk.className = opts.perigo ? 'btn-danger-action' : 'btn-submit';
+        document.getElementById('confirmarBtnCancelar').textContent = opts.textoCancelar || 'Cancelar';
+        document.getElementById('confirmarHeader').style.background = opts.perigo
+            ? 'linear-gradient(135deg, var(--danger), #B91C1C)'
+            : 'linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%)';
+        abrirModal('modalConfirmar');
+        setTimeout(() => btnOk.focus(), 50);
+    });
+}
+function _resolverConfirmar(resultado) {
+    fecharModal('modalConfirmar');
+    if (_confirmarResolve) { _confirmarResolve(resultado); _confirmarResolve = null; }
+}
+document.getElementById('confirmarBtnOk').addEventListener('click', () => _resolverConfirmar(true));
+document.getElementById('confirmarBtnCancelar').addEventListener('click', () => _resolverConfirmar(false));
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('modalConfirmar').classList.contains('active')) {
+        _resolverConfirmar(false);
+    }
+});
+
+async function apiFetch(endpoint, options = {}) {
+    try {
+        const url = API_URL + '?route=' + endpoint;
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        };
+        const config = { ...options, headers };
+        const response = await fetch(url, config);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return await response.json();
+    } catch (e) {
+        console.error('API Error:', e);
+        throw e;
+    }
+}
+
+// ============================================================
+// AUTENTICAÇÃO
+// ============================================================
+function verificarLogin() {
+    const logado = sessionStorage.getItem('USUARIO_LOGADO');
+    const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+    if (!logado || logado !== 'true' || !usuario) {
+        window.location.href = 'login.html';
+        return false;
+    }
+    usuarioAtual = usuario;
+    return true;
+}
+
+// ============================================================
+// CARREGAR DADOS COM POLLING INTELIGENTE
+// ============================================================
+async function carregarDados() {
+    debugLog('📊 carregarDados() iniciado', 'info');
+    document.getElementById('statusMsg').className = 'status-info loading';
+    document.getElementById('statusMsg').innerHTML = '🔄 Carregando...';
+    
+    try {
+        const servicos = await apiFetch('terceiros&arquivado=0');
+        debugLog(`📦 ${servicos?.length || 0} serviços recebidos`, 'info');
+        
+        let hashAtual = '';
+        if (servicos && servicos.length > 0) {
+            const sorted = [...servicos].sort((a, b) => {
+                const dataA = new Date(a.updated_at || a.created_at || 0);
+                const dataB = new Date(b.updated_at || b.created_at || 0);
+                return dataB - dataA;
+            });
+            const ultimo = sorted[0];
+            if (ultimo) {
+                hashAtual = `${ultimo.id}-${ultimo.updated_at || ultimo.created_at || Date.now()}`;
+            }
+        }
+        
+        if (hashAtual === ultimoHash && ultimoHash !== null) {
+            debugLog('⏭️ Nenhuma mudança detectada, pulando renderização', 'info');
+            document.getElementById('statusMsg').className = 'status-info success';
+            document.getElementById('statusMsg').innerHTML = '✅ Atualizado';
+            verificarAlarmes();
+            return;
+        }
+        ultimoHash = hashAtual;
+        debugLog(`🔄 Mudança detectada! Novo hash: ${hashAtual}`, 'success');
+        
+        const terceiros = await apiFetch('lista_terceiros');
+        listaTerceiros = terceiros || [];
+        debugLog(`📦 ${listaTerceiros.length} terceiros`, 'info');
+        
+        dadosServicos = {};
+        if (servicos && servicos.length > 0) {
+            servicos.forEach(item => {
+                let data = item.data_prevista || item.data_solicitacao || new Date().toISOString().split('T')[0];
+                if (!data || data === '0000-00-00' || data === 'null') {
+                    data = new Date().toISOString().split('T')[0];
+                }
+                if (data.includes(' ')) data = data.split(' ')[0];
+                if (data.includes('T')) data = data.split('T')[0];
+                
+                let statusFinal = item.status || 'SOLICITADO';
+                if (statusFinal !== 'PRONTO' && statusFinal !== 'ATRASADO') {
+                    // data em horário LOCAL — evita marcar como atrasado no
+                    // próprio dia do vencimento (bug de fuso UTC-3)
+                    const p = data.split('-').map(Number);
+                    const dataPrev = (p.length === 3) ? new Date(p[0], p[1] - 1, p[2]) : null;
+                    if (dataPrev && !isNaN(dataPrev.getTime())) {
+                        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+                        dataPrev.setHours(0, 0, 0, 0);
+                        if (dataPrev < hoje) statusFinal = 'ATRASADO';
+                    }
+                }
+                
+                if (!dadosServicos[data]) dadosServicos[data] = [];
+                dadosServicos[data].push({ ...item, status: statusFinal });
+            });
+        }
+        
+        debugLog(`📊 ${Object.keys(dadosServicos).length} dias com serviços`, 'info');
+        
+        document.getElementById('statusMsg').className = 'status-info success';
+        document.getElementById('statusMsg').innerHTML = '✅ Dados carregados';
+        
+        popularSelectTerceiros();
+        atualizarFiltrosTerceiros();
+        atualizarDashboard();
+        if (viewAtual === 'lista') { renderListaAgenda(); } else { gerarCalendario(); }
+        atualizarPaineis();
+        verificarAlarmes();
+
+    } catch (e) {
+        debugLog(`❌ Erro: ${e.message}`, 'error');
+        document.getElementById('statusMsg').className = 'status-info error';
+        document.getElementById('statusMsg').innerHTML = '❌ Erro ao carregar';
+    }
+}
+
+// ============================================================
+// POPULAR SELECTS
+// ============================================================
+function popularSelectTerceiros() {
+    ['addTerceiro', 'editTerceiro'].forEach(id => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        select.innerHTML = '<option value="">-- Selecione --</option>';
+        listaTerceiros.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t.nome;
+            opt.textContent = `${t.nome} (${t.prazo_padrao || 30} dias)`;
+            select.appendChild(opt);
+        });
+    });
+}
+
+function getPrazoTerceiro(nome) {
+    const t = listaTerceiros.find(x => x.nome === nome);
+    return t ? parseInt(t.prazo_padrao) || 30 : 30;
+}
+
+// ============================================================
+// PREENCHER DATA PREVISTA - COM AJUSTE DE DOMINGO
+// ============================================================
+function preencherDataPrevista() {
+    const terceiro = document.getElementById('addTerceiro').value;
+    const data = document.getElementById('addData').value;
+    if (terceiro && data) {
+        // constrói a data em horário LOCAL (new Date('YYYY-MM-DD') é UTC e
+        // no Brasil, UTC-3, escorregava 1 dia pra trás)
+        const [ay, am, ad] = data.split('-').map(Number);
+        const d = new Date(ay, am - 1, ad);
+        d.setDate(d.getDate() + getPrazoTerceiro(terceiro));
+        let dataPrevista = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        // 🔥 VERIFICA SE É DOMINGO E AJUSTA
+        if (ehDomingo(dataPrevista)) {
+            dataPrevista = ajustarDomingo(dataPrevista);
+            mostrarToast('📅 Data prevista caiu no domingo, ajustada para ' + formatarData(dataPrevista), 'warning');
+        }
+        
+        document.getElementById('addDataPrevista').value = dataPrevista;
+    }
+}
+
+// ============================================================
+// FILTROS
+// ============================================================
+function atualizarFiltrosTerceiros() {
+    const container = document.getElementById('filtroButtons');
+    const terceirosSet = new Set();
+    for (const data in dadosServicos) {
+        dadosServicos[data].forEach(s => {
+            if (s.terceiro) terceirosSet.add(s.terceiro);
+        });
+    }
+    container.innerHTML = '';
+    terceirosSet.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${terceiroFiltro === t ? 'active' : ''}`;
+        btn.textContent = t;
+        btn.onclick = () => filtrarTerceiro(t);
+        container.appendChild(btn);
+    });
+}
+
+function filtrarTerceiro(terceiro) {
+    terceiroFiltro = terceiro;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.textContent === terceiro || (terceiro === 'TODOS' && b.textContent === 'TODOS'));
+    });
+    if (viewAtual === 'lista') { renderListaAgenda(); } else { gerarCalendario(); }
+    atualizarDashboard();
+    atualizarPaineis();
+}
+
+function filtrarStatus(status) {
+    statusFiltro = status;
+    gerarCalendario();
+    atualizarDashboard();
+}
+
+function getDadosFiltrados() {
+    let dados = dadosServicos;
+    if (terceiroFiltro !== 'TODOS') {
+        const filtrado = {};
+        for (const data in dados) {
+            const items = dados[data].filter(s => s.terceiro === terceiroFiltro);
+            if (items.length > 0) filtrado[data] = items;
+        }
+        dados = filtrado;
+    }
+    if (statusFiltro !== 'TODOS') {
+        const filtrado = {};
+        for (const data in dados) {
+            const items = dados[data].filter(s => s.status === statusFiltro);
+            if (items.length > 0) filtrado[data] = items;
+        }
+        dados = filtrado;
+    }
+    return dados;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function atualizarDashboard() {
+    let stats = { total: 0, solicitado: 0, producao: 0, atrasado: 0, pronto: 0 };
+    const dados = getDadosFiltrados();
+    for (const data in dados) {
+        dados[data].forEach(s => {
+            stats.total++;
+            if (s.status === 'SOLICITADO') stats.solicitado++;
+            else if (s.status === 'EM_PRODUCAO') stats.producao++;
+            else if (s.status === 'ATRASADO') stats.atrasado++;
+            else if (s.status === 'PRONTO') stats.pronto++;
+        });
+    }
+    
+    document.getElementById('totalServicos').textContent = stats.total;
+    document.getElementById('totalSolicitado').textContent = stats.solicitado;
+    document.getElementById('totalProducao').textContent = stats.producao;
+    document.getElementById('totalAtrasado').textContent = stats.atrasado;
+    document.getElementById('totalPronto').textContent = stats.pronto;
+}
+
+// ============================================================
+// ABRIR LISTA POR STATUS
+// ============================================================
+function abrirListaPorStatus(status) {
+    debugLog(`📋 Abrindo lista para status: ${status}`, 'info');
+    
+    const dados = getDadosFiltrados();
+    let encontrados = [];
+    
+    for (const data in dados) {
+        dados[data].forEach((s, index) => {
+            if (status === 'TODOS' || s.status === status) {
+                encontrados.push({
+                    ...s,
+                    dataStr: data,
+                    index: index
+                });
+            }
+        });
+    }
+    
+    encontrados.sort((a, b) => {
+        if (a.dataStr < b.dataStr) return 1;
+        if (a.dataStr > b.dataStr) return -1;
+        return 0;
+    });
+    
+    const titulos = {
+        'TODOS': '📊 Todos os Serviços',
+        'SOLICITADO': '📋 Solicitados',
+        'EM_PRODUCAO': '⚙️ Em Produção',
+        'ATRASADO': '⚠️ Atrasados',
+        'PRONTO': '✅ Prontos'
+    };
+    
+    const cores = {
+        'TODOS': 'var(--gray-400)',
+        'SOLICITADO': 'var(--warning)',
+        'EM_PRODUCAO': 'var(--info)',
+        'ATRASADO': 'var(--danger)',
+        'PRONTO': 'var(--success)'
+    };
+    
+    const header = document.getElementById('listaStatusHeader');
+    if (header) {
+        header.style.borderBottom = `4px solid ${cores[status] || 'var(--gray-400)'}`;
+    }
+    
+    document.getElementById('listaStatusTitulo').innerHTML = `
+        <i class="fas fa-list"></i> ${titulos[status] || status}
+        <span style="font-size:0.7rem;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:50px;margin-left:10px;">
+            ${encontrados.length} serviço(s)
+        </span>
+    `;
+    
+    const container = document.getElementById('listaStatusContainer');
+    
+    if (encontrados.length === 0) {
+        container.innerHTML = `
+            <div style="text-align:center;padding:40px;color:var(--gray-500);">
+                <i class="fas fa-inbox" style="font-size:2.5rem;display:block;margin-bottom:12px;color:var(--gray-300);"></i>
+                <p style="font-size:1rem;">Nenhum serviço encontrado com status <strong>${status}</strong></p>
+                <button class="btn-padrao" style="margin-top:16px;" onclick="fecharModal('modalListaStatus'); abrirModalAdicionar();">
+                    <i class="fas fa-plus"></i> Adicionar Serviço
+                </button>
+            </div>
+        `;
+    } else {
+        let html = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <span class="status-info" style="background:${cores[status] || 'var(--gray-200)'};color:#fff;">
+                        Total: ${encontrados.length}
+                    </span>
+                    <button class="btn-padrao" style="padding:6px 14px;font-size:0.75rem;" onclick="fecharModal('modalListaStatus'); abrirModalAdicionar();">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:450px;overflow-y:auto;padding-right:4px;">
+        `;
+        
+        encontrados.forEach((s) => {
+            const borderColor = s.status === 'ATRASADO' ? 'var(--danger)' : 
+                               s.status === 'PRONTO' ? 'var(--success)' : 
+                               s.status === 'EM_PRODUCAO' ? 'var(--info)' : 'var(--warning)';
+            
+            const isAtrasado = s.status === 'ATRASADO';
+            const diasAtraso = isAtrasado ? calcularDiasAtraso(s) : 0;
+            
+            html += `
+            <div class="lista-status-item" style="border-left-color:${borderColor};"
+                 onclick="fecharModal('modalListaStatus'); abrirResumo(${s.id});">
+                <div class="info">
+                    <div class="titulo">
+                        <span class="id">#${escapeHtml(s.id_pedido || 'S/N')}</span>
+                        <span class="cliente">${escapeHtml(s.nome_cliente || 'Sem cliente')}</span>
+                        <span class="terceiro"><i class="fas fa-building"></i> ${escapeHtml(s.terceiro)}</span>
+                        <span class="status-badge" style="background:${s.status === 'ATRASADO' ? 'var(--danger-light)' : 'var(--gray-100)'};color:${s.status === 'ATRASADO' ? 'var(--danger)' : 'var(--gray-600)'};">
+                            ${STATUS_LABELS[s.status] || s.status}
+                        </span>
+                        ${s.prioridade === 'ALTA' ? '<span style="font-size:0.55rem;background:var(--danger-light);color:var(--danger);padding:1px 6px;border-radius:50px;font-weight:700;">🔴 ALTA</span>' : ''}
+                        ${isAtrasado && diasAtraso > 0 ? `<span style="font-size:0.55rem;background:var(--danger);color:#fff;padding:1px 6px;border-radius:50px;">${diasAtraso} dias</span>` : ''}
+                    </div>
+                    <div class="detalhes">
+                        <span><i class="fas fa-calendar"></i> Previsto: ${formatarData(s.data_prevista)}</span>
+                        <span><i class="fas fa-clock"></i> Solicitado: ${formatarData(s.data_solicitacao)}</span>
+                        ${s.alarme_data ? `<span style="color:var(--warning);"><i class="fas fa-bell"></i> Alarme: ${formatarDataHora(s.alarme_data)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="actions">
+                    <button onclick="event.stopPropagation(); fecharModal('modalListaStatus'); abrirModalEditar(${s.id});"
+                            title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-delete" onclick="event.stopPropagation(); fecharModal('modalListaStatus'); excluirServico(${s.id});"
+                            title="Excluir">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>`;
+        });
+        
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    abrirModal('modalListaStatus');
+}
+
+// ============================================================
+// NAVEGAÇÃO POR SCROLL DO MOUSE (SÓ COM SHIFT)
+// ============================================================
+let scrollTimeout = null;
+document.addEventListener('wheel', function(e) {
+    if (!e.shiftKey) return;
+    if (viewAtual === 'lista') return;
+    
+    const container = document.querySelector('.container');
+    if (!container || !container.contains(e.target)) return;
+    if (scrollTimeout) return;
+    scrollTimeout = setTimeout(() => { scrollTimeout = null; }, 300);
+    
+    e.preventDefault();
+    
+    if (e.deltaY > 0) {
+        proximoMes();
+    } else if (e.deltaY < 0) {
+        mesAnterior();
+    }
+}, { passive: false });
+
+// ============================================================
+// GERAR CALENDÁRIO
+// ============================================================
+function gerarCalendario() {
+    const container = document.getElementById('calendarioContainer');
+    const dados = getDadosFiltrados();
+    const hoje = new Date().toISOString().split('T')[0];
+    
+    const primeiroDia = new Date(anoAtual, mesAtual, 1);
+    const ultimoDia = new Date(anoAtual, mesAtual + 1, 0);
+    const diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    
+    document.getElementById('mesNome').textContent = meses[mesAtual];
+    document.getElementById('mesAno').textContent = anoAtual;
+    
+    let html = '<div class="calendario">';
+    diasSemana.forEach((d, i) => {
+        const cls = i === 0 ? 'cabecalho-dia domingo' : 'cabecalho-dia';
+        html += `<div class="${cls}">${d}</div>`;
+    });
+    
+    for (let i = 0; i < primeiroDia.getDay(); i++) {
+        html += '<div class="dia-cell dia-outro-mes"></div>';
+    }
+    
+    const MAX_VISIVEIS = 4;
+
+    for (let dia = 1; dia <= ultimoDia.getDate(); dia++) {
+        const dataStr = `${anoAtual}-${String(mesAtual+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+        const servicos = dados[dataStr] || [];
+        const isHoje = dataStr === hoje;
+        const dataObj = new Date(anoAtual, mesAtual, dia);
+        const isDomingo = dataObj.getDay() === 0;
+        
+        let classes = 'dia-cell';
+        if (isDomingo) classes += ' domingo';
+        if (isHoje) classes += ' dia-hoje';
+        
+        html += `<div class="${classes}" data-data="${dataStr}" 
+                  ondragover="event.preventDefault(); this.classList.add('drag-over')" 
+                  ondragleave="this.classList.remove('drag-over')"
+                  ondrop="executarDrop(event)">
+            <div class="dia-numero">
+                ${dia}
+                <div style="display:flex;gap:3px;align-items:center;">
+                    ${isHoje ? '<span class="dia-hoje-badge">HOJE</span>' : ''}
+                    ${isDomingo ? '<span class="dia-domingo-badge">✝</span>' : ''}
+                    ${servicos.length > 0 ? `<span class="dia-count">${servicos.length}</span>` : ''}
+                </div>
+            </div>
+            <div class="dia-eventos">`;
+        
+        if (isDomingo) {
+            html += `<div style="font-size:0.55rem;color:var(--gray-400);text-align:center;padding:15px 0;">🔒 Fechado</div>`;
+        } else {
+            const mostrar = Math.min(servicos.length, MAX_VISIVEIS);
+            for (let i = 0; i < mostrar; i++) {
+                const s = servicos[i];
+                const statusClass = s.status ? s.status.toLowerCase() : 'solicitado';
+                const dotClass = `evento-status-dot ${statusClass}`;
+                const prioridadeAlta = s.prioridade === 'ALTA' ? 'prioridade-alta' : '';
+                const cliente = s.nome_cliente || s.titulo || '';
+                const diasAtr = s.status === 'ATRASADO' ? calcularDiasAtraso(s) : 0;
+
+                html += `
+                <div class="evento-card status-${statusClass} ${prioridadeAlta}" draggable="true"
+                     onclick="abrirResumo(${s.id})"
+                     ondragstart="iniciarDrag(event, ${s.id}, '${dataStr}')"
+                     ondragend="finalizarDrag(event)" data-id="${s.id}" title="${escapeHtml((s.id_pedido || '?') + ' — ' + cliente + ' — ' + (s.terceiro || ''))}">
+                    <div class="evento-top">
+                        <span class="${dotClass}"></span>
+                        ${s.prioridade === 'ALTA' ? '<span style="flex-shrink:0;">🔴</span>' : ''}
+                        <span class="evento-id">${escapeHtml(s.id_pedido || '?')}</span>
+                        <span class="evento-cliente">${escapeHtml(cliente)}</span>
+                        ${diasAtr > 0 ? `<span class="evento-atraso-chip">${diasAtr}d</span>` : `<span class="evento-terceiro">${escapeHtml(s.terceiro)}</span>`}
+                    </div>
+                    <div class="evento-actions">
+                        <button onclick="event.stopPropagation(); abrirModalEditar(${s.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn-delete" onclick="event.stopPropagation(); excluirServico(${s.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }
+            
+            if (servicos.length < MAX_VISIVEIS) {
+                html += `<div class="btn-add-card" onclick="abrirModalAdicionar('${dataStr}')">
+                    <i class="fas fa-plus"></i> Adicionar
+                </div>`;
+            }
+            
+            if (servicos.length > MAX_VISIVEIS) {
+                html += `<div class="ver-mais-card" onclick="abrirDetalhesDia('${dataStr}')">
+                    <i class="fas fa-chevron-down"></i> +${servicos.length - MAX_VISIVEIS}
+                </div>`;
+            }
+        }
+        html += `</div></div>`;
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// ============================================================
+// 🗂️ VISÃO, PENDÊNCIAS, BANNER, BADGES DE MÊS, LISTA (AGENDA)
+// ============================================================
+let viewAtual = 'calendario';
+
+function _hojeMeiaNoite() {
+    const h = new Date(); h.setHours(0, 0, 0, 0); return h;
+}
+function _dataLocal(str) {
+    if (!str) return null;
+    const p = String(str).split('T')[0].split(' ')[0].split('-').map(Number);
+    if (p.length !== 3) return null;
+    const d = new Date(p[0], p[1] - 1, p[2]); d.setHours(0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+}
+// diferença em dias entre a data prevista e hoje (negativo = atrasado)
+function _diasAte(str) {
+    const d = _dataLocal(str);
+    if (!d) return null;
+    return Math.round((d - _hojeMeiaNoite()) / 86400000);
+}
+// pega TODOS os serviços (respeitando o filtro de terceiro), achatados
+function listarTodosServicos() {
+    const out = [];
+    for (const data in dadosServicos) {
+        dadosServicos[data].forEach(s => {
+            if (terceiroFiltro !== 'TODOS' && s.terceiro !== terceiroFiltro) return;
+            out.push({ ...s, dataStr: data });
+        });
+    }
+    return out;
+}
+// classifica por urgência (só serviços abertos; PRONTO fica de fora)
+function bucketServico(s) {
+    if (s.status === 'PRONTO') return 'pronto';
+    const dias = _diasAte(s.data_prevista || s.dataStr);
+    if (dias === null) return 'depois';
+    if (dias < 0) return 'atrasado';
+    if (dias === 0) return 'hoje';
+    if (dias <= 7) return 'semana';
+    if (dias <= 30) return 'proximos';
+    return 'depois';
+}
+
+// -------- PAINEL DE PENDÊNCIAS --------
+function _itemPendHtml(s) {
+    const sc = (s.status || 'solicitado').toLowerCase();
+    const dias = _diasAte(s.data_prevista || s.dataStr);
+    const atras = s.status === 'ATRASADO' ? calcularDiasAtraso(s) : 0;
+    let quando = '';
+    if (atras > 0) quando = `<span class="pi-atraso">${atras}d atraso</span>`;
+    else if (dias === 0) quando = `<span class="pi-quando">hoje</span>`;
+    else if (dias === 1) quando = `<span class="pi-quando">amanhã</span>`;
+    else if (dias > 1) quando = `<span class="pi-quando">em ${dias}d</span>`;
+    return `
+    <div class="pend-item s-${sc}" onclick="abrirDeBusca(${s.id})">
+        <div class="pi-linha1">
+            ${s.prioridade === 'ALTA' ? '🔴' : ''}
+            <span class="pi-id">#${escapeHtml(s.id_pedido || 'S/N')}</span>
+            <span class="pi-cliente">${escapeHtml(s.nome_cliente || 'Sem cliente')}</span>
+        </div>
+        <div class="pi-linha2">
+            <span><i class="fas fa-building"></i> ${escapeHtml(s.terceiro || '-')}</span>
+            <span><i class="fas fa-calendar"></i> ${formatarData(s.data_prevista || s.dataStr)}</span>
+            ${quando}
+        </div>
+    </div>`;
+}
+function renderPendencias() {
+    const todos = listarTodosServicos();
+    const atrasados = todos.filter(s => bucketServico(s) === 'atrasado')
+        .sort((a, b) => calcularDiasAtraso(b) - calcularDiasAtraso(a));
+    const semana = todos.filter(s => ['hoje', 'semana'].includes(bucketServico(s)))
+        .sort((a, b) => (_diasAte(a.data_prevista || a.dataStr) - _diasAte(b.data_prevista || b.dataStr)));
+    const proximos = todos.filter(s => bucketServico(s) === 'proximos')
+        .sort((a, b) => (_diasAte(a.data_prevista || a.dataStr) - _diasAte(b.data_prevista || b.dataStr)));
+
+    const fill = (elId, arr, vazio) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = arr.length ? arr.map(_itemPendHtml).join('') : `<div class="pend-vazio">${vazio}</div>`;
+    };
+    fill('pendListaAtrasado', atrasados, '🎉 Nada atrasado!');
+    fill('pendListaSemana', semana, 'Nada para os próximos 7 dias');
+    fill('pendListaProximos', proximos, 'Nada nos próximos 30 dias');
+    document.getElementById('pendCountAtrasado').textContent = atrasados.length;
+    document.getElementById('pendCountSemana').textContent = semana.length;
+    document.getElementById('pendCountProximos').textContent = proximos.length;
+}
+
+// -------- BANNER DE ATRASADOS --------
+function renderBanner() {
+    const n = listarTodosServicos().filter(s => bucketServico(s) === 'atrasado').length;
+    const b = document.getElementById('bannerAtrasados');
+    document.getElementById('bannerAtrasadosNum').textContent = n;
+    b.classList.toggle('show', n > 0);
+}
+
+// -------- BADGES NAS SETAS DE MÊS --------
+function _contarMes(ano, mes) {
+    let abertos = 0, atrasados = 0;
+    listarTodosServicos().forEach(s => {
+        if (s.status === 'PRONTO') return;
+        const d = _dataLocal(s.data_prevista || s.dataStr);
+        if (!d) return;
+        if (d.getFullYear() === ano && d.getMonth() === mes) {
+            abertos++;
+            if (bucketServico(s) === 'atrasado') atrasados++;
+        }
+    });
+    return { abertos, atrasados };
+}
+function renderNavBadges() {
+    let aAno = anoAtual, aMes = mesAtual - 1; if (aMes < 0) { aMes = 11; aAno--; }
+    let pAno = anoAtual, pMes = mesAtual + 1; if (pMes > 11) { pMes = 0; pAno++; }
+    const ant = _contarMes(aAno, aMes);
+    const prox = _contarMes(pAno, pMes);
+    const aplica = (el, info) => {
+        el.textContent = info.abertos;
+        el.className = 'nav-badge' + (info.abertos === 0 ? ' zero' : (info.atrasados > 0 ? '' : ' só-abertos'));
+        el.title = info.abertos + ' serviço(s) em aberto' + (info.atrasados ? ' · ' + info.atrasados + ' atrasado(s)' : '');
+    };
+    aplica(document.getElementById('navBadgeAnterior'), ant);
+    aplica(document.getElementById('navBadgeProximo'), prox);
+}
+
+// -------- VISÃO EM LISTA (AGENDA) --------
+function renderListaAgenda() {
+    const cont = document.getElementById('listaAgendaContainer');
+    const todos = listarTodosServicos().filter(s => s.status !== 'PRONTO');
+    if (todos.length === 0) {
+        cont.innerHTML = `<div class="agenda-vazia"><i class="fas fa-mug-hot" style="font-size:2.5rem;display:block;margin-bottom:12px;"></i>Nenhum serviço em aberto. Tudo em dia!</div>`;
+        return;
+    }
+    const grupos = [
+        { key: 'atrasado', cls: 'g-atrasado', titulo: '🔴 Atrasado', itens: [] },
+        { key: 'hoje', cls: 'g-hoje', titulo: '🟡 Hoje', itens: [] },
+        { key: 'semana', cls: '', titulo: '📅 Esta semana', itens: [] },
+        { key: 'proximos', cls: '', titulo: '⏭️ Próximos 30 dias', itens: [] },
+        { key: 'depois', cls: '', titulo: '🗓️ Depois', itens: [] }
+    ];
+    todos.forEach(s => {
+        const b = bucketServico(s);
+        const g = grupos.find(x => x.key === b) || grupos[4];
+        g.itens.push(s);
+    });
+    grupos.forEach(g => g.itens.sort((a, b) => {
+        const da = _diasAte(a.data_prevista || a.dataStr), db = _diasAte(b.data_prevista || b.dataStr);
+        return (da === null ? 1e9 : da) - (db === null ? 1e9 : db);
+    }));
+    const mesesCurto = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+    let html = '<div class="lista-agenda">';
+    grupos.forEach(g => {
+        if (g.itens.length === 0) return;
+        html += `<div class="agenda-grupo ${g.cls}"><div class="agenda-grupo-titulo">${g.titulo} <span class="ag-count">${g.itens.length}</span></div>`;
+        g.itens.forEach(s => {
+            const sc = (s.status || 'solicitado').toLowerCase();
+            const d = _dataLocal(s.data_prevista || s.dataStr);
+            const atras = s.status === 'ATRASADO' ? calcularDiasAtraso(s) : 0;
+            html += `
+            <div class="agenda-item s-${sc}" onclick="abrirResumo(${s.id})">
+                <div class="ai-data">
+                    <div class="ai-dia">${d ? String(d.getDate()).padStart(2, '0') : '--'}</div>
+                    <div class="ai-mes">${d ? mesesCurto[d.getMonth()] : ''}</div>
+                </div>
+                <div class="ai-info">
+                    <div class="ai-linha1">
+                        ${s.prioridade === 'ALTA' ? '<span class="ai-badge b-alta">🔴 ALTA</span>' : ''}
+                        <span class="ai-id">#${escapeHtml(s.id_pedido || 'S/N')}</span>
+                        <span class="ai-cliente">${escapeHtml(s.nome_cliente || 'Sem cliente')}</span>
+                        <span class="ai-terceiro"><i class="fas fa-building"></i> ${escapeHtml(s.terceiro || '-')}</span>
+                    </div>
+                    <div class="ai-linha2">
+                        <span><i class="fas fa-flag"></i> ${STATUS_LABELS[s.status] || s.status}</span>
+                        <span><i class="fas fa-calendar"></i> Previsto: ${formatarData(s.data_prevista || s.dataStr)}</span>
+                        ${atras > 0 ? `<span class="ai-badge b-atraso">${atras} dia(s) de atraso</span>` : ''}
+                        ${s.alarme_data ? `<span style="color:var(--warning);"><i class="fas fa-bell"></i> ${formatarDataHora(s.alarme_data)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="ai-actions">
+                    <button onclick="event.stopPropagation(); abrirModalEditar(${s.id})" title="Editar"><i class="fas fa-edit"></i></button>
+                    <button class="btn-delete" onclick="event.stopPropagation(); excluirServico(${s.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+        });
+        html += '</div>';
+    });
+    html += '</div>';
+    cont.innerHTML = html;
+}
+
+function setView(v) {
+    viewAtual = v;
+    document.querySelectorAll('#viewToggle button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    const cal = document.getElementById('calendarioContainer');
+    const lst = document.getElementById('listaAgendaContainer');
+    const navRelacionado = document.getElementById('navButtons');
+    const dicaScroll = document.getElementById('dicaScroll');
+    if (v === 'lista') {
+        cal.style.display = 'none';
+        lst.style.display = 'block';
+        if (navRelacionado) navRelacionado.style.visibility = 'hidden';
+        if (dicaScroll) dicaScroll.style.display = 'none';
+        renderListaAgenda();
+    } else {
+        cal.style.display = 'block';
+        lst.style.display = 'none';
+        if (navRelacionado) navRelacionado.style.visibility = 'visible';
+        if (dicaScroll) dicaScroll.style.display = '';
+        gerarCalendario();
+    }
+}
+
+// re-renderiza o que precisa depois de carregar/filtrar
+function atualizarPaineis() {
+    renderPendencias();
+    renderBanner();
+    renderNavBadges();
+    if (viewAtual === 'lista') renderListaAgenda();
+}
+
+// ============================================================
+// 🔎 BUSCADOR (nº do pedido ou nome do cliente)
+// ============================================================
+function _norm(x) { return String(x || '').toLowerCase().trim(); }
+function renderBuscaResultados(termo) {
+    const box = document.getElementById('buscaResultados');
+    const t = _norm(termo);
+    document.getElementById('buscaLimpar').style.display = t ? 'block' : 'none';
+    if (t.length < 2) { box.classList.remove('show'); box.innerHTML = ''; return; }
+    const achados = [];
+    for (const data in dadosServicos) {
+        dadosServicos[data].forEach(s => {
+            if (_norm(s.id_pedido).includes(t) || _norm(s.nome_cliente).includes(t)) {
+                achados.push({ ...s, dataStr: data });
+            }
+        });
+    }
+    achados.sort((a, b) => (a.data_prevista || a.dataStr) < (b.data_prevista || b.dataStr) ? 1 : -1);
+    if (achados.length === 0) {
+        box.innerHTML = `<div class="busca-vazio">Nenhum serviço encontrado para "${escapeHtml(termo)}"</div>`;
+        box.classList.add('show'); return;
+    }
+    const cor = st => st === 'ATRASADO' ? 'var(--danger)' : st === 'PRONTO' ? 'var(--success)' : st === 'EM_PRODUCAO' ? 'var(--info)' : 'var(--gray-400)';
+    box.innerHTML = achados.slice(0, 30).map(s => `
+        <div class="busca-resultado-item" onclick="abrirDeBusca(${s.id})">
+            <span class="r-dot" style="background:${cor(s.status)};"></span>
+            <span class="r-id">#${escapeHtml(s.id_pedido || 'S/N')}</span>
+            <span class="r-cliente">${escapeHtml(s.nome_cliente || 'Sem cliente')}</span>
+            <span class="r-meta">
+                ${escapeHtml(s.terceiro || '-')} · ${STATUS_LABELS[s.status] || s.status}<br>
+                📅 ${formatarData(s.data_prevista || s.dataStr)}
+            </span>
+        </div>`).join('');
+    box.classList.add('show');
+}
+function abrirDeBusca(id) {
+    const box = document.getElementById('buscaResultados');
+    if (box) box.classList.remove('show');
+    irParaMesDoServico(id);
+    abrirResumo(id);
+}
+function irParaMesDoServico(id) {
+    const found = encontrarServicoPorId(id);
+    if (!found) return;
+    const d = _dataLocal(found.servico.data_prevista || found.dataStr);
+    if (d) {
+        anoAtual = d.getFullYear();
+        mesAtual = d.getMonth();
+        if (viewAtual === 'calendario') gerarCalendario();
+        renderNavBadges();
+    }
+}
+
+// ============================================================
+// 🔔 ALARMES (avisa quando chega a hora, sem depender do navegador)
+// ============================================================
+const _alarmesAvisados = new Set();
+function verificarAlarmes() {
+    const agora = new Date();
+    for (const data in dadosServicos) {
+        dadosServicos[data].forEach(s => {
+            if (!s.alarme_data || s.status === 'PRONTO') return;
+            const a = new Date(s.alarme_data);
+            if (isNaN(a.getTime())) return;
+            const chave = s.id + '|' + s.alarme_data;
+            if (a <= agora && !_alarmesAvisados.has(chave)) {
+                _alarmesAvisados.add(chave);
+                mostrarToast(`🔔 Alarme: #${s.id_pedido || 'S/N'} — ${s.nome_cliente || 'Sem cliente'} (${s.terceiro || '-'})`, 'warning');
+            }
+        });
+    }
+}
+
+// ============================================================
+// 🚫 PROTEÇÃO DE DUPLICIDADE DE Nº DE PEDIDO
+// ============================================================
+function idPedidoDuplicado(idPedido, exceptId) {
+    const alvo = _norm(idPedido);
+    if (!alvo) return null;
+    for (const data in dadosServicos) {
+        for (const s of dadosServicos[data]) {
+            if (exceptId != null && String(s.id) === String(exceptId)) continue;
+            if (_norm(s.id_pedido) === alvo) return { ...s, dataStr: data };
+        }
+    }
+    return null;
+}
+
+// ============================================================
+// NAVEGAÇÃO DE MESES
+// ============================================================
+function mesAnterior() {
+    if (mesAtual === 0) { mesAtual = 11; anoAtual--; } else { mesAtual--; }
+    gerarCalendario();
+    renderNavBadges();
+}
+
+function proximoMes() {
+    if (mesAtual === 11) { mesAtual = 0; anoAtual++; } else { mesAtual++; }
+    gerarCalendario();
+    renderNavBadges();
+}
+
+function irParaHoje() {
+    const hoje = new Date();
+    anoAtual = hoje.getFullYear();
+    mesAtual = hoje.getMonth();
+    if (viewAtual === 'lista') setView('calendario');
+    gerarCalendario();
+    renderNavBadges();
+}
+
+// ============================================================
+// ABRIR MODAL ADICIONAR - COM BLOQUEIO DE DOMINGO
+// ============================================================
+function abrirModalAdicionar(data = null) {
+    const hoje = new Date().toISOString().split('T')[0];
+    let dataSugerida = data || hoje;
+    
+    // 🔥 VERIFICA SE A DATA SUGERIDA É DOMINGO
+    if (data && ehDomingo(data)) {
+        mostrarToast('⛔ Domingos não são permitidos!', 'error');
+        return;
+    }
+    
+    document.getElementById('addData').value = dataSugerida;
+    document.getElementById('addDataPrevista').value = dataSugerida;
+    document.getElementById('addIdPedido').value = '';
+    document.getElementById('addCliente').value = '';
+    document.getElementById('addDescricao').value = '';
+    document.getElementById('addTags').value = '';
+    document.getElementById('addPrioridade').value = 'MEDIA';
+    document.getElementById('addStatus').value = 'SOLICITADO';
+    document.getElementById('addAlarme').value = '';
+    document.getElementById('addTerceiro').value = '';
+    popularSelectTerceiros();
+    abrirModal('modalAdicionar');
+}
+
+// ============================================================
+// SALVAR SERVIÇO - COM VALIDAÇÃO DE DOMINGO
+// ============================================================
+document.getElementById('btnSubmitAdicionar').addEventListener('click', function() {
+    document.getElementById('formAdicionar').dispatchEvent(new Event('submit'));
+});
+
+async function salvarServico(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitAdicionar');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+    
+    try {
+        let dataPrevista = document.getElementById('addDataPrevista').value;
+        if (!dataPrevista) {
+            mostrarToast('⚠️ Data prevista é obrigatória!', 'warning');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+            return;
+        }
+        
+        // 🔥 VERIFICA SE A DATA PREVISTA É DOMINGO (BLOQUEIA)
+        if (ehDomingo(dataPrevista)) {
+            mostrarToast('⛔ Não é permitido salvar em domingos! Ajuste a data.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+            return;
+        }
+
+        // 🚫 PROTEÇÃO DE DUPLICIDADE: não deixa criar Nº de pedido já existente
+        const idPedidoNovo = document.getElementById('addIdPedido').value.trim();
+        const dup = idPedidoDuplicado(idPedidoNovo, null);
+        if (dup) {
+            mostrarToast(`⛔ O pedido #${idPedidoNovo} já existe no calendário (${dup.nome_cliente || 'sem cliente'} · ${formatarData(dup.data_prevista || dup.dataStr)}).`, 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+            return;
+        }
+
+        const servico = {
+            data_solicitacao: document.getElementById('addData').value,
+            data_prevista: dataPrevista,
+            id_pedido: document.getElementById('addIdPedido').value.trim() || null,
+            nome_cliente: document.getElementById('addCliente').value.trim() || null,
+            titulo: document.getElementById('addIdPedido').value.trim() || document.getElementById('addCliente').value.trim() || 'Sem título',
+            terceiro: document.getElementById('addTerceiro').value,
+            descricao: document.getElementById('addDescricao').value.trim() || null,
+            tags: document.getElementById('addTags').value.trim() || null,
+            prioridade: document.getElementById('addPrioridade').value,
+            status: document.getElementById('addStatus').value,
+            alarme_data: document.getElementById('addAlarme').value || null,
+            responsavel: usuarioAtual
+        };
+        
+        debugLog(`📤 Enviando: ${JSON.stringify(servico)}`, 'info');
+        await apiFetch('terceiros', { method: 'POST', body: JSON.stringify(servico) });
+        mostrarToast('✅ Serviço salvo!', 'success');
+        fecharModal('modalAdicionar');
+        await carregarDados();
+        
+    } catch (e) {
+        debugLog(`❌ Erro: ${e.message}`, 'error');
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+    }
+}
+
+// ============================================================
+// LOCALIZAR SERVIÇO POR ID (evita bug de índice quando há filtro ativo)
+// ============================================================
+function encontrarServicoPorId(id) {
+    const alvo = String(id);
+    for (const data in dadosServicos) {
+        const arr = dadosServicos[data];
+        for (let i = 0; i < arr.length; i++) {
+            if (String(arr[i].id) === alvo) return { servico: arr[i], dataStr: data };
+        }
+    }
+    return null;
+}
+
+// ============================================================
+// ABRIR MODAL EDITAR
+// ============================================================
+function abrirModalEditar(id) {
+    const found = encontrarServicoPorId(id);
+    if (!found) { mostrarToast('⚠️ Serviço não encontrado (recarregue a página).', 'warning'); return; }
+    const servico = found.servico;
+
+    // 🔧 popular o select ANTES de setar o valor — senão o innerHTML
+    // reconstruído zerava o "Terceiro" e a edição salvava vazio.
+    popularSelectTerceiros();
+
+    document.getElementById('editId').value = servico.id;
+    document.getElementById('editData').value = servico.data_solicitacao || '';
+    document.getElementById('editDataPrevista').value = servico.data_prevista || '';
+    document.getElementById('editIdPedido').value = servico.id_pedido || '';
+    document.getElementById('editCliente').value = servico.nome_cliente || '';
+    document.getElementById('editTerceiro').value = servico.terceiro || '';
+    document.getElementById('editDescricao').value = servico.descricao || '';
+    document.getElementById('editTags').value = servico.tags || '';
+    document.getElementById('editPrioridade').value = servico.prioridade || 'MEDIA';
+    document.getElementById('editStatus').value = servico.status || 'SOLICITADO';
+    document.getElementById('editAlarme').value = servico.alarme_data || '';
+    abrirModal('modalEditar');
+}
+
+document.getElementById('btnSubmitEditar').addEventListener('click', function() {
+    document.getElementById('formEditar').dispatchEvent(new Event('submit'));
+});
+
+// ============================================================
+// SALVAR EDIÇÃO - COM VALIDAÇÃO DE DOMINGO
+// ============================================================
+async function salvarEdicao(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitEditar');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Atualizando...';
+    
+    try {
+        const id = document.getElementById('editId').value;
+        let dataPrevista = document.getElementById('editDataPrevista').value;
+
+        // 🔥 VERIFICA SE A DATA PREVISTA É DOMINGO (BLOQUEIA)
+        if (ehDomingo(dataPrevista)) {
+            mostrarToast('⛔ Não é permitido salvar em domingos! Ajuste a data.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Atualizar';
+            return;
+        }
+
+        // 🚫 DUPLICIDADE: não deixa mudar o Nº do pedido pra um que já existe
+        const idPedidoEdit = document.getElementById('editIdPedido').value.trim();
+        const dupEdit = idPedidoDuplicado(idPedidoEdit, id);
+        if (dupEdit) {
+            mostrarToast(`⛔ O pedido #${idPedidoEdit} já existe em outro serviço (${dupEdit.nome_cliente || 'sem cliente'} · ${formatarData(dupEdit.data_prevista || dupEdit.dataStr)}).`, 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Atualizar';
+            return;
+        }
+
+
+        const servico = {
+            data_solicitacao: document.getElementById('editData').value,
+            data_prevista: dataPrevista,
+            id_pedido: document.getElementById('editIdPedido').value.trim() || null,
+            nome_cliente: document.getElementById('editCliente').value.trim() || null,
+            titulo: document.getElementById('editIdPedido').value.trim() || document.getElementById('editCliente').value.trim() || 'Sem título',
+            terceiro: document.getElementById('editTerceiro').value,
+            descricao: document.getElementById('editDescricao').value.trim() || null,
+            tags: document.getElementById('editTags').value.trim() || null,
+            prioridade: document.getElementById('editPrioridade').value,
+            status: document.getElementById('editStatus').value,
+            alarme_data: document.getElementById('editAlarme').value || null,
+            responsavel: usuarioAtual
+        };
+        
+        await apiFetch('terceiros/' + id, { method: 'PUT', body: JSON.stringify(servico) });
+        mostrarToast('✅ Serviço atualizado!', 'success');
+        fecharModal('modalEditar');
+        await carregarDados();
+        
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Atualizar';
+    }
+}
+
+// ============================================================
+// EXCLUIR SERVIÇO
+// ============================================================
+async function excluirServico(id) {
+    const ok = await confirmar({
+        titulo: 'Excluir serviço',
+        icone: 'fa-triangle-exclamation',
+        mensagem: 'Tem certeza que deseja excluir este serviço? Essa ação não pode ser desfeita.',
+        textoOk: '<i class="fas fa-trash"></i> Excluir',
+        perigo: true
+    });
+    if (!ok) return;
+    try {
+        await apiFetch('terceiros/' + id, { method: 'DELETE' });
+        mostrarToast('🗑️ Excluído!', 'success');
+        await carregarDados();
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// ABRIR RESUMO DO SERVIÇO
+// ============================================================
+function abrirResumo(id) {
+    const found = encontrarServicoPorId(id);
+    if (!found) { mostrarToast('⚠️ Serviço não encontrado (recarregue a página).', 'warning'); return; }
+    const servico = found.servico;
+
+    dataResumoAtual = found.dataStr;
+    servicoResumoAtual = servico;
+    
+    document.getElementById('resumoTitulo').innerHTML = `<i class="fas fa-clipboard-list"></i> #${escapeHtml(servico.id_pedido || 'S/N')} - ${escapeHtml(servico.nome_cliente || '')}`;
+    
+    const statusClass = servico.status ? servico.status.toLowerCase() : 'solicitado';
+    const prioridadeClass = servico.prioridade === 'ALTA' ? 'alta' : (servico.prioridade === 'MEDIA' ? 'media' : 'baixa');
+    const diasAtraso = servico.status === 'ATRASADO' ? calcularDiasAtraso(servico) : 0;
+    
+    document.getElementById('resumoBody').innerHTML = `
+        <div class="servico-detalhes">
+            <div class="info-item"><div class="label">Pedido</div><div class="value"><strong>${escapeHtml(servico.id_pedido || 'N/A')}</strong></div></div>
+            <div class="info-item"><div class="label">Cliente</div><div class="value">${escapeHtml(servico.nome_cliente || 'N/A')}</div></div>
+            <div class="info-item"><div class="label">Terceiro</div><div class="value"><strong>${escapeHtml(servico.terceiro)}</strong></div></div>
+            <div class="info-item"><div class="label">Status</div><div class="value"><span class="status-tag ${statusClass}">${STATUS_LABELS[servico.status] || servico.status}</span></div></div>
+            <div class="info-item"><div class="label">Prioridade</div><div class="value"><span class="tag ${prioridadeClass}">${servico.prioridade}</span></div></div>
+            <div class="info-item"><div class="label">Data Prevista</div><div class="value"><strong>${formatarData(servico.data_prevista)}</strong></div></div>
+            <div class="info-item"><div class="label">Solicitado em</div><div class="value">${formatarData(servico.data_solicitacao)}</div></div>
+            ${servico.alarme_data ? `<div class="info-item"><div class="label">Alarme</div><div class="value">${formatarDataHora(servico.alarme_data)}</div></div>` : ''}
+            ${diasAtraso > 0 ? `<div class="info-item" style="grid-column:1/-1;border-left-color:var(--danger);background:var(--danger-light);"><div class="label">🔔 Atraso</div><div class="value" style="color:var(--danger);">${diasAtraso} dia(s) de atraso</div></div>` : ''}
+        </div>
+        ${servico.descricao ? `<div style="padding:12px;background:var(--gray-50);border-radius:var(--radius-lg);margin-top:8px;"><div class="label" style="font-size:0.65rem;color:var(--gray-500);text-transform:uppercase;font-weight:600;">Descrição</div><div style="margin-top:4px;">${escapeHtml(servico.descricao)}</div></div>` : ''}
+        ${servico.tags ? `<div style="margin-top:8px;"><span style="font-size:0.65rem;color:var(--gray-500);font-weight:600;">Tags:</span> ${escapeHtml(servico.tags)}</div>` : ''}
+        
+        <div class="feed-container">
+            <div class="feed-title"><i class="fas fa-comments"></i> Feed de Observações</div>
+            <div id="feedMessagesResumo" style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+                <div style="text-align:center;padding:10px;color:var(--gray-400);font-size:0.8rem;">Carregando...</div>
+            </div>
+            <div class="nova-mensagem-area">
+                <textarea id="novaMensagemResumo" rows="2" placeholder="Digite uma observação... (Enter para enviar)"></textarea>
+                <button class="btn-publicar" onclick="publicarObservacao()"><i class="fas fa-paper-plane"></i> Publicar</button>
+            </div>
+        </div>
+    `;
+    
+    carregarFeed(servico.id);
+    abrirModal('modalResumo');
+    
+    document.getElementById('novaMensagemResumo').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            publicarObservacao();
+        }
+    });
+}
+
+function calcularDiasAtraso(servico) {
+    const prevista = _dataLocal(servico.data_prevista || servico.dataStr);
+    if (!prevista) return 0;
+    const diff = Math.round((_hojeMeiaNoite() - prevista) / 86400000);
+    return diff > 0 ? diff : 0;
+}
+
+// ============================================================
+// FEED
+// ============================================================
+async function carregarFeed(servicoId) {
+    const container = document.getElementById('feedMessagesResumo');
+    try {
+        const feed = await apiFetch('feed_servicos/' + servicoId);
+        if (!feed || feed.length === 0) {
+            container.innerHTML = '<div style="text-align:center;padding:10px;color:var(--gray-400);font-size:0.8rem;">📭 Nenhuma observação</div>';
+            return;
+        }
+        container.innerHTML = feed.map(msg => `
+            <div style="background:var(--gray-50);border-radius:8px;padding:8px 10px;border-left:3px solid ${msg.usuario === usuarioAtual ? 'var(--success)' : 'var(--gray-400)'};">
+                <div style="display:flex;justify-content:space-between;font-size:0.65rem;">
+                    <strong>${escapeHtml(msg.usuario)}</strong>
+                    <span style="color:var(--gray-500);">${formatarDataHora(msg.data_hora || msg.data_iso)}</span>
+                </div>
+                <div style="font-size:0.75rem;color:var(--gray-700);margin-top:2px;">${escapeHtml(msg.mensagem)}</div>
+            </div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+    } catch (e) {
+        container.innerHTML = '<div style="text-align:center;padding:10px;color:var(--danger);">❌ Erro ao carregar</div>';
+    }
+}
+
+async function publicarObservacao() {
+    const input = document.getElementById('novaMensagemResumo');
+    const msg = input.value.trim();
+    if (!msg) { mostrarToast('⚠️ Digite uma mensagem!', 'warning'); return; }
+    if (!servicoResumoAtual) return;
+    
+    try {
+        await apiFetch('feed_servicos', {
+            method: 'POST',
+            body: JSON.stringify({
+                servico_id: servicoResumoAtual.id,
+                mensagem: msg,
+                usuario: usuarioAtual
+            })
+        });
+        input.value = '';
+        await carregarFeed(servicoResumoAtual.id);
+        mostrarToast('✅ Observação enviada!', 'success');
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// ABRIR DETALHES DO DIA
+// ============================================================
+function abrirDetalhesDia(dataStr) {
+    const servicos = dadosServicos[dataStr] || [];
+    if (servicos.length === 0) { mostrarToast('📭 Nenhum serviço.', 'info'); return; }
+    
+    const body = document.getElementById('detalhesBody');
+    let html = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">`;
+    const stats = { SOLICITADO: 0, EM_PRODUCAO: 0, ATRASADO: 0, PRONTO: 0 };
+    servicos.forEach(s => { if (s.status) stats[s.status] = (stats[s.status] || 0) + 1; });
+    html += `<span class="status-info">📋 ${stats.SOLICITADO || 0}</span>`;
+    html += `<span class="status-info" style="background:var(--info-light);color:var(--info);">⚙️ ${stats.EM_PRODUCAO || 0}</span>`;
+    html += `<span class="status-info" style="background:var(--danger-light);color:var(--danger);">⚠️ ${stats.ATRASADO || 0}</span>`;
+    html += `<span class="status-info" style="background:var(--success-light);color:var(--success);">✅ ${stats.PRONTO || 0}</span>`;
+    html += `</div><div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;">`;
+    
+    servicos.forEach((s, i) => {
+        const statusClass = s.status ? s.status.toLowerCase() : 'solicitado';
+        html += `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surface);border:1px solid var(--gray-200);border-radius:8px;border-left:4px solid ${s.status === 'ATRASADO' ? 'var(--danger)' : s.status === 'PRONTO' ? 'var(--success)' : s.status === 'EM_PRODUCAO' ? 'var(--info)' : 'var(--gray-400)'};cursor:pointer;" onclick="abrirResumo(${s.id}); fecharModal('modalDetalhes');">
+            <div>
+                <strong>${escapeHtml(s.id_pedido || 'S/N')}</strong>
+                <span style="margin-left:6px;font-size:0.8rem;color:var(--gray-600);">${escapeHtml(s.nome_cliente || '')}</span>
+                <span style="margin-left:6px;font-size:0.6rem;background:var(--gray-100);padding:1px 6px;border-radius:50px;">${STATUS_LABELS[s.status] || s.status}</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+                <button onclick="event.stopPropagation(); abrirModalEditar(${s.id})" style="background:none;border:none;cursor:pointer;color:var(--gray-400);"><i class="fas fa-edit"></i></button>
+                <button onclick="event.stopPropagation(); excluirServico(${s.id})" style="background:none;border:none;cursor:pointer;color:var(--danger);"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>`;
+    });
+    html += '</div>';
+    body.innerHTML = html;
+    document.getElementById('detalhesTitulo').innerHTML = `<i class="fas fa-calendar-day"></i> ${formatarData(dataStr)} - ${servicos.length} serviço(s)`;
+    abrirModal('modalDetalhes');
+}
+
+// ============================================================
+// TRANSFERIR PARA TAREFA (modal profissional, sem prompt do navegador)
+// ============================================================
+function transferirParaTarefa() {
+    if (!servicoResumoAtual) return;
+    const s = servicoResumoAtual;
+    document.getElementById('transferirResumoInfo').innerHTML =
+        `<strong>#${escapeHtml(s.id_pedido || 'S/N')}</strong> — ${escapeHtml(s.nome_cliente || 'Sem cliente')}` +
+        `<br><span style="font-size:0.7rem;color:var(--gray-500);">Terceiro: ${escapeHtml(s.terceiro || '-')}</span>`;
+    const input = document.getElementById('transferirDestino');
+    input.value = '';
+    fecharModal('modalResumo');
+    abrirModal('modalTransferir');
+    setTimeout(() => input.focus(), 60);
+}
+
+async function confirmarTransferencia() {
+    if (!servicoResumoAtual) { fecharModal('modalTransferir'); return; }
+    const destino = document.getElementById('transferirDestino').value.trim().toUpperCase();
+    if (!destino) { mostrarToast('⚠️ Informe o usuário de destino!', 'warning'); return; }
+
+    const btn = document.getElementById('btnConfirmarTransferencia');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transferindo...';
+    try {
+        await apiFetch('tarefas', {
+            method: 'POST',
+            body: JSON.stringify({
+                titulo: servicoResumoAtual.titulo || servicoResumoAtual.id_pedido || 'Serviço terceiro',
+                id_pedido: servicoResumoAtual.id_pedido,
+                nome_cliente: servicoResumoAtual.nome_cliente,
+                descricao: servicoResumoAtual.descricao,
+                prioridade: 'Médio',
+                status: 'Não iniciado',
+                owner: destino,
+                transferida_de: 'TERCEIROS',
+                transferida_em: new Date().toISOString()
+            })
+        });
+        await apiFetch('terceiros/' + servicoResumoAtual.id, { method: 'DELETE' });
+        mostrarToast(`✅ Transferido para ${destino}!`, 'success');
+        fecharModal('modalTransferir');
+        await carregarDados();
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-exchange-alt"></i> Transferir';
+    }
+}
+
+function editarDoResumo() {
+    if (servicoResumoAtual) {
+        fecharModal('modalResumo');
+        abrirModalEditar(servicoResumoAtual.id);
+    }
+}
+
+async function excluirServicoDoResumo() {
+    if (!servicoResumoAtual) return;
+    const ok = await confirmar({
+        titulo: 'Excluir serviço',
+        icone: 'fa-triangle-exclamation',
+        mensagem: 'Tem certeza que deseja excluir este serviço? Essa ação não pode ser desfeita.',
+        textoOk: '<i class="fas fa-trash"></i> Excluir',
+        perigo: true
+    });
+    if (!ok) return;
+    try {
+        await apiFetch('terceiros/' + servicoResumoAtual.id, { method: 'DELETE' });
+        mostrarToast('🗑️ Excluído!', 'success');
+        fecharModal('modalResumo');
+        await carregarDados();
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// DRAG AND DROP - COM BLOQUEIO DE DOMINGO
+// ============================================================
+let arrastandoId = null;
+let arrastandoOrigem = null;
+
+function iniciarDrag(e, id, dataOrigem) {
+    arrastandoId = id;
+    arrastandoOrigem = dataOrigem;
+    e.target.classList.add('dragging');
+}
+
+function finalizarDrag(e) {
+    e.target.classList.remove('dragging');
+    document.querySelectorAll('.dia-cell').forEach(c => c.classList.remove('drag-over'));
+}
+
+async function executarDrop(e) {
+    e.preventDefault();
+    const cell = e.currentTarget;
+    cell.classList.remove('drag-over');
+    const novaData = cell.getAttribute('data-data');
+    if (!novaData || !arrastandoId || novaData === arrastandoOrigem) return;
+    
+    // 🔥 VERIFICA SE É DOMINGO
+    if (ehDomingo(novaData)) {
+        mostrarToast('⛔ Não é permitido mover para domingo!', 'error');
+        return;
+    }
+    
+    try {
+        await apiFetch('terceiros/' + arrastandoId, {
+            method: 'PATCH',
+            body: JSON.stringify({ data_prevista: novaData })
+        });
+        mostrarToast(`🔄 Movido para ${formatarData(novaData)}`, 'success');
+        await carregarDados();
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// GERENCIAR TERCEIROS
+// ============================================================
+function abrirGerenciarTerceiros() {
+    abrirModal('modalTerceiros');
+    carregarListaTerceirosUI();
+}
+
+async function carregarListaTerceirosUI() {
+    const container = document.getElementById('listaTerceirosContainer');
+    try {
+        const terceiros = await apiFetch('lista_terceiros');
+        if (!terceiros || terceiros.length === 0) {
+            container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray-500);">📭 Nenhum terceiro</div>';
+            return;
+        }
+        container.innerHTML = terceiros.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--gray-200);">
+            <span><strong>${escapeHtml(t.nome)}</strong> <span style="font-size:0.7rem;color:var(--gray-500);">(${t.prazo_padrao || 30} dias)</span></span>
+            <button onclick="removerTerceiro(${t.id})" style="background:none;border:none;color:var(--danger);cursor:pointer;"><i class="fas fa-trash"></i></button>
+        </div>`).join('');
+    } catch (e) {
+        container.innerHTML = '<div style="color:var(--danger);text-align:center;">Erro ao carregar.</div>';
+    }
+}
+
+async function adicionarTerceiro() {
+    const nome = document.getElementById('novoTerceiroInput').value.trim().toUpperCase();
+    const prazo = parseInt(document.getElementById('novoTerceiroPrazo').value) || 30;
+    if (!nome) { mostrarToast('⚠️ Digite o nome!', 'warning'); return; }
+    try {
+        await apiFetch('lista_terceiros', { method: 'POST', body: JSON.stringify({ nome, prazo_padrao: prazo }) });
+        mostrarToast(`✅ ${nome} adicionado!`, 'success');
+        document.getElementById('novoTerceiroInput').value = '';
+        await carregarDados();
+        carregarListaTerceirosUI();
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    }
+}
+
+async function removerTerceiro(id) {
+    const ok = await confirmar({
+        titulo: 'Remover terceiro',
+        icone: 'fa-triangle-exclamation',
+        mensagem: 'Remover este terceiro da lista? Serviços já cadastrados com ele não são afetados.',
+        textoOk: '<i class="fas fa-trash"></i> Remover',
+        perigo: true
+    });
+    if (!ok) return;
+    try {
+        await apiFetch('lista_terceiros/' + id, { method: 'DELETE' });
+        mostrarToast('🗑️ Removido!', 'success');
+        await carregarDados();
+        carregarListaTerceirosUI();
+    } catch (e) {
+        mostrarToast('❌ Erro: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+    debugLog('🚀 Inicializando Controle de Terceiros...', 'info');
+    // sincroniza o ícone do botão de tema com o tema já aplicado
+    aplicarTema(document.documentElement.getAttribute('data-theme'));
+    // dentro do sistema (iframe) o tema é controlado pelo index.html —
+    // esconde o botão local pra não conflitar
+    if (window.parent !== window) {
+        const bt = document.getElementById('btnTema');
+        if (bt) bt.style.display = 'none';
+    }
+    // modal de transferência: botão + Enter no campo
+    document.getElementById('btnConfirmarTransferencia').addEventListener('click', confirmarTransferencia);
+    document.getElementById('transferirDestino').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); confirmarTransferencia(); }
+    });
+
+    // 🔎 buscador
+    const buscaInput = document.getElementById('buscaInput');
+    let buscaTimer = null;
+    buscaInput.addEventListener('input', () => {
+        clearTimeout(buscaTimer);
+        buscaTimer = setTimeout(() => renderBuscaResultados(buscaInput.value), 180);
+    });
+    document.getElementById('buscaLimpar').addEventListener('click', () => {
+        buscaInput.value = '';
+        renderBuscaResultados('');
+        buscaInput.focus();
+    });
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.busca-bar')) document.getElementById('buscaResultados').classList.remove('show');
+    });
+
+    if (!verificarLogin()) return;
+    carregarDados().then(() => {
+        // 🔎 abre direto o serviço quando vem de um link da busca global
+        // (tarefas.html?...&buscar=ID -> controle_terceiros.html?buscar=ID)
+        const buscarId = new URLSearchParams(location.search).get('buscar');
+        if (buscarId) abrirResumo(parseInt(buscarId));
+    }).catch(() => {});
+
+    setInterval(() => {
+        debugLog('🔄 Polling automático...', 'info');
+        carregarDados().catch(() => {});
+    }, 30000);
+    // alarmes: confere de minuto em minuto (independente do polling de dados)
+    setInterval(verificarAlarmes, 60000);
+});
+
+// 🔥 REMOVIDO: Não fecha mais ao clicar fora do modal
+</script>
+</body>
+</html>

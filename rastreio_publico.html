@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Acompanhe seu Pedido — Minha Empresa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F3B5C;
+            --primary-dark: #0A2A42;
+            --secondary: #1B4F72;
+            --accent: #E67E22;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --surface: #FFFFFF;
+            --bg-page: #F1F5F9;
+            --border: #E5E7EB;
+            --radius: 16px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+            --shadow-md: 0 10px 30px rgba(15,59,92,.08);
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--gray-800);
+            min-height: 100vh;
+            padding: 32px 16px 60px;
+            font-size: 15px;
+        }
+        .wrap { max-width: 640px; margin: 0 auto; }
+
+        /* ===== MARCA ===== */
+        .brand { text-align: center; margin-bottom: 28px; }
+        .brand .mark {
+            width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 14px;
+            background: var(--surface);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-md); color: #fff; font-size: 1.5rem;
+            padding: 10px; overflow: hidden;
+        }
+        .brand .mark img { width: 100%; height: 100%; object-fit: contain; }
+        .brand .mark.mark-fallback { background: linear-gradient(135deg, var(--primary), var(--secondary)); width: 56px; height: 56px; padding: 0; }
+        .brand h1 { font-size: 1.3rem; color: var(--primary-dark); font-weight: 800; }
+        .brand p { font-size: .84rem; color: var(--gray-500); margin-top: 4px; }
+
+        /* ===== ESTADOS (carregando / erro) ===== */
+        .state-card {
+            background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+            padding: 48px 32px; text-align: center;
+        }
+        .state-card i.big { font-size: 2.6rem; margin-bottom: 16px; display: block; }
+        .state-card.loading i.big { color: var(--secondary); }
+        .state-card.erro i.big { color: var(--danger); }
+        .state-card h2 { font-size: 1.1rem; color: var(--gray-800); margin-bottom: 8px; }
+        .state-card p { font-size: .88rem; color: var(--gray-500); line-height: 1.55; }
+
+        /* ===== CARD BASE ===== */
+        .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 26px 28px; margin-bottom: 18px; }
+        .card h3 { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+        /* ===== CABEÇALHO DO PEDIDO ===== */
+        .pedido-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+        .pedido-head .num { font-size: 1.15rem; font-weight: 800; color: var(--gray-800); }
+        .pedido-head .cliente { font-size: .86rem; color: var(--gray-500); margin-top: 3px; }
+        .badge { padding: 5px 14px; border-radius: 50px; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+        .b-insercao  { background: #DBEAFE; color: #1D4ED8; }
+        .b-financeiro{ background: #EDE9FE; color: #6D28D9; }
+        .b-cgp       { background: #E0E7FF; color: #3730A3; }
+        .b-producao  { background: var(--warning-light); color: #B45309; }
+        .b-expedicao { background: #E0F2FE; color: #0369A1; }
+        .b-concluido { background: var(--success-light); color: #047857; }
+        .b-cancelado { background: var(--danger-light); color: var(--danger); }
+
+        .cancel-banner { background: var(--danger-light); border: 1px solid rgba(239,68,68,.25); border-radius: 12px; padding: 14px 16px; margin-top: 16px; color: #991B1B; font-size: .86rem; line-height: 1.5; }
+        .cancel-banner strong { display: block; margin-bottom: 3px; font-size: .82rem; text-transform: uppercase; letter-spacing: .4px; }
+
+        /* ===== BARRA DE PRAZO ===== */
+        .prazo-bar-track { background: var(--gray-100); border-radius: 50px; height: 9px; overflow: hidden; margin-top: 14px; }
+        .prazo-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--secondary), var(--primary)); transition: width .4s; }
+        .prazo-bar-fill.atrasado { background: linear-gradient(90deg, var(--warning), var(--danger)); }
+        .prazo-info { display: flex; justify-content: space-between; font-size: .74rem; color: var(--gray-500); margin-top: 8px; }
+        .prazo-info strong { color: var(--gray-700); }
+
+        /* ===== STEPPER HORIZONTAL (etapas) ===== */
+        .stepper { display: flex; align-items: flex-start; margin-top: 4px; overflow-x: auto; padding-bottom: 4px; }
+        .step { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 62px; flex-shrink: 0; }
+        .step .dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .95rem; background: var(--gray-100); color: var(--gray-400); border: 2px solid var(--gray-200); flex-shrink: 0; }
+        .step.done .dot { background: var(--success); border-color: var(--success); color: #fff; }
+        .step.atual .dot { background: var(--warning); border-color: var(--warning); color: #fff; }
+        .step .lbl { font-size: .66rem; font-weight: 700; color: var(--gray-400); text-align: center; }
+        .step.done .lbl { color: #047857; }
+        .step.atual .lbl { color: #B45309; }
+        .line { flex: 1; height: 3px; background: var(--gray-200); margin-top: 17px; min-width: 16px; }
+        .line.done { background: var(--success); }
+
+        /* ===== LINHA DO TEMPO VERTICAL ===== */
+        .timeline { display: flex; flex-direction: column; }
+        .tl-item { display: flex; gap: 14px; }
+        .tl-item .tl-icon-col { display: flex; flex-direction: column; align-items: center; }
+        .tl-item .tl-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0; background: var(--gray-100); color: var(--gray-400); border: 2px solid var(--gray-200); }
+        .tl-item.done .tl-icon { background: var(--success); border-color: var(--success); color: #fff; }
+        .tl-item.atual .tl-icon { background: var(--warning); border-color: var(--warning); color: #fff; }
+        .tl-item .tl-line { width: 2px; flex: 1; background: var(--gray-200); margin: 2px 0; }
+        .tl-item.done .tl-line { background: var(--success); }
+        .tl-item:last-child .tl-line { display: none; }
+        .tl-content { padding-bottom: 22px; flex: 1; }
+        .tl-content .tl-title { font-weight: 800; font-size: .92rem; color: var(--gray-800); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tl-content .tl-desc { font-size: .82rem; color: var(--gray-500); margin-top: 3px; line-height: 1.5; }
+        .tl-content .tl-data { font-size: .72rem; color: var(--gray-400); margin-top: 4px; }
+        .tl-tag { font-size: .62rem; font-weight: 800; text-transform: uppercase; padding: 2px 9px; border-radius: 50px; background: var(--warning-light); color: #B45309; }
+        .tl-subs { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .tl-sub { background: var(--gray-50); border-left: 3px solid var(--secondary); border-radius: 8px; padding: 7px 11px; }
+        .tl-sub-msg { font-size: .8rem; color: var(--gray-700); }
+        .tl-sub-data { font-size: .66rem; color: var(--gray-400); margin-top: 2px; }
+
+        /* sub-linha do tempo da Produção: separando itens -> em produção na marcenaria */
+        .tl-substeps { margin-top: 12px; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 12px; padding: 12px 14px 4px; }
+        .tl-ss { display: flex; gap: 11px; }
+        .tl-ss .ss-col { display: flex; flex-direction: column; align-items: center; }
+        .tl-ss .ss-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .6rem; flex-shrink: 0; background: var(--gray-100); color: var(--gray-400); border: 2px solid var(--gray-200); }
+        .tl-ss.done .ss-dot { background: var(--success); border-color: var(--success); color: #fff; }
+        .tl-ss.atual .ss-dot { background: var(--warning); border-color: var(--warning); color: #fff; }
+        .tl-ss .ss-line { width: 2px; flex: 1; background: var(--gray-200); margin: 2px 0; min-height: 10px; }
+        .tl-ss.done .ss-line { background: var(--success); }
+        .tl-ss:last-child .ss-line { display: none; }
+        .tl-ss .ss-body { padding-bottom: 12px; flex: 1; }
+        .tl-ss .ss-titulo { font-weight: 700; font-size: .84rem; color: var(--gray-500); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .tl-ss.done .ss-titulo { color: #047857; }
+        .tl-ss.atual .ss-titulo { color: var(--gray-800); }
+        .tl-ss .ss-desc { font-size: .78rem; color: var(--gray-500); margin-top: 2px; line-height: 1.45; }
+        .tl-ss.atual .ss-desc { color: var(--gray-700); }
+        .tl-ss .ss-data { font-size: .68rem; color: var(--gray-400); margin-top: 3px; }
+
+        /* ===== AVISO DA EQUIPE (recálculo de previsão) ===== */
+        .aviso-banner { background: linear-gradient(135deg, #FEF3C7, #FDE9C8); border: 1px solid rgba(180,83,9,.25); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; display: flex; gap: 12px; align-items: flex-start; }
+        .aviso-banner i { color: #B45309; font-size: 1.2rem; margin-top: 2px; }
+        .aviso-banner .a-title { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: #92400E; }
+        .aviso-banner .a-msg { font-size: .86rem; color: #78350F; margin-top: 4px; line-height: 1.5; }
+        .aviso-banner .a-data { font-size: .7rem; color: #92400E; opacity: .75; margin-top: 6px; }
+
+        /* ===== PEDIDO CONCLUÍDO ===== */
+        .sucesso-banner { background: linear-gradient(135deg, #D1FAE5, #BBF7D0); border: 1px solid rgba(4,120,87,.25); border-radius: 14px; padding: 18px; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; text-align: left; }
+        .sucesso-banner i { color: #047857; font-size: 1.6rem; }
+        .sucesso-banner .s-title { font-size: 1rem; font-weight: 800; color: #065F46; }
+        .sucesso-banner .s-msg { font-size: .84rem; color: #047857; margin-top: 2px; }
+        #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+        /* ===== CHAT COM A EQUIPE ===== */
+        .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 14px; padding: 4px 2px; }
+        .chat-msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: .86rem; line-height: 1.45; }
+        .chat-msg.cliente { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+        .chat-msg.equipe { align-self: flex-start; background: var(--gray-100); color: var(--gray-800); border-bottom-left-radius: 4px; }
+        .chat-msg .c-quando { font-size: .66rem; opacity: .75; margin-top: 4px; }
+        .chat-msg .c-autor { font-size: .64rem; opacity: .85; font-weight: 700; margin-bottom: 2px; }
+        .chat-vazio { text-align: center; color: var(--gray-400); font-size: .84rem; padding: 10px 0 16px; }
+        .chat-form { display: flex; gap: 8px; }
+        .chat-form textarea { flex: 1; min-height: 46px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 12px; font-family: inherit; font-size: .86rem; resize: vertical; }
+        .chat-form button { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 0 18px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: .85rem; }
+        .chat-form button:disabled { opacity: .5; cursor: not-allowed; }
+        .chat-icon-btn { background: var(--gray-100); color: var(--gray-600); border: none; border-radius: 12px; width: 44px; height: 46px; flex-shrink: 0; cursor: pointer; font-size: 1.05rem; }
+        .chat-icon-btn:hover { background: var(--gray-200); }
+        .chat-img { max-width: 220px; max-height: 220px; border-radius: 10px; display: block; margin-top: 6px; cursor: pointer; }
+        .chat-preview { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .chat-preview .prev-wrap { position: relative; display: inline-block; }
+        .chat-preview img { width: 68px; height: 68px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+        .chat-preview .prev-rm { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: var(--danger); color: #fff; border: 2px solid #fff; cursor: pointer; font-size: .7rem; }
+
+        /* ===== NOTIFICAÇÕES ===== */
+        .notif-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; box-shadow: var(--shadow-sm); font-size: .82rem; color: var(--gray-600); flex-wrap: wrap; }
+        .notif-bar button { background: var(--primary); color: #fff; border: none; border-radius: 50px; padding: 8px 16px; font-weight: 700; font-size: .78rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .notif-bar.ativo { background: var(--success-light); color: #047857; }
+        .notif-bar.ativo button { display: none; }
+
+        /* ===== LIGHTBOX ===== */
+        .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 4000; justify-content: center; align-items: center; padding: 24px; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+        .lightbox .lb-x { position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,.15); color: #fff; border: none; width: 40px; height: 40px; border-radius: 10px; font-size: 1.1rem; cursor: pointer; }
+
+        @media (max-width: 480px) {
+            .chat-msg { max-width: 88%; }
+            .chat-img { max-width: 100%; }
+        }
+
+        .desc-box { font-size: .88rem; color: var(--gray-700); line-height: 1.6; background: var(--gray-50); border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--border); font-size: .88rem; color: var(--gray-700); }
+        .item-row:last-child { border-bottom: none; }
+        .item-row .item-qty { font-weight: 800; color: var(--primary); background: var(--gray-50); padding: 3px 12px; border-radius: 50px; font-size: .82rem; }
+        .ambientes-wrap { white-space: normal; }
+        .ambiente-row { display: flex; justify-content: space-between; align-items: center; background: var(--gray-50); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 6px; cursor: pointer; font-size: .86rem; font-weight: 700; color: var(--gray-800); transition: .15s; }
+        .ambiente-row:hover { border-color: var(--secondary); }
+        .amb-chevron { transition: transform .2s; margin-right: 8px; color: var(--secondary); }
+        .amb-chevron.aberto { transform: rotate(90deg); }
+        .amb-count { font-size: .72rem; font-weight: 700; color: var(--gray-500); background: #fff; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--border); }
+        .ambiente-itens { padding: 2px 4px 8px 30px; margin: -2px 0 6px; }
+        .amb-item { font-size: .82rem; color: var(--gray-600); padding: 6px 0; border-bottom: 1px dashed var(--border); }
+        .amb-item:last-child { border-bottom: none; }
+        .amb-item i { color: var(--secondary); margin-right: 8px; font-size: .74rem; }
+
+        .footer-help { text-align: center; padding: 8px 10px 0; }
+        .footer-help p { font-size: .8rem; color: var(--gray-500); line-height: 1.6; }
+        .footer-help strong { color: var(--gray-700); }
+
+        [hidden] { display: none !important; }
+
+        @media (max-width: 480px) {
+            body { padding: 20px 10px 40px; }
+            .card { padding: 20px; }
+            .step { min-width: 52px; }
+            .step .lbl { font-size: .6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="brand">
+        <div class="mark" id="brandMark"><img src="logo_empresa.png" alt="Minha Empresa" onerror="document.getElementById('brandMark').classList.add('mark-fallback');this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-door-closed'}))"></div>
+        <h1>Minha Empresa</h1>
+        <p>Acompanhamento do seu pedido</p>
+    </div>
+
+    <div class="state-card loading" id="stLoading">
+        <i class="fas fa-spinner fa-spin big"></i>
+        <h2>Carregando seu pedido...</h2>
+    </div>
+
+    <div class="state-card erro" id="stErro" hidden>
+        <i class="fas fa-circle-exclamation big"></i>
+        <h2>Não foi possível abrir este pedido</h2>
+        <p id="stErroMsg">Verifique se o link está completo e correto.</p>
+    </div>
+
+    <canvas id="confettiCanvas" hidden></canvas>
+
+    <div id="conteudo" hidden>
+        <div id="sucessoBanner"></div>
+
+        <div class="notif-bar" id="notifBar">
+            <span><i class="fas fa-bell"></i> Ative as notificações pra saber assim que a equipe responder.</span>
+            <button id="btnNotif" type="button">Ativar notificações</button>
+        </div>
+
+        <div id="avisoBanner"></div>
+
+        <div class="card">
+            <div class="pedido-head">
+                <div>
+                    <div class="num" id="pedNumero"></div>
+                    <div class="cliente" id="pedCliente"></div>
+                </div>
+                <span class="badge" id="pedBadge"></span>
+            </div>
+            <div id="pedCancelInfo"></div>
+            <div id="pedPrazoInfo"></div>
+        </div>
+
+        <div class="card" id="cardEtapas">
+            <h3><i class="fas fa-route"></i> Status do seu pedido</h3>
+            <div class="stepper" id="stepperEtapas"></div>
+        </div>
+
+        <div class="card" id="cardTimeline">
+            <h3><i class="fas fa-clock-rotate-left"></i> Linha do tempo</h3>
+            <div class="timeline" id="timelineEtapas"></div>
+        </div>
+
+        <div class="card" id="cardItens" hidden>
+            <h3><i class="fas fa-door-closed"></i> Itens do pedido</h3>
+            <div id="itensLista"></div>
+        </div>
+
+        <div class="card" id="cardDescricao" hidden>
+            <h3><i class="fas fa-file-lines"></i> Sobre o pedido</h3>
+            <div class="desc-box" id="pedDescricao"></div>
+        </div>
+
+        <div class="card" id="cardChat" hidden>
+            <h3><i class="fas fa-comments"></i> Fale com a nossa equipe</h3>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="chat-preview" id="chatPreview" hidden></div>
+            <form class="chat-form" id="chatForm">
+                <input type="file" id="fileGaleria" accept="image/*" hidden>
+                <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+                <button type="button" class="chat-icon-btn" id="btnGaleria" title="Enviar foto do dispositivo"><i class="fas fa-image"></i></button>
+                <button type="button" class="chat-icon-btn" id="btnCamera" title="Tirar uma foto agora"><i class="fas fa-camera"></i></button>
+                <textarea id="chatInput" placeholder="Escreva uma observação para a equipe..." maxlength="1000"></textarea>
+                <button type="submit" id="chatBtn"><i class="fas fa-paper-plane"></i></button>
+            </form>
+        </div>
+
+        <div class="footer-help">
+            <p>Precisa de ajuda com este pedido? Fale com a equipe <strong>Minha Empresa</strong> pelo canal que você já utiliza — informe o número <strong id="footNumero"></strong> para agilizar o atendimento.</p>
+        </div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="fecharLightbox()">
+    <button class="lb-x" onclick="event.stopPropagation();fecharLightbox()"><i class="fas fa-xmark"></i></button>
+    <img id="lightboxImg" src="" onclick="event.stopPropagation()">
+</div>
+
+<script>
+const API_URL = 'api/api_pedidos.php';
+const STATUS_LABEL = { insercao: 'Inserção', financeiro: 'Financeiro', cgp: 'CGP', producao: 'Produção', expedicao: 'Expedição', concluido: 'Concluído', cancelado: 'Cancelado' };
+const ETAPA_DESC = {
+    insercao: 'Seu pedido foi registrado em nosso sistema.',
+    financeiro: 'Conferência do pagamento e das condições comerciais.',
+    cgp: 'Revisão técnica e liberação para a produção.',
+    producao: 'Seu pedido está sendo fabricado.',
+    expedicao: 'Pedido pronto, sendo preparado para envio/retirada.',
+    concluido: 'Pedido concluído.'
+};
+const ETAPA_ICON = { insercao: 'fa-file-circle-check', financeiro: 'fa-file-invoice-dollar', cgp: 'fa-clipboard-check', producao: 'fa-industry', expedicao: 'fa-dolly', concluido: 'fa-circle-check' };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+function fmtDataCurta(d) {
+    if (!d) return null;
+    // data "AAAA-MM-DD" pura (sem hora) precisa virar meia-noite LOCAL —
+    // se não, o JS interpreta como UTC e no fuso de Brasília ela volta 1 dia.
+    const x = new Date(d.includes('T') ? d : d + 'T00:00:00');
+    if (isNaN(x)) return null;
+    return x.toLocaleDateString('pt-BR');
+}
+function fmtDataHora(d) {
+    if (!d) return null;
+    const x = new Date(d.replace(' ', 'T'));
+    if (isNaN(x)) return null;
+    return x.toLocaleDateString('pt-BR') + ' às ' + x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function mostrarErro(msg) {
+    document.getElementById('stLoading').hidden = true;
+    document.getElementById('stErroMsg').textContent = msg || 'Verifique se o link está completo e correto.';
+    document.getElementById('stErro').hidden = false;
+}
+
+// redimensiona/comprime a foto antes de mandar (funciona com arquivo do PC,
+// galeria do celular ou foto tirada na hora pela câmera)
+function lerImagemComprimida(file, maxLado = 1280, q = 0.72) {
+    return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                let w = img.width, h = img.height;
+                if (w > maxLado || h > maxLado) {
+                    if (w > h) { h = Math.round(h * maxLado / w); w = maxLado; }
+                    else { w = Math.round(w * maxLado / h); h = maxLado; }
+                }
+                const cv = document.createElement('canvas');
+                cv.width = w; cv.height = h;
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(cv.toDataURL('image/jpeg', q));
+            };
+            img.onerror = reject;
+            img.src = fr.result;
+        };
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+    });
+}
+
+function abrirLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+}
+function fecharLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+// confete comemorativo quando o pedido chega em Concluído — sem biblioteca externa
+function dispararConfete() {
+    const canvas = document.getElementById('confettiCanvas');
+    canvas.hidden = false;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+    const cores = ['#0F3B5C', '#1B4F72', '#E67E22', '#10B981', '#F59E0B', '#EF4444'];
+    const particulas = [];
+    for (let i = 0; i < 140; i++) {
+        particulas.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * canvas.height * 0.5,
+            w: 6 + Math.random() * 6,
+            h: 8 + Math.random() * 8,
+            cor: cores[Math.floor(Math.random() * cores.length)],
+            vy: 2 + Math.random() * 3,
+            vx: -1.5 + Math.random() * 3,
+            rot: Math.random() * 360,
+            vrot: -8 + Math.random() * 16
+        });
+    }
+    const inicio = Date.now();
+    function passo() {
+        const decorrido = Date.now() - inicio;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particulas.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.cor;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+        });
+        if (decorrido < 3200) {
+            requestAnimationFrame(passo);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvas.hidden = true;
+        }
+    }
+    requestAnimationFrame(passo);
+}
+
+// beep curto sem precisar de arquivo de áudio
+function tocarBeep() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sine'; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+}
+
+function montarStepper(etapas) {
+    return etapas.map((e, i) => {
+        const cls = e.concluida ? 'done' : (e.atual ? 'atual' : '');
+        const icone = e.concluida ? '<i class="fas fa-check"></i>' : (e.atual ? '<i class="fas fa-hourglass-half"></i>' : '<i class="fas fa-lock"></i>');
+        const step = `<div class="step ${cls}"><div class="dot">${icone}</div><div class="lbl">${esc(e.label)}</div></div>`;
+        const linha = i < etapas.length - 1 ? `<div class="line ${e.concluida ? 'done' : ''}"></div>` : '';
+        return step + linha;
+    }).join('');
+}
+
+// sub-linha do tempo da etapa Produção (vem de api_pedidos.php: lê o status do pedido no producao.html)
+function montarSubetapas(subs) {
+    if (!subs || !subs.length) return '';
+    return '<div class="tl-substeps">' + subs.map(s => {
+        const cls = s.concluida ? 'done' : (s.atual ? 'atual' : '');
+        const icone = s.concluida ? '<i class="fas fa-check"></i>' : (s.atual ? '<i class="fas fa-hourglass-half"></i>' : '<i class="fas fa-lock"></i>');
+        const data = fmtDataHora(s.data);
+        return `<div class="tl-ss ${cls}">
+            <div class="ss-col"><div class="ss-dot">${icone}</div><div class="ss-line"></div></div>
+            <div class="ss-body">
+                <div class="ss-titulo">${esc(s.label)} ${s.atual ? '<span class="tl-tag">Em andamento</span>' : ''}</div>
+                ${s.descricao ? `<div class="ss-desc">${esc(s.descricao)}</div>` : ''}
+                ${data ? `<div class="ss-data">${data}</div>` : ''}
+            </div>
+        </div>`;
+    }).join('') + '</div>';
+}
+
+function montarTimeline(etapas) {
+    return etapas.map(e => {
+        const cls = e.concluida ? 'done' : (e.atual ? 'atual' : '');
+        const icone = e.concluida ? '<i class="fas fa-check"></i>' : `<i class="fas ${ETAPA_ICON[e.chave] || 'fa-circle'}"></i>`;
+        const data = fmtDataHora(e.data);
+        const subs = (e.atualizacoes || []).map(a => `<div class="tl-sub">
+            <div class="tl-sub-msg">${esc(a.mensagem)}</div>
+            <div class="tl-sub-data">${fmtDataHora(a.data) || ''}</div>
+        </div>`).join('');
+        return `<div class="tl-item ${cls}">
+            <div class="tl-icon-col"><div class="tl-icon">${icone}</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+                <div class="tl-title">${esc(e.label)} ${e.atual ? '<span class="tl-tag">Em andamento</span>' : ''}</div>
+                <div class="tl-desc">${esc(ETAPA_DESC[e.chave] || '')}</div>
+                <div class="tl-data">${data ? data : (e.concluida || e.atual ? '' : 'Aguardando etapas anteriores')}</div>
+                ${montarSubetapas(e.subetapas)}
+                ${subs ? `<div class="tl-subs">${subs}</div>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function montarChat(mensagens) {
+    const lista = (mensagens || []).filter(m => m.tipo !== 'aviso');
+    if (!lista.length) return '<div class="chat-vazio">Nenhuma mensagem ainda. Deixe uma observação pra nossa equipe se precisar.</div>';
+    return lista.map((msg) => {
+        const autor = (msg.remetente === 'equipe' && msg.usuario) ? `<div class="c-autor">${esc(msg.usuario)} — Minha Empresa</div>` : '';
+        return `<div class="chat-msg ${msg.remetente === 'cliente' ? 'cliente' : 'equipe'}">
+        ${autor}
+        ${msg.mensagem ? esc(msg.mensagem) : ''}
+        ${msg.imagem ? `<img class="chat-img" src="${msg.imagem}" onclick="abrirLightbox(this.src)">` : ''}
+        <div class="c-quando">${fmtDataHora(msg.data_criacao) || ''}</div>
+    </div>`;
+    }).join('');
+}
+
+// lê a descrição já organizada por ambiente ("🚪 NOME" + "• item") e devolve
+// os grupos com seus itens, pra cada ambiente poder ser aberto individualmente
+function parseGruposDescricao(descricao) {
+    const linhas = descricao.split('\n');
+    const grupos = [];
+    let atual = null;
+    linhas.forEach(linhaOriginal => {
+        const linha = linhaOriginal.trim();
+        if (!linha) return;
+        const mGrupo = linha.match(/^🚪\s*(.+)$/);
+        if (mGrupo) { atual = { nome: mGrupo[1].trim(), itens: [] }; grupos.push(atual); return; }
+        const mItem = linha.match(/^•\s*(.+)$/);
+        if (mItem && atual) { atual.itens.push(mItem[1].trim()); return; }
+        const mObs = linha.match(/^Obs\.?:?\s*(.+)$/i);
+        if (mObs && atual && atual.itens.length) {
+            atual.itens[atual.itens.length - 1] += ` (${mObs[1].trim()})`;
+        }
+    });
+    return grupos;
+}
+// lembra quais ambientes estão abertos (por nome, não por posição) pra não
+// fechar sozinho quando a página atualiza sozinha a cada poucos segundos —
+// só fecha se o usuário clicar de novo pra ocultar.
+const ambientesAbertos = new Set();
+function chaveAmbiente(nome) { return nome.replace(/[^a-zA-Z0-9]+/g, '_'); }
+function toggleAmbiente(chave) {
+    const el = document.getElementById('ambItens_' + chave);
+    const chevron = document.getElementById('ambChevron_' + chave);
+    const estavaAberto = !el.hidden;
+    el.hidden = estavaAberto;
+    if (chevron) chevron.classList.toggle('aberto', !estavaAberto);
+    if (estavaAberto) ambientesAbertos.delete(chave);
+    else ambientesAbertos.add(chave);
+}
+
+function montarAviso(mensagens) {
+    const avisos = (mensagens || []).filter(m => m.tipo === 'aviso');
+    if (!avisos.length) return '';
+    const ultimo = avisos[avisos.length - 1];
+    return `<div class="aviso-banner">
+        <i class="fas fa-triangle-exclamation"></i>
+        <div>
+            <div class="a-title">Aviso da equipe Minha Empresa</div>
+            <div class="a-msg">${esc(ultimo.mensagem)}</div>
+            <div class="a-data">${fmtDataHora(ultimo.data_criacao) || ''}</div>
+        </div>
+    </div>`;
+}
+
+let TOKEN_ATUAL = null;
+let confeteJaMostrado = false;
+
+function renderPedido(p) {
+    document.getElementById('stLoading').hidden = true;
+    document.getElementById('conteudo').hidden = false;
+
+    document.title = 'Pedido ' + p.cliente_id + ' — Minha Empresa';
+    document.getElementById('pedNumero').textContent = 'Pedido ' + p.cliente_id;
+    document.getElementById('pedCliente').textContent = p.cliente_nome || '';
+    document.getElementById('footNumero').textContent = p.cliente_id;
+    document.getElementById('pedBadge').className = 'badge b-' + p.status;
+    document.getElementById('pedBadge').textContent = p.status_label || STATUS_LABEL[p.status] || p.status;
+
+    document.getElementById('avisoBanner').innerHTML = montarAviso(p.mensagens);
+
+    if (p.status === 'concluido') {
+        document.getElementById('sucessoBanner').innerHTML = `<div class="sucesso-banner">
+            <i class="fas fa-circle-check"></i>
+            <div><div class="s-title">Pedido finalizado com sucesso!</div><div class="s-msg">Obrigado pela confiança na Minha Empresa.</div></div>
+        </div>`;
+        if (!confeteJaMostrado) { confeteJaMostrado = true; dispararConfete(); }
+    } else {
+        document.getElementById('sucessoBanner').innerHTML = '';
+    }
+
+    const cancelInfo = document.getElementById('pedCancelInfo');
+    const prazoInfo = document.getElementById('pedPrazoInfo');
+    if (p.status === 'cancelado') {
+        cancelInfo.innerHTML = `<div class="cancel-banner"><strong>Pedido cancelado</strong>${p.motivo_cancelamento ? esc(p.motivo_cancelamento) : 'Entre em contato para mais detalhes.'}</div>`;
+        prazoInfo.innerHTML = '';
+        document.getElementById('cardEtapas').hidden = true;
+    } else if (p.prazo_data) {
+        const restante = p.dias_restantes;
+        const restoTxt = p.status === 'concluido'
+            ? 'Pedido concluído'
+            : (p.atrasado ? 'Previsão em revisão' : (restante === 0 ? 'Previsto para hoje' : `${restante} dia(s) até a previsão`));
+        prazoInfo.innerHTML = `
+            <div class="prazo-bar-track"><div class="prazo-bar-fill ${p.atrasado ? 'atrasado' : ''}" style="width:${p.prazo_percentual}%;"></div></div>
+            <div class="prazo-info"><span>Previsão de conclusão: <strong>${fmtDataCurta(p.prazo_data)}</strong></span><span>${restoTxt}</span></div>`;
+    } else {
+        prazoInfo.innerHTML = `<div class="prazo-info" style="margin-top:14px;"><span>Previsão de conclusão ainda não definida.</span></div>`;
+    }
+
+    if (p.status !== 'cancelado') {
+        document.getElementById('stepperEtapas').innerHTML = montarStepper(p.etapas);
+        document.getElementById('timelineEtapas').innerHTML = montarTimeline(p.etapas);
+    } else {
+        document.getElementById('cardTimeline').hidden = true;
+    }
+
+    const itensHtml = [];
+    if (p.qtd_portas_normais > 0) itensHtml.push(`<div class="item-row"><span>Porta normal</span><span class="item-qty">${p.qtd_portas_normais}x</span></div>`);
+    if (p.qtd_portas_correr > 0) itensHtml.push(`<div class="item-row"><span>Porta de correr</span><span class="item-qty">${p.qtd_portas_correr}x</span></div>`);
+    if (itensHtml.length) {
+        document.getElementById('cardItens').hidden = false;
+        document.getElementById('itensLista').innerHTML = itensHtml.join('');
+    } else {
+        document.getElementById('cardItens').hidden = true;
+    }
+
+    if (p.descricao) {
+        document.getElementById('cardDescricao').hidden = false;
+        // se a descrição veio do organizador automático ("🚪 NOME DO GRUPO" por
+        // ambiente, com "• item" embaixo), mostra só os ambientes — toque pra
+        // abrir e ver os itens daquele ambiente. Bem mais clean do que a lista
+        // inteira já aberta.
+        const grupos = parseGruposDescricao(p.descricao);
+        if (grupos.length) {
+            document.getElementById('pedDescricao').innerHTML =
+                '<div style="margin-bottom:10px;">Este pedido contempla portas para — toque para ver os itens:</div>' +
+                '<div class="ambientes-wrap">' +
+                grupos.map(g => {
+                    const chave = chaveAmbiente(g.nome);
+                    const aberto = ambientesAbertos.has(chave);
+                    return `<div class="ambiente-row" onclick="toggleAmbiente('${chave}')"><span><i class="fas fa-chevron-right amb-chevron${aberto ? ' aberto' : ''}" id="ambChevron_${chave}"></i> ${esc(g.nome)}</span><span class="amb-count">${g.itens.length} ${g.itens.length === 1 ? 'item' : 'itens'}</span></div><div class="ambiente-itens" id="ambItens_${chave}" ${aberto ? '' : 'hidden'}>${g.itens.map(it => `<div class="amb-item"><i class="fas fa-door-closed"></i> ${esc(it)}</div>`).join('')}</div>`;
+                }).join('') +
+                '</div>';
+        } else {
+            document.getElementById('pedDescricao').textContent = p.descricao;
+        }
+    } else {
+        document.getElementById('cardDescricao').hidden = true;
+    }
+
+    document.getElementById('cardChat').hidden = false;
+    const chatBox = document.getElementById('chatBox');
+    const pertoDoFim = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight < 60;
+    chatBox.innerHTML = montarChat(p.mensagens);
+    if (pertoDoFim) chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// ---- detecta a mudança "separando itens" -> "em produção na marcenaria" entre um poll e outro ----
+let subetapaAnterior = null;
+function subetapaAtual(p) {
+    const prod = (p.etapas || []).find(e => e.chave === 'producao');
+    const atual = prod && (prod.subetapas || []).find(s => s.atual);
+    return atual ? atual.chave : '';
+}
+
+// ---- detecta mensagem nova da equipe entre um poll e outro, pra avisar o cliente ----
+let contagemEquipeAnterior = null;
+function detectarNovaMensagemEquipe(mensagens) {
+    const daEquipe = (mensagens || []).filter(m => m.remetente === 'equipe');
+    const atual = daEquipe.length;
+    if (contagemEquipeAnterior === null) { contagemEquipeAnterior = atual; return null; }
+    const houveNova = atual > contagemEquipeAnterior;
+    contagemEquipeAnterior = atual;
+    return houveNova ? daEquipe[daEquipe.length - 1] : null;
+}
+
+async function carregarDados(token, primeiraVez) {
+    try {
+        const r = await fetch(`${API_URL}?route=rastreio_publico&t=${encodeURIComponent(token)}`);
+        const p = await r.json();
+        if (!r.ok) { if (primeiraVez) mostrarErro(p && p.error); return; }
+        const novaMsg = detectarNovaMensagemEquipe(p.mensagens);
+        const subAgora = subetapaAtual(p);
+        const separou = subetapaAnterior !== null && subetapaAnterior === 'separando' && subAgora === 'em_producao';
+        subetapaAnterior = subAgora;
+        renderPedido(p);
+        if (separou && !primeiraVez) {
+            tocarBeep();
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Minha Empresa', {
+                    body: 'Seus itens foram separados e o pedido entrou em produção na marcenaria.',
+                    tag: 'gralha-pedido-sub-' + TOKEN_ATUAL
+                });
+            }
+        }
+        if (novaMsg && !primeiraVez) {
+            tocarBeep();
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Minha Empresa respondeu', {
+                    body: novaMsg.tipo === 'aviso' ? 'Novo aviso sobre o seu pedido.' : (novaMsg.mensagem || 'Você recebeu uma foto.'),
+                    tag: 'gralha-pedido-' + TOKEN_ATUAL
+                });
+            }
+        }
+    } catch (e) { if (primeiraVez) mostrarErro('Não foi possível conectar agora. Tente novamente em instantes.'); }
+}
+
+// ---- notificações do navegador ----
+function atualizarNotifBar() {
+    const bar = document.getElementById('notifBar');
+    if (!('Notification' in window)) { bar.hidden = true; return; }
+    if (Notification.permission === 'granted') {
+        bar.classList.add('ativo');
+        bar.querySelector('span').innerHTML = '<i class="fas fa-check"></i> Notificações ativadas — você será avisado quando a equipe responder.';
+    } else if (Notification.permission === 'denied') {
+        bar.hidden = true;
+    }
+}
+
+// ---- foto: galeria/arquivos do PC ou câmera ao vivo ----
+let imagemPendente = null;
+function mostrarPreview(dataUrl) {
+    const prev = document.getElementById('chatPreview');
+    prev.hidden = false;
+    prev.innerHTML = `<div class="prev-wrap"><img src="${dataUrl}"><button type="button" class="prev-rm" onclick="removerPreview()">&times;</button></div><span style="font-size:.78rem;color:var(--gray-500);">Foto pronta pra enviar</span>`;
+}
+function removerPreview() {
+    imagemPendente = null;
+    const prev = document.getElementById('chatPreview');
+    prev.hidden = true;
+    prev.innerHTML = '';
+}
+async function handleArquivoSelecionado(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file || !file.type.startsWith('image/')) return;
+    try { imagemPendente = await lerImagemComprimida(file); mostrarPreview(imagemPendente); }
+    catch (err) {}
+}
+
+async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('t');
+    if (!token) { mostrarErro('Este link está incompleto. Peça um novo link para quem enviou.'); return; }
+    TOKEN_ATUAL = token;
+
+    await carregarDados(token, true);
+    setInterval(() => carregarDados(token, false), 10000);
+
+    atualizarNotifBar();
+    document.getElementById('btnNotif').addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
+        await Notification.requestPermission();
+        atualizarNotifBar();
+    });
+
+    document.getElementById('btnGaleria').addEventListener('click', () => document.getElementById('fileGaleria').click());
+    document.getElementById('btnCamera').addEventListener('click', () => document.getElementById('fileCamera').click());
+    document.getElementById('fileGaleria').addEventListener('change', handleArquivoSelecionado);
+    document.getElementById('fileCamera').addEventListener('change', handleArquivoSelecionado);
+
+    document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const campo = document.getElementById('chatInput');
+        const mensagem = campo.value.trim();
+        if (!mensagem && !imagemPendente) return;
+        const btn = document.getElementById('chatBtn');
+        btn.disabled = true;
+        try {
+            const r = await fetch(`${API_URL}?route=rastreio_publico`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ t: TOKEN_ATUAL, mensagem, imagem: imagemPendente })
+            });
+            if (r.ok) { campo.value = ''; removerPreview(); await carregarDados(TOKEN_ATUAL, false); }
+        } catch (e2) {}
+        btn.disabled = false;
+    });
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Monitor de Processos - Minha Empresa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --primary: #003366;
+            --primary-dark: #002244;
+            --primary-light: #1a4d7a;
+            --primary-bg: #e8f0fe;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --text-white: #FFFFFF;
+            --bg-light: #F5F7FA;
+            --bg-white: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #2196F3;
+            --admin: #9C27B0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            background: var(--bg-light);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            padding: 40px 24px;
+            color: var(--text-dark);
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 20px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-white);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.8rem;
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            background: var(--success);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .status-badge.game-mode {
+            background: var(--admin);
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-padrao {
+            background: rgba(255,255,255,0.15);
+            color: var(--text-white);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-padrao:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+        
+        .btn-padrao.btn-dark {
+            background: var(--text-dark);
+            color: white;
+            border: none;
+        }
+
+        .btn-padrao.btn-dark:hover {
+            background: #000;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            padding: 24px 28px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-card {
+            background: var(--bg-light);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card .label {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .main-layout {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--bg-light);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background: var(--primary-bg);
+        }
+
+        .sidebar-item.active {
+            background: var(--primary-bg);
+            border-left-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-item .badge {
+            margin-left: auto;
+            background: var(--border);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 600px;
+            position: relative;
+        }
+
+        /* PAINEL DE DIGITAÇÃO - ESTILO PROGRAMAÇÃO */
+        .typing-panel {
+            background: #0D1117;
+            border-radius: 12px;
+            border: 1px solid #2d333b;
+            overflow: hidden;
+            display: none;
+        }
+
+        .typing-header {
+            background: #161b22;
+            padding: 10px 16px;
+            border-bottom: 1px solid #2d333b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .typing-header h4 {
+            font-size: 0.75rem;
+            color: #58a6ff;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-header .panel-badge {
+            background: #21262d;
+            color: #8b949e;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* TERMINAL DE CÓDIGO FALSO */
+        .code-terminal {
+            background: #0D1117;
+            padding: 16px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            min-height: 120px;
+            max-height: 250px;
+            overflow-y: auto;
+            border-bottom: 1px solid #2d333b;
+            color: #c9d1d9;
+        }
+
+        .code-terminal::-webkit-scrollbar { width: 6px; }
+        .code-terminal::-webkit-scrollbar-track { background: #0D1117; }
+        .code-terminal::-webkit-scrollbar-thumb { background: #2d333b; border-radius: 3px; }
+
+        .code-terminal .line-number { color: #6e7681; user-select: none; margin-right: 16px; display: inline-block; width: 24px; text-align: right; }
+        .code-terminal .code-line { display: block; padding: 1px 0; white-space: pre-wrap; word-break: break-all; }
+        .code-terminal .code-line .keyword { color: #ff7b72; }
+        .code-terminal .code-line .string { color: #a5d6ff; }
+        .code-terminal .code-line .function { color: #d2a8ff; }
+        .code-terminal .code-line .comment { color: #8b949e; font-style: italic; }
+        .code-terminal .code-line .variable { color: #79c0ff; }
+        .code-terminal .code-line .number { color: #f0883e; }
+        .code-terminal .code-line .operator { color: #ff7b72; }
+        .code-terminal .code-line .bracket { color: #ffd700; }
+        .code-terminal .code-line .typing-cursor {
+            display: inline-block; width: 2px; height: 1em; background: #58a6ff;
+            animation: blink-cursor 0.8s step-end infinite; vertical-align: text-bottom; margin-left: 2px;
+        }
+
+        @keyframes blink-cursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .code-terminal { min-height: 230px; max-height: 340px; cursor: text; }
+        .code-terminal .code-line.novo { background: rgba(88,166,255,0.07); }
+        .code-statusbar { display: flex; gap: 18px; padding: 4px 14px; background: #1f6feb; color: #fff; font-family: 'Segoe UI', sans-serif; font-size: 0.65rem; flex-wrap: wrap; }
+        .code-statusbar .sb-right { margin-left: auto; display: flex; gap: 18px; }
+        .code-suggest { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 8px 14px; background: #161b22; border-top: 1px solid #2d333b; font-family: 'Courier New', monospace; font-size: 0.7rem; }
+        .code-suggest .sg-label { color: #8b949e; margin-right: 4px; }
+        .code-suggest button { background: #0D1117; color: #79c0ff; border: 1px solid #2d333b; border-radius: 12px; padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: inherit; transition: all .15s; }
+        .code-suggest button:hover { border-color: #58a6ff; color: #fff; background: rgba(88,166,255,0.15); }
+        .code-suggest button.sg-mix { color: #8b949e; }
+        .code-tabs { display: flex; background: #161b22; border-bottom: 1px solid #2d333b; font-family: 'Segoe UI', sans-serif; font-size: 0.7rem; }
+        .code-tabs span { padding: 6px 14px; color: #8b949e; border-right: 1px solid #2d333b; }
+        .code-tabs span.on { background: #0D1117; color: #c9d1d9; border-top: 2px solid #f0883e; }
+        .code-terminal .code-line .highlight-word { background: rgba(88, 166, 255, 0.15); border-radius: 3px; padding: 0 2px; border: 1px solid rgba(88, 166, 255, 0.3); color: #58a6ff; font-weight: bold; }
+
+        .typing-input-area { display: flex; gap: 12px; padding: 12px 16px; align-items: center; background: #161b22; border-bottom: 1px solid #2d333b; }
+        .typing-input-area .typing-prompt { color: #58a6ff; font-family: 'Courier New', monospace; font-size: 0.7rem; font-weight: 600; }
+        .typing-input-area input { flex: 1; padding: 8px 14px; background: #0D1117; border: 1px solid #2d333b; border-radius: 6px; font-size: 0.85rem; font-family: 'Courier New', monospace; color: #c9d1d9; outline: none; transition: all 0.2s; }
+        .typing-input-area input:focus { border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15); }
+        .typing-input-area input::placeholder { color: #484f58; }
+        .typing-input-area .complete-btn { background: #21262d; color: #c9d1d9; border: 1px solid #2d333b; padding: 8px 20px; border-radius: 6px; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; font-family: 'Courier New', monospace; }
+        .typing-input-area .complete-btn:hover { background: #2d333b; color: #58a6ff; border-color: #58a6ff; }
+        .typing-input-area .complete-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .typing-word-display { font-family: 'Courier New', monospace; font-size: 1.6rem; font-weight: 700; text-align: center; padding: 16px 20px; color: #f0883e; background: #161b22; border-bottom: 1px solid #2d333b; letter-spacing: 3px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+        .typing-word-display .word-hint { font-size: 0.65rem; color: #8b949e; font-weight: 400; letter-spacing: 0; margin-left: 12px; }
+        .typing-word-display .word-status { font-size: 0.6rem; font-weight: 400; color: #8b949e; margin-left: 16px; letter-spacing: 0; font-family: 'Inter', sans-serif; }
+
+        .typing-stats { display: flex; gap: 20px; padding: 8px 16px; background: #161b22; border-top: 1px solid #2d333b; font-size: 0.65rem; color: #8b949e; font-family: 'Courier New', monospace; flex-wrap: wrap; }
+        .typing-stats span { display: flex; align-items: center; gap: 4px; }
+        .typing-stats strong { color: #c9d1d9; }
+        .typing-stats .stat-good { color: #58a6ff; }
+        .typing-stats .stat-perfect { color: #3fb950; }
+        .typing-stats .stat-bad { color: #f85149; }
+
+        /* DEMAIS PAINÉIS */
+        .monitor-panel { background: #0D1117; border-radius: 12px; margin-bottom: 20px; border: 1px solid #2d333b; overflow: hidden; }
+        .monitor-header { background: #161b22; padding: 10px 16px; border-bottom: 1px solid #2d333b; display: flex; justify-content: space-between; align-items: center; }
+        .monitor-header h3 { font-size: 0.75rem; color: #58a6ff; font-family: 'Courier New', monospace; display: flex; align-items: center; gap: 8px; }
+        .monitor-stats { display: flex; gap: 16px; font-size: 0.6rem; color: #8b949e; font-family: monospace; }
+        .log-area { font-family: 'Courier New', monospace; font-size: 0.7rem; line-height: 1.4; background: #0D1117; padding: 16px; max-height: 350px; overflow-y: auto; color: #c9d1d9; }
+        .log-entry { margin-bottom: 4px; }
+        .log-time { color: #6e7681; margin-right: 10px; }
+        .monitor-controls { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: #161b22; border-top: 1px solid #2d333b; font-size: 0.55rem; color: #58a6ff; font-family: monospace; }
+
+        .document-editor { background: var(--bg-white); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .document-header { background: var(--bg-light); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .document-title { font-size: 0.8rem; font-weight: 600; color: var(--primary); }
+        .document-body { padding: 16px; min-height: 150px; max-height: 200px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.75rem; line-height: 1.5; background: var(--bg-white); }
+        .document-body:focus { outline: none; }
+        .word-count { padding: 8px 16px; background: var(--bg-light); border-top: 1px solid var(--border); font-size: 0.65rem; color: var(--text-light); display: flex; justify-content: space-between; }
+
+        .work-panel { background: var(--bg-white); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .panel-header { background: var(--bg-light); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .panel-header h4 { font-size: 0.8rem; font-weight: 600; color: var(--primary); }
+        .panel-badge { background: var(--primary-bg); padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; color: var(--primary); }
+        .task-item, .email-item { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
+        .task-item:hover, .email-item:hover { background: var(--primary-bg); }
+        .task-title, .email-subject { font-size: 0.75rem; font-weight: 500; }
+        .task-reward, .email-reward { font-size: 0.65rem; color: var(--success); }
+        .complete-btn { background: var(--primary); color: white; border: none; padding: 4px 12px; border-radius: 6px; font-size: 0.65rem; cursor: pointer; }
+
+        .drag-area { border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; margin: 12px; background: var(--bg-light); transition: all 0.2s; }
+        .drag-area.drag-over { border-color: var(--success); }
+        .upload-list { margin-top: 10px; max-height: 100px; overflow-y: auto; }
+        .upload-item { background: var(--primary-light); padding: 6px 12px; border-radius: 8px; margin-bottom: 5px; font-size: 0.7rem; display: flex; justify-content: space-between; color: white; }
+
+        .enigma-box { padding: 16px; text-align: center; }
+        .enigma-question { font-size: 1rem; font-weight: bold; margin-bottom: 12px; color: var(--primary); }
+        .enigma-input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; width: 150px; text-align: center; margin-right: 10px; }
+        
+        .sortable-list { list-style: none; padding: 0; margin: 12px; }
+        .sortable-item { background: var(--bg-light); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; cursor: grab; display: flex; justify-content: space-between; align-items: center; }
+        .sortable-item:active { cursor: grabbing; }
+        .sortable-item.dragging { opacity: 0.5; }
+        .sortable-item.correct { background: #d1fae5; border-color: var(--success); }
+
+        .hunt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px; }
+        .hunt-card { background: var(--primary-light); border-radius: 10px; padding: 15px; text-align: center; cursor: pointer; transition: all 0.2s; border: 1px solid var(--border); color: white; }
+        .hunt-card:hover { transform: scale(1.02); background: var(--primary-bg); color: var(--primary); }
+        .hunt-card.found { opacity: 0.5; background: #d1fae5; cursor: default; transform: none; color: black; }
+
+        .pomodoro-box { text-align: center; padding: 16px; }
+        .timer-display { font-size: 2.5rem; font-weight: bold; font-family: monospace; color: var(--primary); margin: 10px 0; }
+        .timer-btn { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; margin: 5px; }
+
+        .captcha-panel { background: var(--bg-white); border: 1px solid var(--warning); border-radius: 12px; margin-bottom: 20px; padding: 16px; display: none; }
+        .captcha-panel.active { display: block; animation: pulse 0.5s ease; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); } 70% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+
+        .empty-message { text-align: center; padding: 20px; color: var(--text-light); font-size: 0.7rem; }
+
+        .footer { background: var(--bg-light); border-top: 1px solid var(--border); padding: 12px 28px; display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--text-light); }
+        .footer-left { display: flex; gap: 20px; }
+        .mode-indicator { padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .mode-game { background: var(--admin); color: white; }
+        .mode-work { background: var(--success); color: white; }
+        .mode-typing { background: var(--info); color: white; }
+
+        /* ============================================================
+           ESTILOS DO MONITOR DE BANDA (PLAYER CAMUFLADO)
+        ============================================================ */
+        .media-input-group {
+            display: flex;
+            gap: 10px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-light);
+        }
+        .media-input-group input {
+            flex: 1;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            outline: none;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            transition: all 0.2s;
+        }
+        .media-input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+        .media-input-group input::placeholder {
+            color: var(--text-light);
+            font-size: 0.75rem;
+        }
+        .media-input-group .btn-padrao {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .media-input-group .btn-padrao:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .media-controls {
+            display: none;
+            padding: 16px 20px 20px;
+            background: var(--bg-white);
+        }
+        .media-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            color: var(--text-dark);
+        }
+        .media-row:last-child {
+            margin-bottom: 0;
+        }
+        .media-label {
+            width: 140px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        
+        .media-row input[type="range"] {
+            flex: 1;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--border);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .media-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: 2px solid var(--bg-white);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+        .media-row input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        
+        .media-row .btn-padrao {
+            padding: 6px 14px;
+            font-size: 0.7rem;
+            border-radius: 8px;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .media-row .btn-padrao:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .media-row .btn-padrao.btn-dark {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .media-row .btn-padrao.btn-dark:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Monitor Flutuante */
+        #floating-monitor {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 280px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+            display: none;
+            z-index: 9999;
+            overflow: hidden;
+            resize: both;
+            min-width: 200px;
+            min-height: 120px;
+        }
+        #drag-handle {
+            height: 22px;
+            background: #1a1a1a;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            border-bottom: 1px solid #2a2a2a;
+            user-select: none;
+        }
+        #drag-handle:active {
+            cursor: grabbing;
+        }
+        #drag-handle .close-btn {
+            color: #666;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0 4px;
+        }
+        #drag-handle .close-btn:hover {
+            color: #ff4444;
+        }
+        .video-crop-area {
+            width: 100%;
+            height: 155px;
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+        #yt-player-frame {
+            position: absolute;
+            top: -50px;
+            left: -10px;
+            width: calc(100% + 20px);
+            height: 230px;
+        }
+
+        /* ============================================================
+           TEMA ESCURO — mesma paleta do index.html (sincronizado com ele)
+        ============================================================ */
+        .theme-btn { padding: 10px 14px; }
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: #1E3A5F;
+            --primary-bg: rgba(59, 130, 246, 0.16);
+            --text-dark: #F8FAFC;
+            --text-light: #94A3B8;
+            --bg-light: #0F172A;
+            --bg-white: #1E293B;
+            --border: #334155;
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.3);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.4);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        /* ===== Rotinas de validação (jogos camuflados) ===== */
+        .val-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.72rem; color: var(--text-light); }
+        .val-bar select { background: var(--bg-light); border: 1px solid var(--border); color: var(--text-dark); padding: 5px 8px; border-radius: 6px; font-size: 0.75rem; outline: none; cursor: pointer; }
+        .val-body { padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .val-info { font-size: 0.7rem; color: var(--text-light); text-align: center; min-height: 1em; }
+        .val-btn { background: var(--primary); color: #fff; border: 0; border-radius: 8px; padding: 6px 14px; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+        .val-btn.sec { background: var(--bg-light); color: var(--primary); border: 1px solid var(--border); }
+        .val-btn.on { background: var(--warning); color: #1F2937; }
+        .val-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+        .mn-grid { display: grid; grid-template-columns: repeat(9, 32px); gap: 3px; }
+        .mn-c { width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-light); font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-dark); font-family: monospace; }
+        .mn-c:hover { border-color: var(--primary); }
+        .mn-c.aberta { background: var(--bg-white); cursor: default; }
+        .mn-c.bomba { background: #fecaca; color: #991b1b; }
+        .mn-c.n1 { color: #2563eb; } .mn-c.n2 { color: #16a34a; } .mn-c.n3 { color: #dc2626; } .mn-c.n4 { color: #7c3aed; } .mn-c.n5, .mn-c.n6, .mn-c.n7, .mn-c.n8 { color: #b45309; }
+        .g2-grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 6px; padding: 8px; background: var(--border); border-radius: 10px; outline: none; }
+        .g2-t { width: 64px; height: 64px; border-radius: 6px; background: var(--bg-light); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; color: var(--text-dark); }
+        .g2-dpad { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; }
+        .g2-dpad button { height: 30px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-light); color: var(--primary); cursor: pointer; font-weight: 700; }
+        .tm-grid { display: grid; gap: 5px; }
+        .tm-row { display: grid; grid-template-columns: repeat(5, 40px); gap: 5px; }
+        .tm-l { width: 40px; height: 40px; border: 2px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; text-transform: uppercase; color: var(--text-dark); font-family: monospace; }
+        .tm-l.ok { background: #10B981; border-color: #10B981; color: #fff; }
+        .tm-l.pos { background: #F59E0B; border-color: #F59E0B; color: #fff; }
+        .tm-l.no { background: #6B7280; border-color: #6B7280; color: #fff; }
+        .tm-input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; width: 120px; text-align: center; text-transform: uppercase; letter-spacing: 3px; font-family: monospace; background: var(--bg-white); color: var(--text-dark); user-select: text; }
+        .mp-grid { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; }
+        .mp-c { width: 62px; height: 62px; border-radius: 10px; border: 1px solid var(--border); background: var(--primary-light); color: transparent; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .mp-c.v, .mp-c.ok { background: var(--bg-white); color: inherit; }
+        .mp-c.ok { opacity: 0.55; cursor: default; }
+        html[data-theme="dark"] .mn-c.bomba { background: #4c1d1d; color: #fca5a5; }
+
+        html[data-theme="dark"] .app-container { box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+        html[data-theme="dark"] .header { background: linear-gradient(135deg, #1E3A5F 0%, #0F2744 100%); }
+        html[data-theme="dark"] .btn-padrao.btn-dark { background: #334155; }
+        html[data-theme="dark"] .btn-padrao.btn-dark:hover { background: #475569; }
+        html[data-theme="dark"] .sortable-item.correct,
+        html[data-theme="dark"] .hunt-card.found { background: #0F2A1B; border-color: var(--success); color: #4ADE80; }
+        html[data-theme="dark"] .hunt-card:hover { color: #F8FAFC; }
+        html[data-theme="dark"] .media-row .btn-padrao { color: var(--text-dark); }
+        html[data-theme="dark"] .media-row .btn-padrao:hover { color: white; }
+        html[data-theme="dark"] .enigma-input,
+        html[data-theme="dark"] .document-body { background: var(--bg-light); color: var(--text-dark); }
+        html[data-theme="dark"] input[type="text"],
+        html[data-theme="dark"] input[type="number"],
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea { color-scheme: dark; }
+
+        @media (max-width: 900px) {
+            .main-layout { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; }
+            .sidebar-item { flex: 1; justify-content: center; }
+            .dashboard-stats { grid-template-columns: repeat(2, 1fr); }
+            .hunt-grid { grid-template-columns: repeat(2, 1fr); }
+            .typing-input-area { flex-wrap: wrap; }
+            .typing-input-area input { min-width: 150px; }
+            .media-row { flex-wrap: wrap; }
+            .media-label { width: 100%; }
+        }
+    </style>
+    <script>
+        // aplica o tema salvo antes de pintar a página (mesma chave do index.html: cookie/localStorage "theme")
+        (function () {
+            var t = null;
+            try { var m = document.cookie.match(/(?:^|; )theme=([^;]*)/); if (m) { t = decodeURIComponent(m[1]); } } catch (e) {}
+            try { t = t || localStorage.getItem('theme'); } catch (e) {}
+            document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+        })();
+    </script>
+    <!-- Adicionando FontAwesome para os ícones funcionarem -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- API Oficial do YouTube -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="header-title">
+            <h1>
+                <i class="fas fa-chart-line"></i> MONITOR DE PROCESSOS
+                <span id="modeBadge" class="status-badge">MODO TRABALHO</span>
+            </h1>
+            <p>Console de monitoramento | Modo produtividade com atividades interativas</p>
+        </div>
+        <div class="header-buttons">
+            <button class="btn-padrao theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar tema claro/escuro">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            <button class="btn-padrao" id="btnSimularAtividade">
+                <i class="fas fa-sync-alt"></i> SIMULAR
+            </button>
+            <button class="btn-padrao" id="btnVoltarHub">
+                <i class="fas fa-arrow-left"></i> SAIR
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card"><div class="label">PACOTES</div><div class="value" id="pontosJogo">0</div></div>
+        <div class="stat-card"><div class="label">PRODUTIVIDADE</div><div class="value" id="pontosProdutividade">0</div></div>
+        <div class="stat-card"><div class="label">TOTAL</div><div class="value" id="pontosTotal">0</div></div>
+        <div class="stat-card"><div class="label">BYTES</div><div class="value" id="caracteresDigitados">0</div></div>
+        <div class="stat-card"><div class="label">FOCUS</div><div class="value" id="focusStreak">0</div></div>
+    </div>
+
+    <div class="main-layout">
+        <div class="sidebar">
+            <div class="sidebar-item active" data-panel="monitor">
+                <i class="fas fa-tachometer-alt"></i> Monitor
+                <span class="badge">●</span>
+            </div>
+            <div class="sidebar-item" data-panel="typing">
+                <i class="fas fa-code"></i> Programação
+                <span class="badge" id="typingBadge">✦</span>
+            </div>
+            <div class="sidebar-item" data-panel="tasks">
+                <i class="fas fa-tasks"></i> Tarefas
+                <span class="badge" id="taskBadge">0</span>
+            </div>
+            <div class="sidebar-item" data-panel="emails">
+                <i class="fas fa-envelope"></i> Notificações
+                <span class="badge" id="emailBadge">0</span>
+            </div>
+            <div class="sidebar-item" data-panel="document">
+                <i class="fas fa-file-alt"></i> Documentos
+            </div>
+            <div class="sidebar-item" data-panel="interactive">
+                <i class="fas fa-gamepad"></i> Interativos
+                <span class="badge" id="interactiveBadge">!</span>
+            </div>
+            <div class="sidebar-item" data-panel="validacao">
+                <i class="fas fa-clipboard-check"></i> Validações
+                <span class="badge" id="validacaoBadge">✓</span>
+            </div>
+            <!-- NOVO MÓDULO: Fluxo de Rede (Player Camuflado) -->
+            <div class="sidebar-item" data-panel="media">
+                <i class="fas fa-network-wired"></i> Fluxo de Rede
+                <span class="badge" id="mediaBadge" style="background: var(--info); color: white;">♪</span>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div id="monitorPanel" class="monitor-panel">
+                <div class="monitor-header">
+                    <h3><i class="fas fa-terminal"></i> $> sudo tcpdump -i eth0 -v</h3>
+                    <div class="monitor-stats">
+                        <span>🔹 RX: <span id="rxPackets">0</span></span>
+                        <span>🔸 TX: <span id="txPackets">0</span></span>
+                    </div>
+                </div>
+                <div id="gameLogArea" class="log-area" tabindex="0"></div>
+                <div class="monitor-controls">
+                    <span>🖱️ [W/A/S/D] ou [↑/↓/←/→]</span>
+                    <span>🎮 [T] - Alternar modo</span>
+                    <span>🔄 [R] - Resetar</span>
+                    <span>⚙️ Carga:
+                        <select id="snakeNivel" title="Nível de carga do processo" style="background:#0d1117;color:#58a6ff;border:1px solid #2d333b;border-radius:4px;font-family:monospace;font-size:0.55rem;padding:1px 4px;outline:none;cursor:pointer;">
+                            <option value="leve">Leve</option>
+                            <option value="normal">Normal (adaptativa)</option>
+                            <option value="pesada">Pesada</option>
+                            <option value="critica">Crítica</option>
+                        </select>
+                    </span>
+                </div>
+            </div>
+
+            <!-- PAINEL DE PROGRAMAÇÃO (MODO DIGITAÇÃO) -->
+            <div id="typingPanel" class="typing-panel">
+                <div class="typing-header">
+                    <h4><i class="fas fa-code"></i> $> vim services/processor.py</h4>
+                    <span class="panel-badge" id="typingScoreDisplay">0 pts</span>
+                </div>
+                
+                <div class="code-tabs"><span class="on" id="codeTabName">processor.py</span><span>utils.py</span><span>config.py</span></div>
+
+                <div class="code-terminal" id="codeTerminal"></div>
+
+                <div class="code-statusbar">
+                    <span id="sbPos">Ln 1, Col 1</span>
+                    <span>Spaces: 4</span>
+                    <div class="sb-right"><span>UTF-8</span><span>LF</span><span>Python 3.11</span><span id="sbSaved">✓ salvo</span></div>
+                </div>
+
+                <div class="code-suggest" id="typingSuggest"></div>
+
+                <div class="typing-input-area">
+                    <span class="typing-prompt">&gt;&gt;&gt;</span>
+                    <input type="text" id="typingInput" placeholder="Escreva qualquer coisa e pressione Enter — vira uma linha de código..." autocomplete="off" spellcheck="false">
+                    <button class="complete-btn" id="typingSubmitBtn">Inserir</button>
+                </div>
+
+                <div class="typing-stats">
+                    <span>📄 Linhas: <strong id="typingLines">0</strong></span>
+                    <span>⌨️ Caracteres: <strong id="typingChars">0</strong></span>
+                    <span>ƒ Funções: <strong id="typingDefs">0</strong></span>
+                    <span class="stat-perfect">⚡ Velocidade: <strong id="typingCpm">0</strong> cpm</span>
+                </div>
+            </div>
+
+            <div id="documentPanel" class="document-editor" style="display: none;">
+                <div class="document-header">
+                    <div class="document-title"><i class="fas fa-file-code"></i> Relatório_Trimestral.docx</div>
+                    <div class="document-status" id="docStatus">● Editando</div>
+                </div>
+                <div class="document-body" id="documentBody" contenteditable="true">
+                    <p><strong>RELATÓRIO DE DESEMPENHO - 4º TRIMESTRE 2025</strong></p>
+                    <p><em>Prezados gestores,</em></p>
+                    <p>Conforme solicitado, apresento a seguir a análise dos indicadores de desempenho do último trimestre...</p>
+                </div>
+                <div class="word-count">
+                    <span>📊 Caracteres: <span id="charCount">0</span></span>
+                    <span>✏️ Palavras: <span id="wordCount">0</span></span>
+                </div>
+            </div>
+
+            <div id="tasksPanel" class="work-panel" style="display: none;">
+                <div class="panel-header">
+                    <h4><i class="fas fa-tasks"></i> PROCESSOS PENDENTES</h4>
+                    <span class="panel-badge" id="pendingTasksCount">0</span>
+                </div>
+                <div id="tasksList"></div>
+            </div>
+
+            <div id="emailsPanel" class="work-panel" style="display: none;">
+                <div class="panel-header">
+                    <h4><i class="fas fa-envelope"></i> NOTIFICAÇÕES</h4>
+                    <span class="panel-badge" id="pendingEmailsCount">0</span>
+                </div>
+                <div id="emailsList"></div>
+            </div>
+
+            <div id="interactivePanel" class="work-panel" style="display: none;">
+                <div class="panel-header">
+                    <h4><i class="fas fa-gamepad"></i> ATIVIDADES INTERATIVAS</h4>
+                    <span class="panel-badge">+ pontos</span>
+                </div>
+                
+                <div class="drag-area" id="dragArea">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 1.5rem;"></i>
+                    <p>Arraste arquivos aqui (simular upload)</p>
+                    <div id="uploadList" class="upload-list"></div>
+                </div>
+
+                <div class="enigma-box" id="enigmaBox">
+                    <div class="enigma-question" id="enigmaQuestion">🔐 Complete a sequência: 2, 4, 8, 16, ?</div>
+                    <input type="number" id="enigmaInput" class="enigma-input" placeholder="Resposta">
+                    <button class="complete-btn" id="enigmaSubmit">Verificar</button>
+                    <div id="enigmaMessage" style="font-size: 0.7rem; margin-top: 8px;"></div>
+                </div>
+
+                <div>
+                    <div style="padding: 12px; background: var(--bg-light); font-size: 0.7rem;">🎯 Organize por prioridade (arraste):</div>
+                    <ul id="sortableList" class="sortable-list">
+                        <li class="sortable-item" data-value="3">📋 Revisar contrato</li>
+                        <li class="sortable-item" data-value="1">🔥 Ligar para cliente</li>
+                        <li class="sortable-item" data-value="2">📊 Finalizar planilha</li>
+                        <li class="sortable-item" data-value="4">📧 Responder e-mails</li>
+                    </ul>
+                    <button id="checkOrderBtn" class="complete-btn" style="margin: 0 12px 12px auto; display: block;">Verificar ordem</button>
+                </div>
+
+                <div style="padding: 12px;">
+                    <div style="font-size: 0.7rem; margin-bottom: 8px;">🔍 Encontre os itens escondidos:</div>
+                    <div id="huntGrid" class="hunt-grid"></div>
+                    <div id="huntMessage" style="font-size: 0.65rem; text-align: center; margin-top: 8px;"></div>
+                </div>
+
+                <div class="pomodoro-box">
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+                    <button class="timer-btn" id="startTimerBtn">▶ Iniciar Foco</button>
+                    <button class="timer-btn" id="resetTimerBtn" style="background: var(--warning);">🔄 Reset</button>
+                    <div class="timer-session" id="timerSession">Sessão de foco</div>
+                </div>
+            </div>
+            
+            <!-- ROTINAS DE VALIDAÇÃO (jogos camuflados: campo minado, 2048, termo e memória) -->
+            <div id="validacaoPanel" class="work-panel" style="display: none;">
+                <div class="panel-header">
+                    <h4><i class="fas fa-clipboard-check"></i> ROTINAS DE VALIDAÇÃO</h4>
+                    <span class="panel-badge">+ pontos</span>
+                </div>
+                <div class="val-bar">
+                    <span>Rotina:</span>
+                    <select id="valRotina">
+                        <option value="auditoria">Auditoria de registros</option>
+                        <option value="lotes">Consolidação de lotes</option>
+                        <option value="chave">Validação de chave de acesso</option>
+                        <option value="pares">Conciliação de pares</option>
+                    </select>
+                </div>
+                <div class="val-body" id="valCorpo"></div>
+            </div>
+
+            <!-- PAINEL DE MÍDIA (CAMUFLADO COMO MONITOR DE BANDA) -->
+            <div id="mediaPanel" class="work-panel" style="display: none;">
+                <div class="panel-header">
+                    <h4><i class="fas fa-server"></i> MONITORAMENTO DE BANDA (AUDIOSTREAM)</h4>
+                    <span class="panel-badge" style="color:var(--success);">Servidor Ativo</span>
+                </div>
+                
+                <div class="media-input-group">
+                    <input type="text" id="yt-link" placeholder="Endpoint do Lote (Cole o Link da Playlist ou Vídeo)..." autocomplete="off">
+                    <button class="btn-padrao" onclick="conectarEndpoint()" style="background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">Sincronizar</button>
+                </div>
+
+                <div id="media-controls" class="media-controls">
+                    <div class="media-row">
+                        <span class="media-label">Status da Tarefa:</span>
+                        <button id="media-play-btn" class="btn-padrao btn-dark" onclick="toggleMediaPlay()" style="padding: 6px 16px; font-size: 0.75rem;">Executar Fluxo</button>
+                        <button class="btn-padrao" onclick="proximoLoteMedia()" style="padding: 6px 16px; font-size: 0.75rem; color: var(--primary);">Próximo Lote ⏭</button>
+                        <button class="btn-padrao" onclick="toggleFloatingMonitor()" style="padding: 6px 16px; font-size: 0.75rem; margin-left: auto; color: var(--primary);">[+] Monitor Visual</button>
+                    </div>
+                    
+                    <div class="media-row">
+                        <span class="media-label">Progresso do Lote:</span>
+                        <input type="range" id="media-progress" value="0" step="1" style="flex: 1;">
+                        <span id="media-time" style="width: 100px; text-align: right; font-family: monospace; font-size: 0.75rem;">0:00 / 0:00</span>
+                    </div>
+
+                    <div class="media-row">
+                        <span class="media-label">Banda de Rede (Vol):</span>
+                        <input type="range" id="media-volume" value="100" min="0" max="100" style="flex: 1;">
+                        <span id="media-vol-display" style="width: 45px; text-align: right; font-size: 0.75rem;">100%</span>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                        <span style="font-size: 0.65rem; color: var(--text-light);">
+                            <i class="fas fa-info-circle"></i> Dica: Pressione <b>ESC</b> para pausar a música e esconder o monitor.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+			<div class="media-row">
+                        <span class="media-label">Threads de CPU (Vel):</span>
+                        <select id="media-speed" onchange="window.mudarVelocidadeMedia()" style="background: var(--bg-light); border: 1px solid var(--border); color: var(--text-dark); padding: 4px; border-radius: 4px; font-size:                            0.75rem; outline: none; cursor: pointer; flex: 1;">
+                            <option value="0.5">Alocação 50% (0.5x)</option>
+                            <option value="1" selected>Alocação 100% (1.0x)</option>
+                            <option value="1.25">Alocação 125% (1.25x)</option>
+                            <option value="1.5">Alocação 150% (1.5x)</option>
+                            <option value="2">Alocação 200% (2.0x)</option>
+                        </select>
+                    </div>
+
+            <!-- Monitor Flutuante (Picture-in-Picture) -->
+            <div id="floating-monitor">
+                <div id="drag-handle">
+                    <span style="font-size: 0.6rem; color: #666; user-select: none;">📡 streaming</span>
+                    <span class="close-btn" onclick="toggleFloatingMonitor()">✕</span>
+                </div>
+                <div class="video-crop-area">
+                    <div id="yt-player-frame"></div>
+                </div>
+            </div>
+
+            <div id="captchaPanel" class="captcha-panel">
+                <div class="captcha-question" id="captchaQuestion"></div>
+                <input type="text" id="captchaInput" placeholder="Digite o resultado...">
+                <button class="complete-btn" id="captchaSubmit">VERIFICAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-left">
+            <span id="statusMode"><span class="mode-indicator mode-work">📝 MODO TRABALHO</span></span>
+            <span>🎮 Pacotes: <span id="gameScore">0</span></span>
+            <span>📊 Produtividade: <span id="productivityScore">0</span></span>
+        </div>
+        <div>Minha Empresa - Produtividade v3.3 (Camo Edition)</div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 0. LÓGICA DO PLAYER YOUTUBE CAMUFLADO (Escopo Global)
+    // ============================================================
+    let ytPlayer;
+    let mediaUpdateTimer;
+    let isDraggingMediaProgress = false;
+
+    // ============================================================
+    // 🌓 TEMA CLARO/ESCURO — sincronizado com o index.html
+    // Mesmo esquema do index/pedidos: cookie + localStorage "theme", mensagem "setTheme" vinda do index (pai),
+    // "themeChanged" para avisar o index quando o botão daqui é usado, e evento "storage" entre abas.
+    // ============================================================
+    function temaCookie(valor) {
+        try {
+            if (valor === undefined) { var m = document.cookie.match(/(?:^|; )theme=([^;]*)/); return m ? decodeURIComponent(m[1]) : null; }
+            document.cookie = 'theme=' + encodeURIComponent(valor) + '; expires=' + new Date(Date.now() + 365 * 864e5).toUTCString() + '; path=/; SameSite=None; Secure';
+        } catch (e) {}
+        return null;
+    }
+    function aplicarTema(tema, salvar) {
+        tema = tema === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', tema);
+        var icone = document.getElementById('themeIcon');
+        if (icone) {
+            icone.className = tema === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            icone.style.color = tema === 'dark' ? '#FCD34D' : '';
+        }
+        if (salvar) {
+            try { localStorage.setItem('theme', tema); } catch (e) {}
+            temaCookie(tema);
+        }
+    }
+    function toggleTheme() {
+        var novo = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        aplicarTema(novo, true);
+        try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'themeChanged', theme: novo }, '*'); } } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'setTheme') { aplicarTema(e.data.theme, true); }
+    });
+    window.addEventListener('storage', function (e) {
+        if (e.key === 'theme') { aplicarTema(e.newValue, false); }
+    });
+    (function () {
+        var salvo = temaCookie();
+        try { salvo = salvo || localStorage.getItem('theme'); } catch (e) {}
+        aplicarTema(salvo, false);
+    })();
+
+    window.onYouTubeIframeAPIReady = function() {
+        console.log("API do YouTube carregada.");
+    };
+
+    window.conectarEndpoint = function() {
+        const linkInput = document.getElementById('yt-link').value;
+        const playlistMatch = linkInput.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+        const videoMatch = linkInput.match(/(?:v=|e\/|youtu\.be\/|shorts\/)([^"&?\/\s]{11})/i);
+
+        if (playlistMatch || videoMatch) {
+            document.getElementById('media-controls').style.display = 'block';
+            document.getElementById('yt-link').value = '';
+
+            // 🔥 TRUQUE PARA DESBLOQUEAR O AUTOPLAY
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                gain.gain.value = 0.001;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(0.1);
+            } catch(e) {}
+
+            if (!ytPlayer) {
+                ytPlayer = new YT.Player('yt-player-frame', {
+                    playerVars: {
+                        'controls': 0,
+                        'disablekb': 1,
+                        'modestbranding': 1,
+                        'showinfo': 0,
+                        'rel': 0,
+                        'autoplay': 1
+                    },
+                    events: {
+                        'onReady': onMediaReady,
+                        'onStateChange': onMediaStateChange,
+                        'onError': function(e) {
+                            console.warn('⚠️ Erro no player:', e.data);
+                            if (e.data === 2 || e.data === 100 || e.data === 101 || e.data === 150) {
+                                setTimeout(() => {
+                                    if (ytPlayer && ytPlayer.playVideo) {
+                                        ytPlayer.playVideo();
+                                    }
+                                }, 500);
+                            }
+                        }
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                try {
+                    if (playlistMatch) {
+                        ytPlayer.loadPlaylist({list: playlistMatch[1]});
+                    } else if (videoMatch) {
+                        ytPlayer.loadVideoById(videoMatch[1]);
+                    }
+                    setTimeout(() => {
+                        if (ytPlayer && ytPlayer.playVideo) {
+                            ytPlayer.playVideo();
+                        }
+                    }, 800);
+                } catch (e) {
+                    console.warn('⚠️ Erro ao carregar vídeo:', e);
+                }
+            }, 500);
+
+            // 🔥 REMOVIDO: NÃO ABRE O MONITOR FLUTUANTE AUTOMATICAMENTE
+            // O monitor só aparece quando o usuário clicar em "[+] Monitor Visual"
+
+        } else {
+            mostrarToast('⚠️ Link inválido! Cole um link de vídeo ou playlist do YouTube.', 'warning');
+        }
+    };
+
+	function mostrarToast(mensagem, tipo) {
+        tipo = tipo || 'info';
+        // Usa o toast do sistema ou cria um simples
+        const container = document.getElementById('toastContainer');
+        if (!container) {
+            alert(mensagem);
+            return;
+        }
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        const emojis = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+        toast.innerHTML = `<span style="font-size:1.2rem;">${emojis[tipo] || 'ℹ️'}</span> ${mensagem}`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.remove(); }, 3000);
+    }
+
+    function onMediaReady(event) {
+        ytPlayer.setVolume(100);
+        iniciarProgressoMedia();
+    }
+
+    function onMediaStateChange(event) {
+        const btn = document.getElementById('media-play-btn');
+        // Se estiver tocando (Estado 1)
+        if (event.data == YT.PlayerState.PLAYING) {
+            btn.innerText = 'Suspender Fluxo';
+            document.getElementById('media-progress').max = ytPlayer.getDuration();
+            
+            // Força a velocidade escolhida a se manter quando pular para o próximo vídeo
+            window.mudarVelocidadeMedia();
+        } 
+        // Qualquer outro estado (Pausado, Carregando, Não iniciado)
+        else {
+            btn.innerText = 'Executar Fluxo';
+        }
+    }
+
+    // Botão Executar Fluxo agora ignora os bloqueios do navegador
+    window.toggleMediaPlay = function() {
+        if (ytPlayer) {
+            const estado = ytPlayer.getPlayerState();
+            // Se já estiver tocando, a gente pausa. Se não estiver tocando, FORÇA o play!
+            if (estado == YT.PlayerState.PLAYING) {
+                ytPlayer.pauseVideo();
+            } else {
+                ytPlayer.playVideo();
+            }
+        }
+    };
+
+    // NOVA FUNÇÃO: Controle de Velocidade
+    window.mudarVelocidadeMedia = function() {
+        if (ytPlayer) {
+            const speed = parseFloat(document.getElementById('media-speed').value);
+            ytPlayer.setPlaybackRate(speed);
+        }
+    };
+
+    window.proximoLoteMedia = function() { if (ytPlayer) ytPlayer.nextVideo(); };
+
+    document.getElementById('media-volume').addEventListener('input', function() {
+        if (ytPlayer) ytPlayer.setVolume(this.value);
+        document.getElementById('media-vol-display').innerText = this.value + '%';
+    });
+
+    function iniciarProgressoMedia() {
+        clearInterval(mediaUpdateTimer);
+        mediaUpdateTimer = setInterval(() => {
+            if (!isDraggingMediaProgress && ytPlayer && ytPlayer.getPlayerState() == YT.PlayerState.PLAYING) {
+                const current = ytPlayer.getCurrentTime();
+                const total = ytPlayer.getDuration();
+                document.getElementById('media-progress').value = current;
+                document.getElementById('media-time').innerText = formatMediaTime(current) + ' / ' + formatMediaTime(total);
+            }
+        }, 1000);
+    }
+
+    const mediaBarra = document.getElementById('media-progress');
+    mediaBarra.addEventListener('input', function() {
+        isDraggingMediaProgress = true;
+        if (ytPlayer) document.getElementById('media-time').innerText = formatMediaTime(this.value) + ' / ' + formatMediaTime(ytPlayer.getDuration());
+    });
+    mediaBarra.addEventListener('change', function() {
+        if (ytPlayer) ytPlayer.seekTo(this.value, true);
+        isDraggingMediaProgress = false;
+    });
+
+    function formatMediaTime(seconds) {
+        if(!seconds) return "0:00";
+        seconds = Math.round(seconds);
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    window.toggleFloatingMonitor = function() {
+        const monitor = document.getElementById('floating-monitor');
+        monitor.style.display = monitor.style.display === 'block' ? 'none' : 'block';
+    };
+
+    const floatingWindow = document.getElementById('floating-monitor');
+    const dragHandle = document.getElementById('drag-handle');
+    let isDraggingWindow = false;
+    let initialX, initialY, xOffset = 0, yOffset = 0, currentX, currentY;
+
+    dragHandle.addEventListener("mousedown", (e) => {
+        initialX = e.clientX - xOffset;
+        initialY = e.clientY - yOffset;
+        isDraggingWindow = true;
+    });
+    document.addEventListener("mouseup", () => {
+        initialX = currentX;
+        initialY = currentY;
+        isDraggingWindow = false;
+    });
+    document.addEventListener("mousemove", (e) => {
+        if (isDraggingWindow) {
+            e.preventDefault();
+            currentX = e.clientX - initialX;
+            currentY = e.clientY - initialY;
+            xOffset = currentX;
+            yOffset = currentY;
+            floatingWindow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        }
+    });
+
+    // ============================================================
+    // 🔐 VERIFICAÇÃO DE LOGIN E PERMISSÕES
+    // ============================================================
+    (function verificarAcesso() {
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+        const role = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+        if (!logado || logado !== 'true' || !usuario) {
+            console.warn('🔒 Usuário não autenticado, redirecionando para login...');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        console.log('✅ Usuário autenticado:', usuario);
+
+        const paginaAtual = window.location.pathname.split('/').pop() || '';
+        let moduloAtual = '';
+
+        const mapaModulos = {
+            'tarefas.html': 'tarefas',
+            'controle_pendencias.html': 'controle_pendencias',
+            'controle_terceiros.html': 'controle_terceiros',
+            'controle_compras.html': 'controle_compras',
+            'controle_fechaduras.html': 'controle_fechaduras',
+            'producao.html': 'producao',
+            'etiqueta.html': 'etiquetas',
+            'admin.html': 'admin',
+            'farol_cgp.html': 'farol_cgp',
+            'produtividade.html': 'produtividade'
+        };
+
+        moduloAtual = mapaModulos[paginaAtual] || '';
+
+        if (usuario === 'ADMIN') {
+            console.log('👑 ADMIN - Super Admin, acesso liberado!');
+            return;
+        }
+
+        async function verificarPermissao() {
+            try {
+                const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+                const SUPABASE_ANON_KEY = 'SUA_CHAVE_SUPABASE';
+                const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                const { data: userData, error: userError } = await supabaseClient
+                    .from('usuarios_sistema')
+                    .select('id')
+                    .ilike('nome', usuario)
+                    .limit(1);
+
+                if (userError || !userData || userData.length === 0) {
+                    console.warn('⚠️ Usuário não encontrado no sistema, acesso negado!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const userId = userData[0].id;
+
+                const { data: permissoes, error: permError } = await supabaseClient
+                    .from('permissoes_usuarios')
+                    .select('modulo, ativo')
+                    .eq('usuario_id', userId);
+
+                if (permError) {
+                    console.error('❌ Erro ao buscar permissões:', permError);
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const permissoesMap = {};
+                permissoes.forEach(p => {
+                    permissoesMap[p.modulo] = p.ativo !== false;
+                });
+
+                if (!moduloAtual) {
+                    console.log('📋 Página sem módulo específico, acesso liberado.');
+                    return;
+                }
+
+                const temAcesso = permissoesMap[moduloAtual] !== false;
+
+                if (!temAcesso) {
+                    console.warn(`🚫 Acesso negado ao módulo "${moduloAtual}" para ${usuario}`);
+                    alert('🔒 Você não tem permissão para acessar esta página!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                console.log(`✅ Acesso liberado ao módulo "${moduloAtual}" para ${usuario}`);
+
+            } catch (err) {
+                console.error('❌ Erro ao verificar permissão:', err);
+                window.location.href = 'hub.html';
+            }
+        }
+
+        verificarPermissao();
+    })();
+
+    // ============================================================
+    // O SISTEMA PRINCIPAL
+    // ============================================================
+    (function() {
+        // ==================== JOGO DA COBRINHA ====================
+        const GRID_W = 55;
+        const GRID_H = 10;
+        let snake = [{x: 27, y: 5}, {x: 26, y: 5}, {x: 25, y: 5}, {x: 24, y: 5}];
+        let direction = 'RIGHT';
+        let nextDirection = 'RIGHT';
+        let foods = [{x: 45, y: 5}];       // mais de uma comida conforme a carga (dificuldade)
+        let pendingGrowth = 0;             // segmentos que ainda faltam crescer (comida que dá mais de 1)
+        let dirQueue = [];                 // fila de viradas: nenhuma tecla rápida se perde
+        let lastTickAt = 0;
+        let eatenCount = 0;                // comidas desta partida (a dificuldade Normal sobe a cada uma)
+        let score = 0;
+        let gameRunning = true;
+        let paused = false;
+        let gameInterval = null;
+        let workMode = true;
+        let typingMode = false;
+        
+        // ==================== PRODUTIVIDADE ====================
+        let productivityPoints = 0;
+        let focusStreak = 0;
+        let typingCount = 0;
+        let lastTypingTime = Date.now();
+        let currentDocumentText = "";
+        let pendingTasks = [];
+        let pendingEmails = [];
+        let activeCaptcha = null;
+        
+        // Variáveis do timer Pomodoro
+        let timerInterval = null;
+        let timerSeconds = 25 * 60;
+        let timerActive = false;
+        
+        // Variáveis do Memory Hunt
+        let huntItems = [
+            { name: "🔑 Chave", found: false, reward: 5 },
+            { name: "📁 Documento", found: false, reward: 5 },
+            { name: "🖱️ Mouse", found: false, reward: 5 },
+            { name: "💡 Ideia", found: false, reward: 5 },
+            { name: "📞 Telefone", found: false, reward: 5 },
+            { name: "✏️ Caneta", found: false, reward: 5 },
+            { name: "📅 Calendário", found: false, reward: 5 },
+            { name: "🔒 Cadeado", found: false, reward: 5 }
+        ];
+        
+        // Enigma atual
+        let currentEnigma = { answer: 32, solved: false };
+        
+        // ==================== MODO PROGRAMAÇÃO (DIGITAÇÃO) ====================
+        let typingWords = [];
+        let currentTypingWord = '';
+        let typingHits = 0;
+        let typingMisses = 0;
+        let typingStreak = 0;
+        let typingMaxStreak = 0;
+        let totalTypingAttempts = 0;
+        let isTypingActive = false;
+        let typingLines = 0;
+        let codeLines = [];
+        
+
+        // ==================== TAREFAS CLÁSSICAS ====================
+        const taskTemplates = [
+            { desc: "📊 Revisar relatório financeiro", reward: 10 },
+            { desc: "📝 Assinar documento de contrato", reward: 8 },
+            { desc: "📈 Analisar gráfico de KPIs", reward: 12 },
+            { desc: "📅 Agendar reunião", reward: 6 },
+            { desc: "🔍 Validar planilha", reward: 15 },
+            { desc: "📋 Preencher checklist", reward: 7 },
+            { desc: "🔄 Sincronizar dados", reward: 11 }
+        ];
+        
+        const emailTemplates = [
+            { from: "financeiro@empresa.com", subject: "Aprovação de orçamento", reward: 8 },
+            { from: "rh@empresa.com", subject: "Documentação pendente", reward: 6 },
+            { from: "cliente@externo.com", subject: "Proposta comercial", reward: 12 },
+            { from: "diretoria@empresa.com", subject: "Decisão estratégica", reward: 20 }
+        ];
+
+        // ==================== ELEMENTOS DOM ====================
+        const gameLogArea = document.getElementById('gameLogArea');
+        const pontosJogoEl = document.getElementById('pontosJogo');
+        const pontosProdutividadeEl = document.getElementById('pontosProdutividade');
+        const pontosTotalEl = document.getElementById('pontosTotal');
+        const caracteresDigitadosEl = document.getElementById('caracteresDigitados');
+        const focusStreakEl = document.getElementById('focusStreak');
+        const modeBadge = document.getElementById('modeBadge');
+        const statusModeSpan = document.getElementById('statusMode');
+
+        // ==================== JOGO DA VELHA (dentro do console) ====================
+        let tttBoard = ['', '', '', '', '', '', '', '', ''];
+        let isPlayerTurn = true;
+        let tttGameActive = true;
+        let playerScore = 0;
+        let aiScore = 0;
+        let drawScore = 0;
+        
+        const tttWinPatterns = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        
+        function evaluateBoard(board, player) {
+            const opponent = player === 'X' ? 'O' : 'X';
+            for (const pattern of tttWinPatterns) {
+                const [a,b,c] = pattern;
+                if (board[a] === player && board[b] === player && board[c] === player) return 10;
+                if (board[a] === opponent && board[b] === opponent && board[c] === opponent) return -10;
+            }
+            return 0;
+        }
+        
+        function minimax(board, depth, isMaximizing) {
+            const score = evaluateBoard(board, 'O');
+            if (score === 10) return score - depth;
+            if (score === -10) return score + depth;
+            if (tttBoard.every(cell => cell !== '')) return 0;
+            
+            if (isMaximizing) {
+                let best = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'O';
+                        best = Math.max(best, minimax(board, depth + 1, false));
+                        board[i] = '';
+                    }
+                }
+                return best;
+            } else {
+                let best = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'X';
+                        best = Math.min(best, minimax(board, depth + 1, true));
+                        board[i] = '';
+                    }
+                }
+                return best;
+            }
+        }
+        
+        function getBestMove() {
+            let bestValue = -Infinity;
+            let bestMove = -1;
+            for (let i = 0; i < 9; i++) {
+                if (tttBoard[i] === '') {
+                    tttBoard[i] = 'O';
+                    let moveValue = minimax(tttBoard, 0, false);
+                    tttBoard[i] = '';
+                    if (moveValue > bestValue) {
+                        bestValue = moveValue;
+                        bestMove = i;
+                    }
+                }
+            }
+            return bestMove;
+        }
+        
+        function checkWinner(board) {
+            for (const pattern of tttWinPatterns) {
+                const [a,b,c] = pattern;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+            }
+            return null;
+        }
+        
+        function endGame(winner) {
+            tttGameActive = false;
+            if (winner === 'X') { playerScore++; addWorkLog(`🧠 Vitória do JOGADOR! ${playerScore} x ${aiScore}`); }
+            else if (winner === 'O') { aiScore++; addWorkLog(`⚠️ IA venceu! ${playerScore} x ${aiScore}`); }
+            else { drawScore++; addWorkLog(`🤝 Empate! ${playerScore} x ${aiScore}`); }
+            renderTttBoard();
+            setTimeout(() => { resetTttRound(); renderTttBoard(); }, 2000);
+        }
+        
+        function resetTttRound() {
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            isPlayerTurn = true;
+            tttGameActive = true;
+            renderTttBoard();
+        }
+        
+        function resetTttGame() {
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            isPlayerTurn = true;
+            tttGameActive = true;
+            playerScore = 0;
+            aiScore = 0;
+            drawScore = 0;
+            renderTttBoard();
+            addWorkLog(`🔄 Sessão reiniciada!`);
+        }
+        
+        function handleTttMove(index) {
+            if (!tttGameActive || !isPlayerTurn) return;
+            if (tttBoard[index] !== '') return;
+            tttBoard[index] = 'X';
+            renderTttBoard();
+            const winner = checkWinner(tttBoard);
+            if (winner) { endGame(winner); return; }
+            if (tttBoard.every(cell => cell !== '')) { endGame(null); return; }
+            isPlayerTurn = false;
+            renderTttBoard();
+            setTimeout(() => {
+                if (!tttGameActive || isPlayerTurn) return;
+                const bestMove = getBestMove();
+                if (bestMove !== -1 && tttBoard[bestMove] === '') {
+                    tttBoard[bestMove] = 'O';
+                    renderTttBoard();
+                    const winner2 = checkWinner(tttBoard);
+                    if (winner2) { endGame(winner2); return; }
+                    if (tttBoard.every(cell => cell !== '')) { endGame(null); return; }
+                    isPlayerTurn = true;
+                    renderTttBoard();
+                }
+            }, 300);
+        }
+        
+        function renderTttBoard() {
+            const tttContainer = document.getElementById('tttConsoleContainer');
+            if (!tttContainer) return;
+            const symbols = { 'X': 'X', 'O': 'O', '': ' ' };
+            tttContainer.innerHTML = `
+                <div class="ttt-board-ascii">
+                    <div class="ttt-grid">
+                        ${[0,1,2].map(r => `
+                            <div class="ttt-row">
+                                ${[0,1,2].map(c => {
+                                    const idx = r*3 + c;
+                                    return `<div class="ttt-cell-ascii ${tttBoard[idx]}" onclick="window.tttMove(${idx})">${symbols[tttBoard[idx]]}</div>`;
+                                }).join('')}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="ttt-status-ascii">
+                        <div>🧠 ${playerScore} | 🤖 ${aiScore} | ⚖️ ${drawScore}</div>
+                        <div>${isPlayerTurn && tttGameActive ? 'Sua vez' : (!isPlayerTurn && tttGameActive ? 'IA pensando...' : 'Fim de jogo')}</div>
+                        <button class="ttt-reset-btn-ascii" onclick="window.tttResetGame()">⟳ RESET</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initTttInConsole() {
+            const logArea = document.getElementById('gameLogArea');
+            let tttContainer = document.getElementById('tttConsoleContainer');
+            if (!tttContainer) {
+                tttContainer = document.createElement('div');
+                tttContainer.id = 'tttConsoleContainer';
+                tttContainer.style.marginBottom = '10px';
+                if (logArea.firstChild) logArea.insertBefore(tttContainer, logArea.firstChild);
+                else logArea.appendChild(tttContainer);
+            }
+            renderTttBoard();
+        }
+        
+        window.tttMove = handleTttMove;
+        window.tttResetGame = resetTttGame;
+
+        // ==================== FUNÇÕES UI ====================
+        function updateUI() {
+            pontosJogoEl.innerText = score;
+            pontosProdutividadeEl.innerText = productivityPoints;
+            pontosTotalEl.innerText = score + productivityPoints;
+            caracteresDigitadosEl.innerText = typingCount;
+            focusStreakEl.innerText = focusStreak;
+            document.getElementById('gameScore').innerText = score;
+            document.getElementById('productivityScore').innerText = productivityPoints;
+            document.getElementById('rxPackets').innerText = score;
+            document.getElementById('txPackets').innerText = productivityPoints;
+            
+            if (typingMode) {
+                modeBadge.innerText = 'MODO PROGRAMAÇÃO';
+                modeBadge.classList.remove('game-mode');
+                modeBadge.style.background = '#2196F3';
+                statusModeSpan.innerHTML = '<span class="mode-indicator mode-typing">⌨️ MODO PROGRAMAÇÃO</span>';
+            } else if (!workMode) {
+                modeBadge.innerText = 'MODO CONSOLE';
+                modeBadge.classList.add('game-mode');
+                modeBadge.style.background = '#9C27B0';
+                statusModeSpan.innerHTML = '<span class="mode-indicator mode-game">🎮 MODO CONSOLE</span>';
+            } else {
+                modeBadge.innerText = 'MODO TRABALHO';
+                modeBadge.classList.remove('game-mode');
+                modeBadge.style.background = '#10B981';
+                statusModeSpan.innerHTML = '<span class="mode-indicator mode-work">📝 MODO TRABALHO</span>';
+            }
+        }
+
+        function addWorkLog(message) {
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            const logArea = gameLogArea;
+            const newEntry = document.createElement('div');
+            newEntry.className = 'log-entry';
+            newEntry.innerHTML = `<span class="log-time">[${timeStr}]</span> ${message}`;
+            logArea.insertBefore(newEntry, logArea.firstChild);
+            while(logArea.children.length > 60) {
+                const lastChild = logArea.lastChild;
+                if (lastChild && lastChild.id !== 'tttConsoleContainer') {
+                    logArea.removeChild(lastChild);
+                }
+            }
+            const tttContainerCheck = document.getElementById('tttConsoleContainer');
+            if (tttContainerCheck && logArea.firstChild !== tttContainerCheck) {
+                if (tttContainerCheck.parentNode) {
+                    logArea.removeChild(tttContainerCheck);
+                }
+                if (logArea.firstChild) {
+                    logArea.insertBefore(tttContainerCheck, logArea.firstChild);
+                } else {
+                    logArea.appendChild(tttContainerCheck);
+                }
+            }
+        }
+
+        // ==================== FUNÇÕES DO MODO PROGRAMAÇÃO ====================
+        // Simulador de editor: tudo que for escrito no campo vira código Python (identificadores, funções, classes...),
+        // atualizando a linha em edição a cada tecla e fixando a linha no Enter. Nada de frases: só código.
+        const CODE_SEED = [
+            [['comment', '#!/usr/bin/env python3']],
+            [['comment', '# -*- coding: utf-8 -*-']],
+            [['string', '"""Data processing service."""']],
+            [],
+            [['keyword', 'import'], ['plain', ' os']],
+            [['keyword', 'import'], ['plain', ' json']],
+            [['keyword', 'import'], ['plain', ' logging']],
+            [['keyword', 'from'], ['plain', ' typing '], ['keyword', 'import'], ['plain', ' Any, Dict, List, Optional']],
+            [],
+            [['variable', 'logger'], ['plain', ' = logging.'], ['function', 'getLogger'], ['plain', '(__name__)']],
+            [['variable', 'MAX_RETRIES'], ['plain', ' = '], ['number', '3']],
+            [],
+            []
+        ];
+        const CODE_FALLBACK = ['buffer', 'payload', 'config', 'session', 'handler', 'cache', 'record', 'token', 'queue', 'index'];
+        const CODE_VERBS = ['parse', 'load', 'fetch', 'build', 'resolve', 'validate', 'normalize', 'merge'];
+        const CODE_DOTTED = ['core', 'utils', 'services', 'models', 'helpers'];
+        const CODE_KEYWORDS = ['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield'];
+
+        let codeDoc = [];          // linhas já fixadas: { n, indent, parts }
+        let codeNextNum = 1;
+        let codeStack = [];        // blocos abertos: 'def' | 'class'
+        let codeSinceOpen = 0;     // linhas dentro do bloco atual
+        let codePendingKind = null;
+        let codeDefs = 0;
+        let codeCharStamps = [];
+
+        function codeRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function codeNorm(txt) {
+            return String(txt || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+        function codeWords(txt) {
+            let w = codeNorm(txt).split(' ').filter(Boolean).map(x => /^[0-9]/.test(x) ? 'n' + x : x);
+            if (!w.length) w = [codeRand(CODE_FALLBACK)];
+            return w;
+        }
+        function codeIdent(w) {
+            const id = w.join('_');
+            return CODE_KEYWORDS.indexOf(id) !== -1 ? id + '_' : id;
+        }
+        function codeEscape(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function codeCamel(w) { return w.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(''); }
+        function codeInClass() { return codeStack.length > 0 && codeStack[codeStack.length - 1] === 'class'; }
+        function codeHasClass() { return codeStack.indexOf('class') !== -1; }
+
+        function codePickKind() {
+            const depth = codeStack.length;
+            const r = Math.random();
+            if (depth === 0) {
+                if (r < 0.40) return 'def';
+                if (r < 0.55) return 'class';
+                if (r < 0.70) return 'from';
+                if (r < 0.85) return 'const';
+                return 'assign';
+            }
+            if (codeInClass()) {
+                if (codeSinceOpen === 0 || r < 0.55) return 'def';
+                if (r < 0.80) return 'attr';
+                return 'assign';
+            }
+            if (codeSinceOpen >= 3 && r < 0.40) return 'return';
+            if (r < 0.40) return 'assign';
+            if (r < 0.55) return 'if';
+            if (r < 0.67) return 'for';
+            if (r < 0.78) return 'log';
+            if (r < 0.88) return 'attr';
+            return codeSinceOpen >= 1 ? 'return' : 'assign';
+        }
+
+        // devolve { parts, extra: linhas automáticas depois, opens, closes }
+        function codeBuild(kind, text) {
+            const w = codeWords(text);
+            const id = codeIdent(w);
+            const first = w[0], last = w[w.length - 1];
+            const verb = CODE_VERBS[(first.length + last.length) % CODE_VERBS.length];   // estável enquanto digita
+            const dotted = CODE_DOTTED[first.length % CODE_DOTTED.length];
+            const K = (t) => ['keyword', t], V = (t) => ['variable', t], F = (t) => ['function', t], S = (t) => ['string', t], P = (t) => ['plain', t], N = (t) => ['number', t];
+            const extraArg = last === 'payload' || last === 'self' ? 'options' : last;
+            switch (kind) {
+                case 'def': {
+                    const args = (codeInClass() ? [V('self'), P(', ')] : []).concat([V('payload'), P(', '), V(extraArg), P(': Optional[dict] = '), K('None')]);
+                    return { parts: [K('def'), P(' '), F(id), P('(')].concat(args, [P(') -> dict:')]), opens: 'def', extra: [] };
+                }
+                case 'class':
+                    return { parts: [K('class'), P(' '), F(codeCamel(w)), P('(BaseService):')], opens: 'class', extra: [] };
+                case 'from':
+                    return { parts: [K('from'), P(' ' + dotted + '.' + first + ' '), K('import'), P(' ' + codeCamel(w))], extra: [] };
+                case 'const':
+                    return { parts: [V(id.toUpperCase()), P(' = '), N(String(10 + (id.length * 7) % 90))], extra: [] };
+                case 'assign':
+                    return { parts: [V(id), P(' = '), F(verb + '_' + last), P('('), V('payload'), P(')')], extra: [] };
+                case 'attr':
+                    return codeHasClass()
+                        ? { parts: [V('self'), P('.'), V(id), P(' = '), V(extraArg), P(' or '), K('None')], extra: [] }
+                        : { parts: [V('payload'), P('["' + first + '"] = '), F(verb + '_' + last), P('('), V(id), P(')')], extra: [] };
+                case 'if':
+                    return { parts: [K('if'), P(' '), K('not'), P(' '), V(id), P(':')], extra: [{ rel: 1, parts: [K('return'), P(' '), K('None')] }] };
+                case 'for':
+                    return { parts: [K('for'), P(' item '), K('in'), P(' '), V(id), P(':')], extra: [{ rel: 1, parts: [V('results'), P('.'), F('append'), P('(item.'), F('get'), P('("' + last + '"))')] }] };
+                case 'log':
+                    return { parts: [V('logger'), P('.'), F('info'), P('('), S('"' + id + ' ok"'), P(')')], extra: [] };
+                case 'return':
+                    return { parts: [K('return'), P(' '), V(codeStack.length > 0 ? id : 'None')], closes: true, extra: [] };
+            }
+            return { parts: [P('pass')], extra: [] };
+        }
+
+        function codePartsHTML(parts) {
+            return parts.map(pt => pt[0] === 'plain' ? codeEscape(pt[1]) : '<span class="' + pt[0] + '">' + codeEscape(pt[1]) + '</span>').join('');
+        }
+        function codeLineHTML(num, indent, parts, extraClass, tail) {
+            return '<span class="code-line' + (extraClass ? ' ' + extraClass : '') + '"><span class="line-number">' + num + '</span>' +
+                '    '.repeat(indent) + codePartsHTML(parts) + (tail || '') + '</span>';
+        }
+
+        function codeInitDoc() {
+            codeDoc = []; codeNextNum = 1; codeStack = []; codeSinceOpen = 0; codeDefs = 0; typingLines = 0;
+            CODE_SEED.forEach(parts => { codeDoc.push({ n: codeNextNum++, indent: 0, parts: parts }); });
+            codePendingKind = codePickKind();
+        }
+
+        function updateCodeTerminal() {
+            const term = document.getElementById('codeTerminal');
+            if (!term) return;
+            if (!codeDoc.length) codeInitDoc();
+            const input = document.getElementById('typingInput');
+            const text = input ? input.value : '';
+            const indent = codeStack.length;
+            let html = codeDoc.map(l => codeLineHTML(l.n, l.indent, l.parts, l.novo ? 'novo' : '')).join('');
+            let col = indent * 4 + 1;
+            if (text.trim()) {
+                const b = codeBuild(codePendingKind, text);
+                html += codeLineHTML(codeNextNum, indent, b.parts, '', '<span class="typing-cursor"></span>');
+                col = indent * 4 + b.parts.map(x => x[1]).join('').length + 1;
+            } else {
+                html += '<span class="code-line"><span class="line-number">' + codeNextNum + '</span>' + '    '.repeat(indent) + '<span class="typing-cursor"></span></span>';
+            }
+            term.innerHTML = html;
+            term.scrollTop = term.scrollHeight;
+            const pos = document.getElementById('sbPos');
+            if (pos) pos.textContent = 'Ln ' + codeNextNum + ', Col ' + col;
+        }
+
+        function codeCommit(text) {
+            const b = codeBuild(codePendingKind, text);
+            const indent = codeStack.length;
+            codeDoc.push({ n: codeNextNum++, indent: indent, parts: b.parts, novo: true });
+            (b.extra || []).forEach(e => { codeDoc.push({ n: codeNextNum++, indent: indent + e.rel, parts: e.parts, novo: true }); });
+            if (b.closes && codeStack.length) {
+                codeStack.pop();                       // o "return" fecha o bloco
+                codeSinceOpen = 0;
+                codeDoc.push({ n: codeNextNum++, indent: 0, parts: [] });
+                if (codeStack.length === 0) codeDoc.push({ n: codeNextNum++, indent: 0, parts: [] });
+            } else if (b.opens) {
+                if (b.opens === 'def') codeDefs++;
+                codeStack.push(b.opens);
+                codeSinceOpen = 0;
+            } else {
+                codeSinceOpen++;
+            }
+            for (let i = 0; i < codeDoc.length - 3; i++) codeDoc[i].novo = false;   // só as últimas ficam destacadas
+            if (codeDoc.length > 220) codeDoc.splice(0, codeDoc.length - 220);
+            typingLines++;
+            codePendingKind = codePickKind();
+        }
+
+        // sugestões de nomes (os que programador de verdade usa) — clicar preenche o campo; Tab aceita a primeira
+        const CODE_SUGGEST = [
+            'user session', 'customer data', 'order total', 'invoice items', 'payment status', 'cache timeout', 'retry count',
+            'request headers', 'response body', 'auth token', 'config path', 'file buffer', 'error handler', 'event queue',
+            'report builder', 'data source', 'price list', 'stock level', 'delivery date', 'tax rate', 'user profile',
+            'search index', 'batch size', 'log level', 'api client', 'job scheduler', 'sync status', 'input validator',
+            'result set', 'query params', 'connection pool', 'session store', 'email sender', 'task runner', 'file parser',
+            'access rules', 'sales summary', 'product catalog', 'shipping cost', 'discount code', 'order history',
+            'status code', 'max attempts', 'default value', 'start time', 'end time', 'page size', 'total amount'
+        ];
+        let codeSugList = [];
+        function codeSuggestRender() {
+            const box = document.getElementById('typingSuggest');
+            if (!box) return;
+            const input = document.getElementById('typingInput');
+            const q = codeNorm(input ? input.value : '');
+            let lista = q ? CODE_SUGGEST.filter(x => x.indexOf(q) === 0 || x.split(' ').some(w => w.indexOf(q) === 0)) : [];
+            if (!lista.length) {
+                if (!codeSugList.length || q === '') {
+                    if (!codeSugList.length) codeSugList = CODE_SUGGEST.slice().sort(() => Math.random() - 0.5).slice(0, 8);
+                    lista = codeSugList;
+                } else { lista = codeSugList; }
+            } else { lista = lista.slice(0, 8); }
+            box.innerHTML = '<span class="sg-label">💡 sugestões (Tab aceita a 1ª):</span>' +
+                lista.map(x => '<button type="button" data-sg="' + x + '">' + x + '</button>').join('') +
+                '<button type="button" class="sg-mix" data-sg="__mix">🎲 outras</button>';
+            codeSugAtual = lista[0] || '';
+        }
+        let codeSugAtual = '';
+        function codeSuggestUsar(txt) {
+            const input = document.getElementById('typingInput');
+            if (!input) return;
+            input.value = txt;
+            input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: txt, bubbles: true }));
+            input.focus();
+        }
+
+        function generateNewTypingWord() {   // mantém o nome antigo: (re)abre o editor
+            if (!codeDoc.length) codeInitDoc();
+            const input = document.getElementById('typingInput');
+            if (input) { input.value = ''; input.focus(); }
+            isTypingActive = true;
+            codeSuggestRender();
+            updateCodeTerminal();
+            updateTypingStats();
+        }
+
+        function updateTypingStats() {
+            document.getElementById('typingScoreDisplay').innerText = `${productivityPoints} pts`;
+            document.getElementById('typingLines').innerText = typingLines;
+            document.getElementById('typingChars').innerText = typingCount;
+            document.getElementById('typingDefs').innerText = codeDefs;
+            const agora = Date.now();
+            codeCharStamps = codeCharStamps.filter(t => agora - t < 30000);
+            document.getElementById('typingCpm').innerText = codeCharStamps.length * 2;
+        }
+
+        function handleTypingInput(e) {
+            if (e.inputType && e.inputType.indexOf('insert') === 0) {
+                const n = (e.data ? e.data.length : 1);
+                typingCount += n;
+                for (let i = 0; i < n; i++) codeCharStamps.push(Date.now());
+                lastTypingTime = Date.now();
+            }
+            const saved = document.getElementById('sbSaved');
+            if (saved) saved.textContent = '● não salvo';
+            updateCodeTerminal();
+            codeSuggestRender();
+            updateUI();
+        }
+
+        function handleTypingSubmit() {
+            const input = document.getElementById('typingInput');
+            const text = input.value;
+            if (!text.trim()) return;
+            codeCommit(text);
+            productivityPoints += 5;
+            focusStreak++;
+            input.value = '';
+            input.focus();
+            const saved = document.getElementById('sbSaved');
+            if (saved) saved.textContent = '✓ salvo';
+            codeSugList = [];
+            codeSuggestRender();
+            if (typingLines % 8 === 0) addWorkLog(`📦 git commit -m "update processor.py"`);
+            updateUI();
+            updateTypingStats();
+            updateCodeTerminal();
+        }
+
+        function toggleTypingMode() {
+            typingMode = !typingMode;
+            if (typingMode) {
+                workMode = true;
+                if (gameInterval) {
+                    clearInterval(gameInterval);
+                    gameInterval = null;
+                }
+                document.getElementById('typingPanel').style.display = 'block';
+                generateNewTypingWord();
+                updateUI();
+                addWorkLog(`⌨️ Modo Programação ativado! Escreva e cada linha vira código.`);
+                document.getElementById('typingInput').focus();
+                updateTypingStats();
+            } else {
+                document.getElementById('typingPanel').style.display = 'none';
+                workMode = true;
+                updateUI();
+                addWorkLog(`📝 Modo Programação desativado.`);
+            }
+            switchPanel('typing');
+        }
+
+        // ==================== JOGO DA COBRINHA ====================
+        function renderGameAsLog() {
+            if (workMode && !typingMode) return;
+            if (typingMode) {
+                gameLogArea.innerHTML = `
+                    <div class="log-entry"><span class="log-time">[SISTEMA]</span> <span style="color:#58a6ff">⌨️ Modo Programação ativo</span></div>
+                    <div class="log-entry"><span class="log-time">[SISTEMA]</span> Escreva no painel: cada linha vira código no editor.</div>
+                    <div class="log-entry"><span class="log-time">[SISTEMA]</span> Linhas: ${typingLines} | Caracteres: ${typingCount} | Funções: ${codeDefs}</div>
+                `;
+                return;
+            }
+            let grid = [];
+            for (let i = 0; i < GRID_H; i++) {
+                grid[i] = [];
+                for (let j = 0; j < GRID_W; j++) grid[i][j] = '·';
+            }
+            for (let i = 0; i < snake.length; i++) {
+                let seg = snake[i];
+                if (seg.x >= 0 && seg.x < GRID_W && seg.y >= 0 && seg.y < GRID_H) {
+                    grid[seg.y][seg.x] = i === 0 ? '►' : '•';
+                }
+            }
+            foods.forEach(f => { if (f.x >= 0 && f.x < GRID_W && f.y >= 0 && f.y < GRID_H) grid[f.y][f.x] = '●'; });
+            let now = new Date();
+            let timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            let html = `<div class="log-entry"><span class="log-time">[${timeStr}]</span> <span style="color:#58a6ff">INFO:</span> Monitoramento de buffer</div>`;
+            html += `<div style="font-family:'Courier New', monospace; font-size:10px;">┌${'─'.repeat(GRID_W * 2)}┐<br>`;
+            for (let i = 0; i < GRID_H; i++) {
+                let line = '│';
+                for (let j = 0; j < GRID_W; j++) line += grid[i][j] + ' ';
+                line += '│';
+                html += line + '<br>';
+            }
+            html += `└${'─'.repeat(GRID_W * 2)}┘</div>`;
+            html += `<div class="log-entry"><span class="log-time">[${timeStr}]</span> <span style="color:#8250df">DEBUG:</span> Blocos: ${score} | Cache: ${Math.min(100, Math.floor((snake.length / (GRID_W*GRID_H)) * 100))}% | Carga: ${snakeLevelLabel()} | Buffers: ${foods.length}</div>`;
+            if (paused) html += `<div class="log-entry"><span class="log-time">[${timeStr}]</span> <span style="color:#e67e22">⏸ PROCESSO PAUSADO</span></div>`;
+            const tttContainer = document.getElementById('tttConsoleContainer');
+            gameLogArea.innerHTML = html;
+            const tttContainerCheck = document.getElementById('tttConsoleContainer');
+            if (tttContainerCheck && !gameLogArea.contains(tttContainerCheck)) {
+                if (gameLogArea.firstChild) {
+                    gameLogArea.insertBefore(tttContainerCheck, gameLogArea.firstChild);
+                } else {
+                    gameLogArea.appendChild(tttContainerCheck);
+                }
+            }
+        }
+
+        // ---- Carga (dificuldade) da cobrinha. "Normal" é progressiva: cada bolinha comida acelera um pouco, e a cada 6 aparece mais uma comida. ----
+        const SNAKE_LEVELS = {
+            leve:    { nome: 'Leve',    ms: 120, foods: 1, grow: 1, prog: false },
+            normal:  { nome: 'Normal',  ms: 100, foods: 1, grow: 1, prog: true },
+            pesada:  { nome: 'Pesada',  ms: 72,  foods: 2, grow: 2, prog: false },
+            critica: { nome: 'Crítica', ms: 50,  foods: 3, grow: 3, prog: false }
+        };
+        let snakeLevel = 'normal';
+        try { const sv = localStorage.getItem('prod_carga'); if (sv && SNAKE_LEVELS[sv]) snakeLevel = sv; } catch (e) { /* sem storage */ }
+
+        function snakeParams() {
+            const L = SNAKE_LEVELS[snakeLevel] || SNAKE_LEVELS.normal;
+            if (!L.prog) return { ms: L.ms, foods: L.foods, grow: L.grow };
+            return {
+                ms: Math.max(45, Math.round(L.ms - eatenCount * 2.5)),
+                foods: Math.min(3, L.foods + Math.floor(eatenCount / 6)),
+                grow: Math.min(2, L.grow + Math.floor(eatenCount / 12))
+            };
+        }
+        function snakeLevelLabel() {
+            const L = SNAKE_LEVELS[snakeLevel] || SNAKE_LEVELS.normal;
+            return L.prog ? L.nome + ' ▲' + eatenCount : L.nome;
+        }
+
+        // completa as comidas até a quantidade da carga atual (sempre em células livres)
+        function fillFoods() {
+            const want = snakeParams().foods;
+            const ocupadas = new Set(snake.map(seg => `${seg.x},${seg.y}`));
+            foods.forEach(f => ocupadas.add(`${f.x},${f.y}`));
+            while (foods.length < want) {
+                const livres = [];
+                for (let i = 0; i < GRID_W; i++) for (let j = 0; j < GRID_H; j++) if (!ocupadas.has(`${i},${j}`)) livres.push({x: i, y: j});
+                if (!livres.length) break;
+                const f = livres[Math.floor(Math.random() * livres.length)];
+                foods.push(f);
+                ocupadas.add(`${f.x},${f.y}`);
+            }
+            return foods.length > 0 || snake.length < GRID_W * GRID_H;
+        }
+
+        // Laço do jogo com setTimeout: a velocidade pode mudar a cada passo (clearInterval também cancela timeouts).
+        function scheduleTick() {
+            if (gameInterval) clearTimeout(gameInterval);
+            gameInterval = setTimeout(loopTick, snakeParams().ms);
+        }
+        function loopTick() {
+            gameInterval = null;
+            gameUpdate();
+            lastTickAt = performance.now();
+            if (gameRunning && !workMode && !typingMode) scheduleTick();
+        }
+        function startLoop() {
+            lastTickAt = performance.now();
+            scheduleTick();
+        }
+
+        // Fila de viradas: compara com a ÚLTIMA direção enfileirada (e não só com a atual), então duas teclas rápidas seguidas
+        // (ex.: cima e depois esquerda) não se perdem. Se já passou da metade do passo, anda na hora: sem sensação de atraso.
+        const OPOSTA = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' };
+        function pushDir(nova) {
+            const ultima = dirQueue.length ? dirQueue[dirQueue.length - 1] : direction;
+            if (nova === ultima || OPOSTA[nova] === ultima) return;
+            if (dirQueue.length >= 3) return;
+            dirQueue.push(nova);
+            if (gameInterval && !paused && gameRunning && performance.now() - lastTickAt >= snakeParams().ms * 0.5) {
+                clearTimeout(gameInterval);
+                loopTick();
+            }
+        }
+
+        function gameUpdate() {
+            if (workMode || paused || !gameRunning || typingMode) return;
+            if (dirQueue.length) direction = dirQueue.shift();
+            let newHead = {...snake[0]};
+            switch(direction) {
+                case 'RIGHT': newHead.x++; break;
+                case 'LEFT': newHead.x--; break;
+                case 'UP': newHead.y--; break;
+                case 'DOWN': newHead.y++; break;
+            }
+            const idxComida = foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
+            snake.unshift(newHead);
+            if (idxComida !== -1) {
+                const p = snakeParams();
+                foods.splice(idxComida, 1);
+                score++;
+                eatenCount++;
+                pendingGrowth += Math.max(0, p.grow - 1);   // a cabeça nova já vale 1; o resto cresce nos próximos passos
+                updateUI();
+                if (!fillFoods() && foods.length === 0) {
+                    if (gameInterval) clearTimeout(gameInterval);
+                    gameInterval = null;
+                    gameRunning = false;
+                }
+            } else if (pendingGrowth > 0) {
+                pendingGrowth--;
+            } else {
+                snake.pop();
+            }
+            if (newHead.x < 0 || newHead.x >= GRID_W || newHead.y < 0 || newHead.y >= GRID_H) {
+                if (gameInterval) clearTimeout(gameInterval);
+                gameInterval = null;
+                gameRunning = false;
+                addWorkLog(`💥 Buffer corrompido! Pontos: ${score}`);
+                renderGameAsLog();
+                return;
+            }
+            for (let i = 1; i < snake.length; i++) {
+                if (snake[i].x === newHead.x && snake[i].y === newHead.y) {
+                    if (gameInterval) clearTimeout(gameInterval);
+                    gameInterval = null;
+                    gameRunning = false;
+                    addWorkLog(`💥 Falha crítica! Pontos: ${score}`);
+                    renderGameAsLog();
+                    return;
+                }
+            }
+            renderGameAsLog();
+        }
+
+        function resetGame() {
+            snake = [{x: 27, y: 5}, {x: 26, y: 5}, {x: 25, y: 5}, {x: 24, y: 5}];
+            direction = 'RIGHT';
+            nextDirection = 'RIGHT';
+            dirQueue = [];
+            pendingGrowth = 0;
+            eatenCount = 0;
+            score = 0;
+            gameRunning = true;
+            paused = false;
+            foods = [];
+            fillFoods();
+            updateUI();
+            if (gameInterval) clearTimeout(gameInterval);
+            gameInterval = null;
+            startLoop();
+            if (!workMode && !typingMode) renderGameAsLog();
+            addWorkLog(`🔄 Sistema reinicializado (carga ${snakeLevelLabel()})`);
+        }
+
+        // ==================== MODO TRABALHO/JOGO/PROGRAMAÇÃO ====================
+        function toggleWorkMode() {
+            if (typingMode) {
+                typingMode = false;
+                document.getElementById('typingPanel').style.display = 'none';
+                workMode = true;
+                updateUI();
+                addWorkLog(`📝 Modo Programação desativado.`);
+                switchPanel('monitor');
+                return;
+            }
+            workMode = !workMode;
+            if (workMode) {
+                if (gameInterval) {
+                    clearInterval(gameInterval);
+                    gameInterval = null;
+                }
+                updateUI();
+                addWorkLog(`📝 Modo produtividade ativado - faça as atividades!`);
+                gameLogArea.innerHTML = '<div class="log-entry"><span class="log-time">[SISTEMA]</span> Modo produtividade ativado.</div>';
+                document.getElementById('documentBody').focus();
+                renderGameAsLog();
+            } else {
+                addWorkLog(`🎮 Modo console restaurado - use WASD/Setas`);
+                renderGameAsLog();
+                gameLogArea.focus();
+                if (!gameInterval) startLoop();
+            }
+            switchPanel('monitor');
+        }
+
+        function toggleTypingModeDirect() {
+            if (workMode === false) {
+                workMode = true;
+                if (gameInterval) {
+                    clearInterval(gameInterval);
+                    gameInterval = null;
+                }
+            }
+            typingMode = !typingMode;
+            if (typingMode) {
+                document.getElementById('typingPanel').style.display = 'block';
+                generateNewTypingWord();
+                updateUI();
+                addWorkLog(`⌨️ Modo Programação ativado! Escreva e cada linha vira código.`);
+                document.getElementById('typingInput').focus();
+                updateTypingStats();
+                renderGameAsLog();
+            } else {
+                document.getElementById('typingPanel').style.display = 'none';
+                workMode = true;
+                updateUI();
+                addWorkLog(`📝 Modo Programação desativado.`);
+                renderGameAsLog();
+            }
+            switchPanel('typing');
+        }
+
+        // ==================== ESCRITA ====================
+        function updateWordCount() {
+            const docBody = document.getElementById('documentBody');
+            const text = docBody.innerText || docBody.textContent;
+            const charCount = text.length;
+            const wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            document.getElementById('charCount').innerText = charCount;
+            document.getElementById('wordCount').innerText = wordCount;
+            if (charCount > 0 && Math.floor(charCount / 50) > Math.floor(currentDocumentText.length / 50) && !workMode) {
+                const gained = Math.floor(charCount / 50) - Math.floor(currentDocumentText.length / 50);
+                if (gained > 0) {
+                    productivityPoints += gained * 2;
+                    updateUI();
+                    addWorkLog(`⌨️ Documento atualizado +${gained * 2} pts`);
+                }
+            }
+            currentDocumentText = text;
+        }
+
+        function onDocumentEdit() {
+            if (!workMode) {
+                const now = Date.now();
+                if (now - lastTypingTime > 500) {
+                    typingCount++;
+                    productivityPoints += 1;
+                    updateUI();
+                    addWorkLog(`✏️ Edição detectada +1 pt`);
+                    lastTypingTime = now;
+                }
+                updateWordCount();
+                document.getElementById('docStatus').innerHTML = "● Editando";
+                document.getElementById('docStatus').style.color = "#e67e22";
+                setTimeout(() => {
+                    if (!workMode) document.getElementById('docStatus').innerHTML = "● Salvo";
+                    document.getElementById('docStatus').style.color = "#1f883d";
+                }, 1500);
+            } else {
+                updateWordCount();
+            }
+        }
+
+        // ==================== TAREFAS ====================
+        function generateRandomTask() {
+            return {...taskTemplates[Math.floor(Math.random() * taskTemplates.length)], id: Date.now() + Math.random()};
+        }
+        function generateRandomEmail() {
+            return {...emailTemplates[Math.floor(Math.random() * emailTemplates.length)], id: Date.now() + Math.random()};
+        }
+
+        function updateTaskUI() {
+            const container = document.getElementById('tasksList');
+            const countSpan = document.getElementById('pendingTasksCount');
+            const badge = document.getElementById('taskBadge');
+            if (pendingTasks.length === 0) {
+                container.innerHTML = '<div class="empty-message">📭 Nenhuma tarefa</div>';
+                countSpan.innerText = '0';
+                badge.innerText = '0';
+                return;
+            }
+            countSpan.innerText = pendingTasks.length;
+            badge.innerText = pendingTasks.length;
+            container.innerHTML = pendingTasks.map(task => `
+                <div class="task-item" data-task-id="${task.id}">
+                    <div><div class="task-title">${task.desc}</div><div class="task-reward">+${task.reward} pts</div></div>
+                    <button class="complete-btn" onclick="window.completeTask('${task.id}')">Concluir</button>
+                </div>
+            `).join('');
+        }
+
+        function updateEmailUI() {
+            const container = document.getElementById('emailsList');
+            const countSpan = document.getElementById('pendingEmailsCount');
+            const badge = document.getElementById('emailBadge');
+            if (pendingEmails.length === 0) {
+                container.innerHTML = '<div class="empty-message">📭 Nenhuma notificação</div>';
+                countSpan.innerText = '0';
+                badge.innerText = '0';
+                return;
+            }
+            countSpan.innerText = pendingEmails.length;
+            badge.innerText = pendingEmails.length;
+            container.innerHTML = pendingEmails.map(email => `
+                <div class="email-item" data-email-id="${email.id}">
+                    <div><div class="email-subject">${email.subject}</div><div class="email-sender">${email.from}</div></div>
+                    <div class="email-reward">+${email.reward} pts</div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.email-item').forEach(el => {
+                el.addEventListener('click', () => completeEmail(el.dataset.emailId));
+            });
+        }
+
+        window.completeTask = function(taskId) {
+            const idx = pendingTasks.findIndex(t => t.id == taskId);
+            if (idx !== -1) {
+                productivityPoints += pendingTasks[idx].reward;
+                pendingTasks.splice(idx, 1);
+                updateTaskUI();
+                updateUI();
+                addWorkLog(`✅ Tarefa concluída! +${pendingTasks[idx]?.reward || 0} pts`);
+                setTimeout(() => { if (Math.random() > 0.5) { pendingTasks.push(generateRandomTask()); updateTaskUI(); } }, 8000);
+            }
+        };
+
+        function completeEmail(emailId) {
+            const idx = pendingEmails.findIndex(e => e.id == emailId);
+            if (idx !== -1) {
+                productivityPoints += pendingEmails[idx].reward;
+                pendingEmails.splice(idx, 1);
+                updateEmailUI();
+                updateUI();
+                addWorkLog(`📧 Notificação respondida! +${pendingEmails[idx]?.reward || 0} pts`);
+                setTimeout(() => { if (Math.random() > 0.6) { pendingEmails.push(generateRandomEmail()); updateEmailUI(); } }, 10000);
+            }
+        }
+
+        // ==================== CAPTCHA ====================
+        function showCaptcha() {
+            const num1 = Math.floor(Math.random() * 50) + 10;
+            const num2 = Math.floor(Math.random() * 30) + 5;
+            const ops = ['+', '-', '*'];
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            let answer;
+            if (op === '+') answer = num1 + num2;
+            else if (op === '-') answer = num1 - num2;
+            else answer = num1 * num2;
+            activeCaptcha = { answer, reward: 15 };
+            document.getElementById('captchaQuestion').innerHTML = `🔐 Quanto é ${num1} ${op} ${num2}?`;
+            document.getElementById('captchaPanel').classList.add('active');
+            document.getElementById('captchaInput').value = '';
+            addWorkLog(`🔐 Verificação solicitada`);
+        }
+
+        function verifyCaptcha() {
+            const userAnswer = parseInt(document.getElementById('captchaInput').value);
+            if (activeCaptcha && userAnswer === activeCaptcha.answer) {
+                productivityPoints += activeCaptcha.reward;
+                updateUI();
+                addWorkLog(`✅ Verificação aprovada! +${activeCaptcha.reward} pts`);
+                document.getElementById('captchaPanel').classList.remove('active');
+                activeCaptcha = null;
+            } else {
+                addWorkLog(`❌ Verificação reprovada`);
+                document.getElementById('captchaInput').value = '';
+                const num1 = Math.floor(Math.random() * 50) + 10;
+                const num2 = Math.floor(Math.random() * 30) + 5;
+                const ops = ['+', '-', '*'];
+                const op = ops[Math.floor(Math.random() * ops.length)];
+                let answer;
+                if (op === '+') answer = num1 + num2;
+                else if (op === '-') answer = num1 - num2;
+                else answer = num1 * num2;
+                activeCaptcha = { answer, reward: 15 };
+                document.getElementById('captchaQuestion').innerHTML = `🔐 Quanto é ${num1} ${op} ${num2}?`;
+            }
+        }
+
+        // ==================== ATIVIDADES INTERATIVAS ====================
+        function initDragDrop() {
+            const dragArea = document.getElementById('dragArea');
+            const uploadList = document.getElementById('uploadList');
+            let uploadedFiles = JSON.parse(sessionStorage.getItem('uploadedFiles_' + 'ADMIN') || '[]');
+            
+            function updateUploadList() {
+                uploadList.innerHTML = uploadedFiles.map(f => `<div class="upload-item">📎 ${f.name} <span style="color:var(--success);">+${f.reward}pts</span></div>`).join('');
+            }
+            updateUploadList();
+            
+            dragArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dragArea.classList.add('drag-over');
+            });
+            dragArea.addEventListener('dragleave', () => dragArea.classList.remove('drag-over'));
+            dragArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragArea.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const fileName = files[0].name;
+                    const reward = Math.floor(Math.random() * 10) + 5;
+                    uploadedFiles.unshift({ name: fileName, reward: reward, time: new Date().toISOString() });
+                    if (uploadedFiles.length > 10) uploadedFiles.pop();
+                    sessionStorage.setItem('uploadedFiles_' + 'ADMIN', JSON.stringify(uploadedFiles));
+                    productivityPoints += reward;
+                    updateUI();
+                    updateUploadList();
+                    addWorkLog(`📁 Arquivo "${fileName}" enviado! +${reward} pts`);
+                }
+            });
+        }
+
+        function generateNewEnigma() {
+            const patterns = [
+                { q: "2, 4, 8, 16, ?", a: 32, hint: "potência de 2" },
+                { q: "1, 1, 2, 3, 5, ?", a: 8, hint: "Fibonacci" },
+                { q: "10, 9, 7, 4, ?", a: 0, hint: "subtrai 1, depois 2, depois 3..." },
+                { q: "3, 6, 11, 18, ?", a: 27, hint: "+3, +5, +7, +9" },
+                { q: "5, 10, 20, 40, ?", a: 80, hint: "dobro" }
+            ];
+            const idx = Math.floor(Math.random() * patterns.length);
+            currentEnigma = { ...patterns[idx], solved: false };
+            document.getElementById('enigmaQuestion').innerHTML = `🔐 ${currentEnigma.q}`;
+            document.getElementById('enigmaMessage').innerHTML = '';
+            document.getElementById('enigmaInput').value = '';
+        }
+
+        function checkEnigma() {
+            if (currentEnigma.solved) {
+                document.getElementById('enigmaMessage').innerHTML = '✅ Você já resolveu este enigma!';
+                return;
+            }
+            const answer = parseInt(document.getElementById('enigmaInput').value);
+            if (answer === currentEnigma.a) {
+                currentEnigma.solved = true;
+                productivityPoints += 15;
+                updateUI();
+                document.getElementById('enigmaMessage').innerHTML = '✅ Correto! +15 pontos!';
+                addWorkLog(`🧩 Enigma resolvido! +15 pts`);
+                setTimeout(() => generateNewEnigma(), 2000);
+            } else {
+                document.getElementById('enigmaMessage').innerHTML = `❌ Incorreto! Dica: ${currentEnigma.hint}`;
+            }
+        }
+
+        function initSortableList() {
+            const container = document.getElementById('sortableList');
+            let draggedItem = null;
+            const items = Array.from(container.children);
+            items.forEach(item => {
+                item.setAttribute('draggable', 'true');
+                item.addEventListener('dragstart', (e) => {
+                    draggedItem = item;
+                    item.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                    draggedItem = null;
+                });
+                item.addEventListener('dragover', (e) => e.preventDefault());
+                item.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (draggedItem && draggedItem !== item) {
+                        const parent = container;
+                        const rect = item.getBoundingClientRect();
+                        const next = (e.clientY > rect.top + rect.height / 2) ? item.nextSibling : item;
+                        parent.insertBefore(draggedItem, next);
+                    }
+                });
+            });
+        }
+
+        function checkOrder() {
+            const items = document.querySelectorAll('#sortableList .sortable-item');
+            const correctOrder = ['🔥 Ligar para cliente', '📊 Finalizar planilha', '📋 Revisar contrato', '📧 Responder e-mails'];
+            let isCorrect = true;
+            items.forEach((item, idx) => {
+                const text = item.innerText;
+                if (text !== correctOrder[idx]) isCorrect = false;
+            });
+            if (isCorrect) {
+                productivityPoints += 20;
+                updateUI();
+                addWorkLog(`🎯 Organização correta! +20 pts`);
+                alert('✅ Ordem correta! +20 pontos de produtividade!');
+                items.forEach(item => item.classList.add('correct'));
+                setTimeout(() => items.forEach(item => item.classList.remove('correct')), 2000);
+            } else {
+                alert('❌ Ordem incorreta! Tente: 🔥 Ligar para cliente (primeiro), 📊 Finalizar planilha (segundo), 📋 Revisar contrato (terceiro), 📧 Responder e-mails (último)');
+            }
+        }
+
+        function initMemoryHunt() {
+            const grid = document.getElementById('huntGrid');
+            huntItems.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'hunt-card' + (item.found ? ' found' : '');
+                card.innerHTML = item.found ? '✅' : '❓';
+                card.onclick = () => {
+                    if (item.found) return;
+                    item.found = true;
+                    productivityPoints += item.reward;
+                    updateUI();
+                    card.innerHTML = '✅';
+                    card.classList.add('found');
+                    addWorkLog(`🔍 Item encontrado: ${item.name} +${item.reward} pts`);
+                    document.getElementById('huntMessage').innerHTML = `Encontrou: ${item.name}! +${item.reward} pts`;
+                    setTimeout(() => document.getElementById('huntMessage').innerHTML = '', 2000);
+                    const allFound = huntItems.every(i => i.found);
+                    if (allFound) {
+                        const bonus = 30;
+                        productivityPoints += bonus;
+                        updateUI();
+                        addWorkLog(`🏆 Todos os itens encontrados! Bônus de ${bonus} pts!`);
+                        alert(`🏆 Parabéns! Você encontrou todos os ${huntItems.length} itens! Bônus de ${bonus} pontos!`);
+                    }
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').innerText = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerActive = true;
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0 && timerActive) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    if (timerSeconds === 0) {
+                        clearInterval(timerInterval);
+                        focusStreak++;
+                        productivityPoints += 25;
+                        updateUI();
+                        addWorkLog(`🍅 Sessão de foco concluída! +25 pts! Streak: ${focusStreak}`);
+                        alert(`🍅 Foco concluído! +25 pontos! Streak: ${focusStreak}`);
+                        timerSeconds = 25 * 60;
+                        updateTimerDisplay();
+                        timerActive = false;
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerSeconds = 25 * 60;
+            timerActive = false;
+            updateTimerDisplay();
+        }
+
+        // ==================== ROTINAS DE VALIDAÇÃO (jogos camuflados) ====================
+        // Cada rotina é um jogo com cara de trabalho: Auditoria = campo minado, Lotes = 2048, Chave = termo, Pares = memória.
+        function valPonto(pts, msg) {
+            productivityPoints += pts;
+            updateUI();
+            addWorkLog(`${msg} +${pts} pts`);
+        }
+        function valEsc(t) { return String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+
+        // ---- 1) Auditoria de registros (campo minado 9x9, 10 inconsistências) ----
+        const MN_W = 9, MN_H = 9, MN_MINAS = 10;
+        let mn = null;
+        function mnNovo() {
+            mn = { cel: [], abertas: 0, fim: false, venceu: false, primeiro: true, marcar: false, marcas: 0 };
+            for (let i = 0; i < MN_W * MN_H; i++) mn.cel.push({ m: false, a: false, f: false, n: 0 });
+        }
+        function mnVizinhos(i) {
+            const x = i % MN_W, y = Math.floor(i / MN_W), r = [];
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx, ny = y + dy;
+                if (nx >= 0 && nx < MN_W && ny >= 0 && ny < MN_H) r.push(ny * MN_W + nx);
+            }
+            return r;
+        }
+        function mnPlantar(evita) {
+            const seguras = new Set([evita].concat(mnVizinhos(evita)));   // o 1º registro aberto e os vizinhos nunca têm inconsistência
+            const pos = [];
+            for (let i = 0; i < mn.cel.length; i++) if (!seguras.has(i)) pos.push(i);
+            for (let k = 0; k < MN_MINAS; k++) { const j = Math.floor(Math.random() * pos.length); mn.cel[pos[j]].m = true; pos.splice(j, 1); }
+            mn.cel.forEach((c, i) => { c.n = mnVizinhos(i).filter(v => mn.cel[v].m).length; });
+        }
+        function mnAbrir(i) {
+            const c = mn.cel[i];
+            if (mn.fim || c.a || c.f) return;
+            if (mn.primeiro) { mn.primeiro = false; mnPlantar(i); }
+            if (c.m) {
+                mn.fim = true;
+                mn.cel.forEach(x => { if (x.m) x.a = true; });
+                addWorkLog(`⚠️ Auditoria interrompida: inconsistência no registro ${i + 1}`);
+                return;
+            }
+            const pilha = [i];
+            while (pilha.length) {
+                const k = pilha.pop(), ck = mn.cel[k];
+                if (ck.a || ck.f) continue;
+                ck.a = true; mn.abertas++;
+                if (ck.n === 0) mnVizinhos(k).forEach(v => { if (!mn.cel[v].a) pilha.push(v); });
+            }
+            if (mn.abertas === MN_W * MN_H - MN_MINAS) {
+                mn.fim = true; mn.venceu = true;
+                valPonto(25, '✅ Auditoria concluída: 0 inconsistências pendentes');
+            }
+        }
+        function mnRender(corpo) {
+            if (!mn) mnNovo();
+            const restantes = MN_MINAS - mn.cel.filter(c => c.f).length;
+            let h = '<div class="val-linha"><button class="val-btn sec' + (mn.marcar ? ' on' : '') + '" id="mnMarcar">⚑ Sinalizar: ' + (mn.marcar ? 'ligado' : 'desligado') + '</button>' +
+                '<button class="val-btn" id="mnNovo">Nova auditoria</button></div>' +
+                '<div class="val-info">Inconsistências restantes: <b>' + restantes + '</b> · Registros verificados: <b>' + mn.abertas + '</b>/' + (MN_W * MN_H - MN_MINAS) + '</div>' +
+                '<div class="mn-grid" id="mnGrid">';
+            mn.cel.forEach((c, i) => {
+                let cls = 'mn-c', txt = '';
+                if (c.a) { cls += ' aberta'; if (c.m) { cls += ' bomba'; txt = '⚠'; } else if (c.n) { cls += ' n' + c.n; txt = c.n; } }
+                else if (c.f) txt = '⚑';
+                h += '<div class="' + cls + '" data-i="' + i + '">' + txt + '</div>';
+            });
+            h += '</div><div class="val-info">' + (mn.fim ? (mn.venceu ? '✅ Auditoria concluída sem pendências.' : '⚠️ Inconsistência encontrada. Inicie uma nova auditoria.') : 'Clique para verificar um registro · botão direito (ou "Sinalizar") marca uma inconsistência.') + '</div>';
+            corpo.innerHTML = h;
+            document.getElementById('mnNovo').onclick = () => { mnNovo(); valRender(); };
+            document.getElementById('mnMarcar').onclick = () => { mn.marcar = !mn.marcar; valRender(); };
+            const grid = document.getElementById('mnGrid');
+            grid.onclick = e => {
+                const el = e.target.closest('.mn-c'); if (!el) return;
+                const i = +el.dataset.i, c = mn.cel[i];
+                if (mn.marcar) { if (!c.a && !mn.fim) c.f = !c.f; } else mnAbrir(i);
+                valRender();
+            };
+            grid.oncontextmenu = e => {
+                e.preventDefault();
+                const el = e.target.closest('.mn-c'); if (!el || mn.fim) return;
+                const c = mn.cel[+el.dataset.i];
+                if (!c.a) c.f = !c.f;
+                valRender();
+            };
+        }
+
+        // ---- 2) Consolidação de lotes (2048) ----
+        let g2 = null;
+        const G2_CORES = { 0: ['var(--bg-light)', 'var(--text-dark)'], 2: ['#e0e7ff', '#1F2937'], 4: ['#c7d2fe', '#1F2937'], 8: ['#fbbf24', '#1F2937'], 16: ['#f59e0b', '#fff'], 32: ['#f97316', '#fff'], 64: ['#ef4444', '#fff'], 128: ['#10b981', '#fff'], 256: ['#059669', '#fff'], 512: ['#0ea5e9', '#fff'], 1024: ['#3b82f6', '#fff'], 2048: ['#7c3aed', '#fff'] };
+        function g2Add() {
+            const livres = []; g2.g.forEach((v, i) => { if (!v) livres.push(i); });
+            if (livres.length) g2.g[livres[Math.floor(Math.random() * livres.length)]] = Math.random() < 0.9 ? 2 : 4;
+        }
+        function g2Novo() { g2 = { g: new Array(16).fill(0), pts: 0, fim: false, venceu: false }; g2Add(); g2Add(); }
+        function g2Linhas(dir) {
+            const r = [];
+            for (let k = 0; k < 4; k++) {
+                let idx = [];
+                for (let j = 0; j < 4; j++) idx.push(dir === 'L' || dir === 'R' ? k * 4 + j : j * 4 + k);
+                if (dir === 'R' || dir === 'D') idx.reverse();
+                r.push(idx);
+            }
+            return r;
+        }
+        function g2Fundir(vals) {
+            const f = vals.filter(v => v), out = []; let pts = 0;
+            for (let i = 0; i < f.length; i++) {
+                if (f[i] === f[i + 1]) { out.push(f[i] * 2); pts += f[i] * 2; i++; } else out.push(f[i]);
+            }
+            while (out.length < 4) out.push(0);
+            return { out, pts };
+        }
+        function g2PodeMover() {
+            for (const d of ['L', 'R', 'U', 'D']) for (const idx of g2Linhas(d)) {
+                const vals = idx.map(i => g2.g[i]), r = g2Fundir(vals);
+                if (r.out.some((v, j) => v !== vals[j])) return true;
+            }
+            return false;
+        }
+        function g2Mover(dir) {
+            if (!g2 || g2.fim) return;
+            let mexeu = false;
+            g2Linhas(dir).forEach(idx => {
+                const vals = idx.map(i => g2.g[i]), r = g2Fundir(vals);
+                if (r.out.some((v, j) => v !== vals[j])) mexeu = true;
+                idx.forEach((i, j) => { g2.g[i] = r.out[j]; });
+                g2.pts += r.pts;
+            });
+            if (!mexeu) return;
+            g2Add();
+            if (!g2.venceu && g2.g.indexOf(2048) !== -1) { g2.venceu = true; valPonto(40, '✅ Lote 2048 consolidado'); }
+            if (!g2PodeMover()) { g2.fim = true; addWorkLog(`📦 Consolidação encerrada: ${g2.pts} registros processados`); }
+        }
+        function g2Render(corpo) {
+            if (!g2) g2Novo();
+            let h = '<div class="val-info">Lote consolidado: <b>' + Math.max.apply(null, g2.g) + '</b> · Registros processados: <b>' + g2.pts + '</b></div><div class="g2-grid" id="g2Grid" tabindex="0">';
+            g2.g.forEach(v => { const c = G2_CORES[v] || ['#4c1d95', '#fff']; h += '<div class="g2-t" style="background:' + c[0] + ';color:' + c[1] + (v >= 1024 ? ';font-size:.85rem' : '') + '">' + (v || '') + '</div>'; });
+            h += '</div><div class="g2-dpad"><span></span><button data-d="U">↑</button><span></span><button data-d="L">←</button><button data-d="D">↓</button><button data-d="R">→</button></div>' +
+                '<div class="val-info">' + (g2.fim ? '📦 Sem mais movimentos. Inicie um novo lote.' : 'Use as setas (ou W/A/S/D) para fundir lotes iguais.') + '</div>' +
+                '<button class="val-btn" id="g2Novo">Novo lote</button>';
+            corpo.innerHTML = h;
+            document.getElementById('g2Novo').onclick = () => { g2Novo(); valRender(); };
+            corpo.querySelectorAll('.g2-dpad button').forEach(b => { b.onclick = () => { g2Mover(b.dataset.d); valRender(); }; });
+        }
+
+        // ---- 3) Validação de chave de acesso (termo: 5 letras, 6 tentativas) ----
+        const TM_PALAVRAS = ['ABRIR','AGUDO','ALUNO','AMIGO','ARROZ','BAIXO','BANCO','BARCO','BEIJO','BRAVO','BRISA','CAIXA','CALMA','CAMPO','CARRO','CASAL','CERTO','CHAVE','CHUVA','CINCO','CLARO','COISA','CORPO','CULPA','DANCA','DENTE','DOCES','ERROS','FALAR','FARTO','FESTA','FIRME','FLUXO','FORCA','FORMA','FRUTA','GATOS','GENTE','GRAMA','GRUPO','HORAS','IDEIA','JANTA','JOGOS','JUNTO','LARGO','LEITE','LIVRO','LUGAR','MAGIA','MANHA','MARCA','MESAS','METAL','MORTE','MUNDO','NINHO','NOITE','NOSSO','NOVOS','OBRAS','OUTRO','PAPEL','PARTE','PEDRA','PEIXE','PERTO','PISTA','PLANO','PORTA','PRAIA','PRAZO','PRETO','PROVA','QUASE','RADIO','REGRA','RISCO','SABOR','SALAS','SENHA','SERIE','SINAL','SORTE','TARDE','TEMPO','TERMO','TERRA','TINTA','TORRE','TROCA','UNIAO','VALOR','VELHO','VERDE','VIDRO','VISTA','VIVER','ZEBRA','LIMPO','PAGAR','VENDA'];
+        let tm = null;
+        function tmNovo() { tm = { alvo: TM_PALAVRAS[Math.floor(Math.random() * TM_PALAVRAS.length)], tent: [], fim: false, venceu: false, msg: '' }; }
+        function tmAvaliar(palpite, alvo) {
+            const res = new Array(5).fill('no'), resto = {};
+            for (let i = 0; i < 5; i++) { if (palpite[i] === alvo[i]) res[i] = 'ok'; else resto[alvo[i]] = (resto[alvo[i]] || 0) + 1; }
+            for (let i = 0; i < 5; i++) if (res[i] !== 'ok' && resto[palpite[i]] > 0) { res[i] = 'pos'; resto[palpite[i]]--; }
+            return res;
+        }
+        function tmEnviar() {
+            const inp = document.getElementById('tmInput');
+            const p = inp.value.toUpperCase().normalize('NFD').replace(/[^A-Z]/g, '');
+            if (tm.fim) return;
+            if (p.length !== 5) { tm.msg = 'A chave precisa ter 5 letras.'; valRender(); return; }
+            tm.tent.push(p); tm.msg = '';
+            if (p === tm.alvo) { tm.fim = true; tm.venceu = true; valPonto(20, `✅ Chave validada em ${tm.tent.length} tentativa(s)`); }
+            else if (tm.tent.length >= 6) { tm.fim = true; tm.msg = 'Chave expirada. Era: ' + tm.alvo; addWorkLog('🔒 Validação de chave falhou'); }
+            valRender();
+        }
+        function tmRender(corpo) {
+            if (!tm) tmNovo();
+            let h = '<div class="tm-grid">';
+            for (let r = 0; r < 6; r++) {
+                h += '<div class="tm-row">';
+                const p = tm.tent[r], av = p ? tmAvaliar(p, tm.alvo) : null;
+                for (let c = 0; c < 5; c++) h += '<div class="tm-l' + (av ? ' ' + av[c] : '') + '">' + (p ? valEsc(p[c]) : '') + '</div>';
+                h += '</div>';
+            }
+            h += '</div>';
+            if (!tm.fim) h += '<div class="val-linha"><input class="tm-input" id="tmInput" maxlength="5" autocomplete="off" spellcheck="false" placeholder="chave"><button class="val-btn" id="tmOk">Validar</button></div>';
+            h += '<div class="val-info">' + (tm.venceu ? '✅ Chave válida.' : valEsc(tm.msg) || 'Verde: posição correta · Amarelo: caractere existe em outra posição · Cinza: não existe.') + '</div>' +
+                '<button class="val-btn sec" id="tmNovo">Nova chave</button>';
+            corpo.innerHTML = h;
+            document.getElementById('tmNovo').onclick = () => { tmNovo(); valRender(); };
+            const inp = document.getElementById('tmInput');
+            if (inp) {
+                document.getElementById('tmOk').onclick = tmEnviar;
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tmEnviar(); } });
+                inp.focus();
+            }
+        }
+
+        // ---- 4) Conciliação de pares (jogo da memória 4x4) ----
+        const MP_ICONES = ['📁', '📎', '📊', '🖨️', '📞', '🗂️', '💼', '🔑'];
+        let mp = null;
+        function mpNovo() {
+            const cartas = MP_ICONES.concat(MP_ICONES);
+            for (let i = cartas.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = cartas[i]; cartas[i] = cartas[j]; cartas[j] = t; }
+            mp = { cartas, abertas: [], feitas: new Set(), tent: 0, trava: false };
+        }
+        function mpClique(i) {
+            if (mp.trava || mp.feitas.has(i) || mp.abertas.indexOf(i) !== -1) return;
+            mp.abertas.push(i);
+            if (mp.abertas.length === 2) {
+                mp.tent++;
+                const [a, b] = mp.abertas;
+                if (mp.cartas[a] === mp.cartas[b]) {
+                    mp.feitas.add(a); mp.feitas.add(b); mp.abertas = [];
+                    if (mp.feitas.size === mp.cartas.length) valPonto(15, `✅ Pares conciliados em ${mp.tent} tentativas`);
+                } else {
+                    mp.trava = true;
+                    setTimeout(() => { if (mp) { mp.abertas = []; mp.trava = false; } if (document.getElementById('validacaoPanel').style.display !== 'none') valRender(); }, 700);
+                }
+            }
+            valRender();
+        }
+        function mpRender(corpo) {
+            if (!mp) mpNovo();
+            let h = '<div class="val-info">Pares conciliados: <b>' + (mp.feitas.size / 2) + '</b>/8 · Tentativas: <b>' + mp.tent + '</b></div><div class="mp-grid">';
+            mp.cartas.forEach((c, i) => {
+                const ok = mp.feitas.has(i), v = mp.abertas.indexOf(i) !== -1;
+                h += '<div class="mp-c' + (ok ? ' ok' : v ? ' v' : '') + '" data-i="' + i + '">' + ((ok || v) ? c : '') + '</div>';
+            });
+            h += '</div><button class="val-btn" id="mpNovo">Nova conciliação</button>';
+            corpo.innerHTML = h;
+            document.getElementById('mpNovo').onclick = () => { mpNovo(); valRender(); };
+            corpo.querySelectorAll('.mp-c').forEach(el => { el.onclick = () => mpClique(+el.dataset.i); });
+        }
+
+        function valRender() {
+            const corpo = document.getElementById('valCorpo');
+            if (!corpo) return;
+            const qual = document.getElementById('valRotina').value;
+            if (qual === 'auditoria') mnRender(corpo);
+            else if (qual === 'lotes') g2Render(corpo);
+            else if (qual === 'chave') tmRender(corpo);
+            else mpRender(corpo);
+        }
+        document.getElementById('valRotina').addEventListener('change', valRender);
+
+        // setas / WASD movem os lotes só quando a rotina "Consolidação de lotes" está na tela
+        window.addEventListener('keydown', function (e) {
+            if (document.getElementById('validacaoPanel').style.display === 'none') return;
+            if (document.getElementById('valRotina').value !== 'lotes') return;
+            const tag = (e.target && e.target.tagName) || '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            const mapa = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', a: 'L', A: 'L', d: 'R', D: 'R', w: 'U', W: 'U', s: 'D', S: 'D' };
+            if (!mapa[e.key]) return;
+            e.preventDefault();
+            g2Mover(mapa[e.key]);
+            valRender();
+        });
+
+        // ==================== EVENTOS E TECLAS ====================
+        function handleKeyPress(e) {
+            const key = e.key;
+            
+            // BOTÃO DE PÂNICO GLOBAL (TECLA ESC)
+            if (key === "Escape") {
+                if (ytPlayer && ytPlayer.getPlayerState() == YT.PlayerState.PLAYING) {
+                    ytPlayer.pauseVideo();
+                    document.getElementById('media-play-btn').innerText = 'Executar Fluxo';
+                }
+                document.getElementById('floating-monitor').style.display = 'none';
+                return; // Impede que o ESC faça mais alguma coisa
+            }
+
+            if (typingMode) {
+                return;
+            }
+
+            // Digitando num campo (link, resposta, palavra...): T, R e as setas não são atalhos do jogo.
+            const tagAlvo = (e.target && e.target.tagName) || '';
+            if (tagAlvo === 'INPUT' || tagAlvo === 'TEXTAREA') return;
+
+            if (key === 't' || key === 'T') {
+                e.preventDefault();
+                if (workMode === false) {
+                    toggleTypingModeDirect();
+                } else if (typingMode) {
+                    typingMode = false;
+                    document.getElementById('typingPanel').style.display = 'none';
+                    workMode = true;
+                    updateUI();
+                    addWorkLog(`📝 Modo Programação desativado.`);
+                    renderGameAsLog();
+                    switchPanel('monitor');
+                } else {
+                    toggleWorkMode();
+                }
+                return;
+            }
+            
+            if (key === 'r' || key === 'R') {
+                if (!typingMode) {
+                    e.preventDefault();
+                    resetGame();
+                }
+                return;
+            }
+            
+            if (document.activeElement === document.getElementById('documentBody')) return;
+            if (document.activeElement.tagName === 'INPUT') return; // Evita que ative o jogo enquanto digita links no youtube
+            if (workMode || typingMode) return;
+            
+            const controlKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Space', 'w', 'W', 's', 'S', 'a', 'A', 'd', 'D'];
+            if (controlKeys.includes(key)) e.preventDefault();
+            
+            if (key === ' ' || key === 'Space') {
+                paused = !paused;
+                renderGameAsLog();
+                return;
+            }
+            if (paused || !gameRunning) return;
+            
+            let newDir = null;
+            if (key === 'ArrowUp' || key === 'w' || key === 'W') newDir = 'UP';
+            if (key === 'ArrowDown' || key === 's' || key === 'S') newDir = 'DOWN';
+            if (key === 'ArrowLeft' || key === 'a' || key === 'A') newDir = 'LEFT';
+            if (key === 'ArrowRight' || key === 'd' || key === 'D') newDir = 'RIGHT';
+            if (newDir) pushDir(newDir);
+        }
+
+        function simularAtividade() {
+            const acoes = [
+                () => { if (pendingTasks.length < 5) { pendingTasks.push(generateRandomTask()); updateTaskUI(); addWorkLog(`📋 Nova tarefa`); } },
+                () => { if (pendingEmails.length < 4) { pendingEmails.push(generateRandomEmail()); updateEmailUI(); addWorkLog(`📨 Nova notificação`); } },
+                () => { if (!activeCaptcha && Math.random() > 0.5) showCaptcha(); },
+                () => { document.getElementById('documentBody').focus(); addWorkLog(`🖱️ Foco no documento`); }
+            ];
+            acoes[Math.floor(Math.random() * acoes.length)]();
+            addWorkLog(`🖱️ Processo automático executado!`);
+        }
+
+        function switchPanel(panelName) {
+            document.getElementById('monitorPanel').style.display = panelName === 'monitor' ? 'block' : 'none';
+            document.getElementById('typingPanel').style.display = panelName === 'typing' && typingMode ? 'block' : 'none';
+            document.getElementById('documentPanel').style.display = panelName === 'document' ? 'block' : 'none';
+            document.getElementById('tasksPanel').style.display = panelName === 'tasks' ? 'block' : 'none';
+            document.getElementById('emailsPanel').style.display = panelName === 'emails' ? 'block' : 'none';
+            document.getElementById('interactivePanel').style.display = panelName === 'interactive' ? 'block' : 'none';
+            document.getElementById('validacaoPanel').style.display = panelName === 'validacao' ? 'block' : 'none';
+            document.getElementById('mediaPanel').style.display = panelName === 'media' ? 'block' : 'none';
+            
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`.sidebar-item[data-panel="${panelName}"]`)?.classList.add('active');
+            
+            if (panelName === 'monitor' && !workMode && !typingMode) renderGameAsLog();
+            if (panelName === 'monitor' && typingMode) renderGameAsLog();
+            if (panelName === 'document') document.getElementById('documentBody').focus();
+            if (panelName === 'validacao') valRender();
+            if (panelName === 'typing' && typingMode) {
+                document.getElementById('typingInput').focus();
+                if (!codeDoc.length) generateNewTypingWord();
+            }
+        }
+
+        // ==================== INICIALIZAÇÃO ====================
+        document.getElementById('documentBody').addEventListener('input', onDocumentEdit);
+        document.getElementById('btnSimularAtividade').addEventListener('click', simularAtividade);
+        document.getElementById('btnVoltarHub').addEventListener('click', () => window.location.href = 'hub.html');
+        document.getElementById('captchaSubmit').addEventListener('click', verifyCaptcha);
+        document.getElementById('enigmaSubmit').addEventListener('click', checkEnigma);
+        document.getElementById('checkOrderBtn').addEventListener('click', checkOrder);
+        document.getElementById('startTimerBtn').addEventListener('click', startTimer);
+        document.getElementById('resetTimerBtn').addEventListener('click', resetTimer);
+        document.getElementById('typingSubmitBtn').addEventListener('click', handleTypingSubmit);
+        document.getElementById('typingInput').addEventListener('input', handleTypingInput);
+        document.getElementById('typingSuggest').addEventListener('click', function(e) {
+            const b = e.target.closest('button[data-sg]');
+            if (!b) return;
+            if (b.dataset.sg === '__mix') { codeSugList = []; document.getElementById('typingInput').value = ''; updateCodeTerminal(); codeSuggestRender(); document.getElementById('typingInput').focus(); return; }
+            codeSuggestUsar(b.dataset.sg);
+        });
+        document.getElementById('typingInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Tab' && codeSugAtual) { e.preventDefault(); codeSuggestUsar(codeSugAtual); }
+        });
+        document.getElementById('codeTerminal').addEventListener('click', function() { document.getElementById('typingInput').focus(); });
+        document.getElementById('typingInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleTypingSubmit();
+            }
+        });
+
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', () => { 
+                const panel = item.dataset.panel; 
+                if (panel) {
+                    if (panel === 'typing' && !typingMode) {
+                        toggleTypingModeDirect();
+                        return;
+                    }
+                    switchPanel(panel); 
+                }
+            });
+        });
+
+        window.addEventListener('keydown', handleKeyPress);
+
+        for (let i = 0; i < 2; i++) pendingTasks.push(generateRandomTask());
+        for (let i = 0; i < 2; i++) pendingEmails.push(generateRandomEmail());
+        updateTaskUI();
+        updateEmailUI();
+        updateWordCount();
+
+        (function () {
+            const sel = document.getElementById('snakeNivel');
+            sel.value = snakeLevel;
+            sel.addEventListener('change', function () {
+                snakeLevel = SNAKE_LEVELS[sel.value] ? sel.value : 'normal';
+                try { localStorage.setItem('prod_carga', snakeLevel); } catch (e) { /* sem storage */ }
+                resetGame();
+                sel.blur();                 // devolve o foco ao console: as setas voltam a mexer na cobrinha
+                gameLogArea.focus();
+            });
+        })();
+        resetGame();
+        updateUI();
+        initTttInConsole();
+        initDragDrop();
+        generateNewEnigma();
+        initSortableList();
+        initMemoryHunt();
+        resetTimer();
+        updateTimerDisplay();
+
+        typingLines = 0;
+        generateNewTypingWord();
+        document.getElementById('typingPanel').style.display = 'none';
+        updateTypingStats();
+
+        addWorkLog(`📡 Sistema inicializado. Pressione T para alternar modos (Trabalho > Jogo > Programação).`);
+        addWorkLog(`⌨️ Para ativar o modo Programação, pressione T duas vezes a partir do modo trabalho.`);
+        addWorkLog(`📺 Novo Módulo Adicionado: Fluxo de Rede (Streaming).`);
+
+        setInterval(() => {
+            if (!activeCaptcha && Math.random() > 0.85 && gameRunning && !workMode) showCaptcha();
+        }, 35000);
+
+        setInterval(() => {
+            if (pendingTasks.length < 3 && Math.random() > 0.6 && !workMode) { pendingTasks.push(generateRandomTask()); updateTaskUI(); }
+            if (pendingEmails.length < 2 && Math.random() > 0.7 && !workMode) { pendingEmails.push(generateRandomEmail()); updateEmailUI(); }
+        }, 15000);
+
+        setInterval(() => {
+            if (typingMode) {
+                updateTypingStats();
+            }
+        }, 5000);
+
+        gameLogArea.focus();
+        console.log('%c🎮 Monitor de Processos - 3 modos: Trabalho, Jogo e Programação!', 'color: #003366; font-size: 12px; font-weight: bold');
+    })();
+</script>
+</body>
+</html>

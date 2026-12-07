@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Farol CGP - Minha Empresa</title>
+	<script src="protecao.js"></script>
+	<style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #0F3B5C;
+            --primary-dark: #0A2A42;
+            --primary-light: #E8F0F8;
+            --secondary: #1B4F72;
+            --accent: #E67E22;
+            --accent-dark: #D35400;
+            --accent-light: #FDEBD0;
+            --success: #27AE60;
+            --success-light: #D5F5E3;
+            --warning: #F39C12;
+            --warning-light: #FEF9E7;
+            --danger: #E74C3C;
+            --danger-light: #FDEDEC;
+            --info: #3498DB;
+            --info-light: #EBF5FB;
+            --transfer: #8E44AD;
+            --transfer-light: #F4ECF7;
+            --archived: #7F8C8D;
+            --archived-light: #ECF0F1;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 24px;
+            color: var(--gray-800);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: white;
+            padding: 20px 28px;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .header-title p {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-padrao {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-padrao:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            filter: brightness(1.05);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 8px;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .periodo-selector {
+            background: white;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .periodo-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .periodo-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid var(--gray-200);
+            background: white;
+            color: var(--gray-600);
+        }
+
+        .periodo-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .periodo-btn:hover:not(.active) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .data-label {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .data-label strong {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .categoria-section {
+            margin-bottom: 32px;
+        }
+
+        .categoria-titulo {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .categoria-titulo i {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            transition: all 0.2s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .card-value input {
+            font-size: 1.8rem;
+            font-weight: 700;
+            width: 100px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 4px 8px;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .card-value input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(15, 59, 92, 0.1);
+        }
+
+        .card-desc {
+            font-size: 0.7rem;
+            color: var(--gray-400);
+        }
+
+        .auto-badge {
+            display: inline-block;
+            background: var(--success-light);
+            color: var(--success);
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-left: 8px;
+        }
+
+        .resumo-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .resumo-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            transition: all 0.2s;
+        }
+
+        .resumo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .resumo-valor {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .resumo-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 8px;
+        }
+
+        .resumo-trend {
+            font-size: 0.7rem;
+            margin-top: 8px;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+        .trend-equal { color: var(--gray-500); }
+
+        .mensagem-section {
+            background: white;
+            border-radius: var(--radius-2xl);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mensagem-header {
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .mensagem-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mensagem-content {
+            padding: 24px;
+        }
+
+        .preview-mensagem {
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid var(--gray-200);
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .acoes-mensagem {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .historico-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .historico-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .historico-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .historico-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .historico-table tr:hover {
+            background: var(--gray-50);
+        }
+
+        .historico-table .btn-ver {
+            background: var(--info-light);
+            color: var(--info);
+            border: none;
+            padding: 4px 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .historico-table .btn-ver:hover {
+            background: var(--info);
+            color: white;
+        }
+
+        .graficos-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grafico-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .grafico-header {
+            padding: 16px 20px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .grafico-body {
+            padding: 20px;
+            height: 300px;
+            position: relative;
+        }
+
+        .grafico-body canvas {
+            max-height: 260px;
+            width: 100%;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-2xl);
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            animation: modalSlideIn 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: var(--gray-50);
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-modal-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-modal-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-modal-secondary {
+            background: white;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-modal-secondary:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-400);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--gray-800), var(--gray-900));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            animation: fadeInOut 3s ease forwards;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); visibility: hidden; }
+        }
+
+        .footer {
+            margin-top: 32px;
+            text-align: center;
+            color: var(--gray-400);
+            font-size: 12px;
+            padding: 16px;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 16px; }
+            .dashboard-cards { grid-template-columns: repeat(2, 1fr); }
+            .resumo-cards { grid-template-columns: repeat(2, 1fr); }
+            .graficos-container { grid-template-columns: 1fr; }
+            .periodo-selector { flex-direction: column; align-items: stretch; }
+            .periodo-buttons { justify-content: center; }
+            .tabs { flex-direction: column; }
+        }
+		
+		/* Oculta botões de ação e bloqueia edições no modo leitura */
+    	body.modo-leitura .btn-add,
+    	body.modo-leitura .btn-edit,
+    	body.modo-leitura .btn-delete,
+    	body.modo-leitura .btn-excluir-item,
+    	body.modo-leitura .btn-import,
+    	body.modo-leitura .btn-submit,
+    	body.modo-leitura .btn-transfer,
+    	body.modo-leitura .btn-responsavel,
+    	body.modo-leitura .action-btns button:not(.btn-detail),
+    	body.modo-leitura .btn-modal-primary {
+        	display: none !important;
+    	}
+    
+    	/* Bloqueia cliques em inputs e selects */
+    	body.modo-leitura input, 
+    	body.modo-leitura select, 
+    	body.modo-leitura textarea {
+        	pointer-events: none !important;
+        	background-color: #f3f4f6 !important;
+    	}
+		
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="header-title">
+            <h1>📊 FAROL CGP</h1>
+            <p>Gerador de relatório para WhatsApp - Com histórico e dashboard</p>
+        </div>
+        <div class="header-buttons">
+            <button class="btn-padrao" id="btnAtualizarAuto">
+                <i class="fas fa-sync-alt"></i> ATUALIZAR DADOS
+            </button>
+            <button class="btn-padrao" id="btnSalvar">
+                <i class="fas fa-save"></i> SALVAR RELATÓRIO
+            </button>
+            <button class="btn-padrao" id="btnCopiar">
+                <i class="fas fa-copy"></i> COPIAR MENSAGEM
+            </button>
+            <button class="btn-padrao" id="btnVerHistorico">
+                <i class="fas fa-history"></i> HISTÓRICO
+            </button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="formulario">
+            <i class="fas fa-edit"></i> Formulário
+        </button>
+        <button class="tab-btn" data-tab="dashboard">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </button>
+        <button class="tab-btn" data-tab="historico">
+            <i class="fas fa-table"></i> Histórico
+        </button>
+    </div>
+
+    <div id="tabFormulario" class="tab-content active">
+        <div class="periodo-selector">
+            <div class="periodo-buttons">
+                <button class="periodo-btn active" data-periodo="manha">🌅 MANHÃ</button>
+                <button class="periodo-btn" data-periodo="tarde">🌇 TARDE</button>
+            </div>
+            <div class="data-label">
+                <i class="fas fa-calendar-alt"></i>
+                Data: <strong id="dataAtual">--/--/----</strong>
+                <span id="statusSalvo" style="margin-left: 12px; font-size: 0.7rem;"></span>
+            </div>
+        </div>
+
+        <div class="categoria-section">
+            <div class="categoria-titulo">
+                <i class="fas fa-chart-simple"></i> 📌 GERAL
+            </div>
+            <div class="dashboard-cards">
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-boxes"></i> Pedidos Retirados Caixa
+                        <span class="auto-badge">Auto</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="pedidosRetirados" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Tarefas finalizadas hoje</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-database"></i> Backlog
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="backlog" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Pendências acumuladas</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-exchange-alt"></i> Retorno Ajuste/Vendedor
+                        <span class="auto-badge">Auto</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="retornoAjuste" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Pendências tipo ERRO</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-ruler"></i> Aguardando Medição/Pedido
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="aguardandoMedicao" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">ACM / Léo</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-file-excel"></i> Produção Planilha
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="producaoPlanilha" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Pedidos em produção</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="categoria-section">
+            <div class="categoria-titulo">
+                <i class="fas fa-box-open"></i> 📦 PEDIDOS DISPONÍVEIS / RETIRAR NO CGP
+            </div>
+            <div class="dashboard-cards">
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-industry"></i> Marcenaria/Produção
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="marcenariaProducao" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Disponíveis/Retirar no CGP</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-truck"></i> Disponível Entrega/Exp.
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="disponivelEntrega" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Prontos para expedição</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-hourglass-half"></i> Entrega Imediata
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="entregaImediata" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Entrega hoje</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="categoria-section">
+            <div class="categoria-titulo">
+                <i class="fas fa-door-open"></i> 🚪🗝️ MARCENARIA IN FULL
+            </div>
+            <div class="dashboard-cards">
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-cogs"></i> Em Andamento
+                        <span class="auto-badge">Auto (Produção)</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="marcenariaAndamento" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Pedidos em PRODUZINDO na planilha</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-check-circle"></i> Concluído
+                        <span class="auto-badge">Auto (Produção)</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="marcenariaConcluido" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Pedidos CONCLUÍDOS na planilha</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="categoria-section">
+            <div class="categoria-titulo">
+                <i class="fas fa-envelope"></i> 📫 AGUARDANDO RECEBIMENTO
+            </div>
+            <div class="dashboard-cards">
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-box-open"></i> Encomendas/Compras
+                        <span class="auto-badge">Auto</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="encomendasCompras" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Ordens de compra pendentes</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-clock"></i> Aguardando Everaldo
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="aguardandoEveraldo" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Pendências com Everaldo</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-tree"></i> Aguardando Chácara
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="aguardandoChacara" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Aguardando Chácara</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="categoria-section">
+            <div class="categoria-titulo">
+                <i class="fas fa-truck-moving"></i> 🚚 RETIRA/BUSCA ENCOMENDAS
+            </div>
+            <div class="dashboard-cards">
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-truck-moving"></i> Buscar Everaldo
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="buscarEveraldo" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Buscar materiais</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-shopping-cart"></i> Buscar Encomenda
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="buscarEncomenda" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Buscar encomendas</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-tractor"></i> Buscar Chácara
+                        <span class="auto-badge">Manual</span>
+                    </div>
+                    <div class="card-value">
+                        <input type="number" id="buscarChacara" value="0" min="0" step="1">
+                    </div>
+                    <div class="card-desc">Buscar na Chácara</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mensagem-section">
+            <div class="mensagem-header">
+                <h2><i class="fab fa-whatsapp"></i> Mensagem Pronta para WhatsApp</h2>
+                <button class="btn-padrao" id="btnEditarMensagem">
+                    <i class="fas fa-edit"></i> Editar Manual
+                </button>
+            </div>
+            <div class="mensagem-content">
+                <div class="preview-mensagem" id="previewMensagem">
+                    Carregando...
+                </div>
+                <div class="acoes-mensagem">
+                    <button class="btn-padrao" id="btnCopiarPreview">
+                        <i class="fas fa-copy"></i> Copiar Mensagem
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tabDashboard" class="tab-content">
+        <div class="resumo-cards">
+            <div class="resumo-card">
+                <div class="resumo-valor" id="resumoHojeTotal">0</div>
+                <div class="resumo-label">Total de Registros Hoje</div>
+                <div class="resumo-trend" id="resumoHojeTrend"></div>
+            </div>
+            <div class="resumo-card">
+                <div class="resumo-valor" id="resumoMediaPedidos">0</div>
+                <div class="resumo-label">Média Pedidos Retirados (30d)</div>
+            </div>
+            <div class="resumo-card">
+                <div class="resumo-valor" id="resumoMediaErros">0</div>
+                <div class="resumo-label">Média Retorno Ajuste (30d)</div>
+            </div>
+            <div class="resumo-card">
+                <div class="resumo-valor" id="resumoUltimoUpdate">--</div>
+                <div class="resumo-label">Última Atualização (Local)</div>
+            </div>
+        </div>
+
+        <div class="graficos-container">
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <i class="fas fa-chart-line"></i> Evolução - Pedidos Retirados
+                </div>
+                <div class="grafico-body">
+                    <canvas id="graficoPedidos"></canvas>
+                </div>
+            </div>
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <i class="fas fa-chart-line"></i> Evolução - Retorno Ajuste
+                </div>
+                <div class="grafico-body">
+                    <canvas id="graficoRetorno"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="graficos-container">
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <i class="fas fa-chart-line"></i> Marcenaria em Andamento
+                </div>
+                <div class="grafico-body">
+                    <canvas id="graficoMarcenaria"></canvas>
+                </div>
+            </div>
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <i class="fas fa-chart-line"></i> Encomendas/Compras Pendentes
+                </div>
+                <div class="grafico-body">
+                    <canvas id="graficoCompras"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tabHistorico" class="tab-content">
+        <div class="periodo-selector" style="margin-bottom: 16px;">
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <label><i class="fas fa-calendar"></i> Filtrar por mês:</label>
+                <input type="month" id="filtroMes" style="padding: 8px; border-radius: var(--radius-md); border: 1px solid var(--gray-200);">
+                <button class="btn-padrao" id="btnFiltrarHistorico" style="padding: 8px 16px;">Filtrar</button>
+                <button class="btn-padrao" id="btnExportarCSV" style="padding: 8px 16px;">
+                    <i class="fas fa-file-csv"></i> Exportar CSV
+                </button>
+            </div>
+        </div>
+        <div class="historico-table" id="historicoTable"></div>
+    </div>
+
+    <div class="footer">
+        💾 Dados salvos no MySQL | 🔄 Atualização automática | 📊 Dashboard com histórico | 🕐 Horário local do computador
+    </div>
+</div>
+
+<div id="modalEditar" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> Editar Mensagem Manualmente</h3>
+            <button class="modal-close" onclick="fecharModalEditar()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <textarea id="editMensagemTexto" rows="12" style="width: 100%; font-family: monospace; font-size: 0.85rem; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--gray-200);"></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-secondary" onclick="fecharModalEditar()">Cancelar</button>
+            <button class="btn-modal-primary" id="btnSalvarMensagemEditada">Copiar e Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 🔐 VERIFICAÇÃO DE LOGIN E PERMISSÕES - VIA API
+    // ============================================================
+    
+    (function verificarAcesso() {
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+        const role = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+        if (!logado || logado !== 'true' || !usuario) {
+            console.warn('🔒 Usuário não autenticado, redirecionando para login...');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        console.log('✅ Usuário autenticado:', usuario);
+
+        const paginaAtual = window.location.pathname.split('/').pop() || '';
+        let moduloAtual = '';
+
+        const mapaModulos = {
+            'tarefas.html': 'tarefas',
+            'controle_pendencias.html': 'controle_pendencias',
+            'controle_terceiros.html': 'controle_terceiros',
+            'controle_compras.html': 'controle_compras',
+            'controle_fechaduras.html': 'controle_fechaduras',
+            'producao.html': 'producao',
+            'etiqueta.html': 'etiquetas',
+            'admin.html': 'admin',
+            'farol_cgp.html': 'farol_cgp',
+            'produtividade.html': 'produtividade'
+        };
+
+        moduloAtual = mapaModulos[paginaAtual] || '';
+
+        if (usuario === 'ADMIN') {
+            console.log('👑 ADMIN - Super Admin, acesso liberado!');
+            return;
+        }
+
+        async function verificarPermissao() {
+            try {
+                const response = await fetch(`api/api.php?route=usuarios&nome=${encodeURIComponent(usuario)}`);
+                const data = await response.json();
+
+                if (!data || data.error) {
+                    console.warn('⚠️ Usuário não encontrado no sistema, acesso negado!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const permResponse = await fetch(`api/api.php?route=permissoes&usuario_id=${data.id}`);
+                const permData = await permResponse.json();
+
+                const permissoesMap = {};
+                if (permData && !permData.error) {
+                    permData.forEach(p => {
+                        permissoesMap[p.modulo] = p.ativo !== false;
+                    });
+                }
+
+                if (!moduloAtual) {
+                    console.log('📋 Página sem módulo específico, acesso liberado.');
+                    return;
+                }
+
+                const temAcesso = permissoesMap[moduloAtual] !== false;
+
+                if (!temAcesso) {
+                    console.warn(`🚫 Acesso negado ao módulo "${moduloAtual}" para ${usuario}`);
+                    alert('🔒 Você não tem permissão para acessar esta página!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                console.log(`✅ Acesso liberado ao módulo "${moduloAtual}" para ${usuario}`);
+
+            } catch (err) {
+                console.error('❌ Erro ao verificar permissão:', err);
+                window.location.href = 'hub.html';
+            }
+        }
+
+        verificarPermissao();
+    })();
+
+    // ============================================================
+    // 📡 API - MYSQL VIA PHP
+    // ============================================================
+    
+    const API_URL = 'api/api.php';
+    
+    async function apiFetch(route, options = {}) {
+        // 🔥 SEPARAR A ROTA DOS PARÂMETROS
+        let baseRoute = route;
+        let queryParams = '';
+    
+        // Verificar se já tem parâmetros na rota
+        if (route.includes('?')) {
+            const parts = route.split('?');
+            baseRoute = parts[0];
+            queryParams = parts[1] || '';
+        }
+    
+        // Construir a URL corretamente
+        let url = `${API_URL}?route=${encodeURIComponent(baseRoute)}`;
+        if (queryParams) {
+            url += '&' + queryParams;
+        }
+    
+        const config = {
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            ...options
+        };
+    
+        try {
+            console.log(`📡 API Request: ${url}`);
+            const response = await fetch(url, config);
+            const data = await response.json();
+        
+            if (data && data.error) {
+                throw new Error(data.error);
+            }
+        
+            return data;
+        } catch (error) {
+            console.error('❌ Erro na API:', error);
+            throw error;
+        }
+    }
+    
+    // ============================================================
+    // 📋 FUNÇÕES DA API
+    // ============================================================
+    
+    async function getFarolCGP(data, periodo) {
+        try {
+            let params = [];
+            if (data) params.push(`data=${data}`);
+            if (periodo) params.push(`periodo=${periodo}`);
+            let route = 'farol_cgp';
+            if (params.length > 0) {
+                route += '?' + params.join('&');
+            }
+            const result = await apiFetch(route);
+            return result || [];
+        } catch (e) {
+            console.error("Erro ao carregar farol:", e);
+            return [];
+        }
+    }
+    
+    async function saveFarolCGP(dados) {
+        return await apiFetch('farol_cgp', {
+            method: 'POST',
+            body: JSON.stringify(dados)
+        });
+    }
+    
+    async function getTarefasFinalizadasHoje() {
+        try {
+            const hoje = new Date().toISOString().split('T')[0];
+            // 🔥 AGORA USA: route=tarefas&status=Concluído&data_conclusao=...
+            const data = await apiFetch(`tarefas?status=Concluído&data_conclusao=${hoje}`);
+            return data || [];
+        } catch (e) {
+            console.error("Erro ao carregar tarefas finalizadas:", e);
+            return [];
+        }
+    }
+    
+    async function getPendenciasErro() {
+        try {
+            const data = await apiFetch(`pendencias?tipo_pendencia=ERRO&ativo=1`);
+            return data || [];
+        } catch (e) {
+            console.error("Erro ao carregar pendências erro:", e);
+            return [];
+        }
+    }
+    
+    // ============================================================
+    // 🧠 LÓGICA PRINCIPAL
+    // ============================================================
+    
+    let periodoAtual = "manha";
+    let graficos = {};
+    let editTimeout = null;
+    const STORAGE_KEY = "producao_dados";
+
+    function getHorarioLocal() {
+        const agora = new Date();
+        return agora.toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    }
+
+    function getDataHoraLocalParaBanco() {
+        const agora = new Date();
+        const ano = agora.getFullYear();
+        const mes = String(agora.getMonth() + 1).padStart(2, '0');
+        const dia = String(agora.getDate()).padStart(2, '0');
+        const horas = String(agora.getHours()).padStart(2, '0');
+        const minutos = String(agora.getMinutes()).padStart(2, '0');
+        const segundos = String(agora.getSeconds()).padStart(2, '0');
+        return `${ano}-${mes}-${dia} ${horas}:${minutos}:${segundos}`;
+    }
+
+    function carregarDadosProducao() {
+        try {
+            const dadosSalvos = sessionStorage.getItem(STORAGE_KEY);
+            if (!dadosSalvos) {
+                console.log("📭 Nenhum dado de produção encontrado no localStorage");
+                return null;
+            }
+            const dadosProducao = JSON.parse(dadosSalvos);
+            if (!dadosProducao || Object.keys(dadosProducao).length === 0) {
+                console.log("📭 Dados de produção vazios");
+                return null;
+            }
+            console.log(`📊 Dados de produção carregados: ${Object.keys(dadosProducao).length} dias com dados`);
+            return dadosProducao;
+        } catch (e) {
+            console.error("Erro ao carregar dados de produção:", e);
+            return null;
+        }
+    }
+
+    function contarPedidosProduzindo(dadosProducao) {
+        if (!dadosProducao) return 0;
+        let totalProduzindo = 0;
+        for (const dataStr in dadosProducao) {
+            const pedidosDoDia = dadosProducao[dataStr];
+            if (!Array.isArray(pedidosDoDia)) continue;
+            for (const pedido of pedidosDoDia) {
+                if (pedido && pedido.status === "PRODUZINDO") {
+                    totalProduzindo++;
+                }
+            }
+        }
+        return totalProduzindo;
+    }
+
+    function contarPedidosConcluidos(dadosProducao) {
+        if (!dadosProducao) return 0;
+        let totalConcluido = 0;
+        for (const dataStr in dadosProducao) {
+            const pedidosDoDia = dadosProducao[dataStr];
+            if (!Array.isArray(pedidosDoDia)) continue;
+            for (const pedido of pedidosDoDia) {
+                if (pedido && pedido.status === "CONCLUIDO") {
+                    totalConcluido++;
+                }
+            }
+        }
+        return totalConcluido;
+    }
+
+    async function carregarTarefasFinalizadasHoje() {
+        try {
+            const dados = await getTarefasFinalizadasHoje();
+            return dados.length || 0;
+        } catch (e) {
+            console.error("Erro ao carregar tarefas finalizadas:", e);
+            return 0;
+        }
+    }
+
+    async function carregarPendenciasErro() {
+        try {
+            const dados = await getPendenciasErro();
+            return dados.length || 0;
+        } catch (e) {
+            console.error("Erro ao carregar pendências erro:", e);
+            return 0;
+        }
+    }
+
+    async function carregarOrdensCompraPendentes() {
+        try {
+            const data = await apiFetch(`compras?status=Pendente,Atrasado`);
+            return data || [];
+        } catch (e) {
+            console.error("Erro ao carregar ordens de compra:", e);
+            return [];
+        }
+    }
+
+    async function atualizarDadosAutomaticos() {
+        console.log("🔄 Atualizando dados automáticos...");
+        
+        const camposAuto = ['pedidosRetirados', 'retornoAjuste', 'encomendasCompras', 'marcenariaAndamento', 'marcenariaConcluido'];
+        camposAuto.forEach(campo => {
+            const input = document.getElementById(campo);
+            if (input) input.disabled = true;
+        });
+
+        try {
+            const [tarefasHoje, pendenciasErro, ordensCompra] = await Promise.all([
+                carregarTarefasFinalizadasHoje(),
+                carregarPendenciasErro(),
+                carregarOrdensCompraPendentes()
+            ]);
+
+            const pedidosRetirados = document.getElementById('pedidosRetirados');
+            const retornoAjuste = document.getElementById('retornoAjuste');
+            const encomendasCompras = document.getElementById('encomendasCompras');
+            
+            if (pedidosRetirados) pedidosRetirados.value = tarefasHoje;
+            if (retornoAjuste) retornoAjuste.value = pendenciasErro;
+            if (encomendasCompras) encomendasCompras.value = ordensCompra;
+            
+            const dadosProducao = carregarDadosProducao();
+            const produzindo = contarPedidosProduzindo(dadosProducao);
+            const concluidos = contarPedidosConcluidos(dadosProducao);
+            
+            console.log(`📊 Marcenaria - Em Andamento (PRODUZINDO): ${produzindo} | Concluído (CONCLUIDO): ${concluidos}`);
+            
+            const marcenariaAndamento = document.getElementById('marcenariaAndamento');
+            const marcenariaConcluido = document.getElementById('marcenariaConcluido');
+            
+            if (marcenariaAndamento) marcenariaAndamento.value = produzindo;
+            if (marcenariaConcluido) marcenariaConcluido.value = concluidos;
+            
+        } catch (error) {
+            console.error("Erro ao atualizar dados automáticos:", error);
+        } finally {
+            camposAuto.forEach(campo => {
+                const input = document.getElementById(campo);
+                if (input) input.disabled = false;
+            });
+        }
+    }
+
+    async function salvarRelatorio() {
+        const dataAtual = new Date().toISOString().split('T')[0];
+        const horarioLocal = getHorarioLocal();
+        const dataHoraLocal = getDataHoraLocalParaBanco();
+        
+        const dados = {
+            data: dataAtual,
+            periodo: periodoAtual,
+            pedidos_retirados: parseInt(document.getElementById('pedidosRetirados')?.value) || 0,
+            backlog: parseInt(document.getElementById('backlog')?.value) || 0,
+            retorno_ajuste: parseInt(document.getElementById('retornoAjuste')?.value) || 0,
+            aguardando_medicao: parseInt(document.getElementById('aguardandoMedicao')?.value) || 0,
+            producao_planilha: parseInt(document.getElementById('producaoPlanilha')?.value) || 0,
+            marcenaria_producao: parseInt(document.getElementById('marcenariaProducao')?.value) || 0,
+            disponivel_entrega: parseInt(document.getElementById('disponivelEntrega')?.value) || 0,
+            entrega_imediata: parseInt(document.getElementById('entregaImediata')?.value) || 0,
+            marcenaria_andamento: parseInt(document.getElementById('marcenariaAndamento')?.value) || 0,
+            marcenaria_concluido: parseInt(document.getElementById('marcenariaConcluido')?.value) || 0,
+            encomendas_compras: parseInt(document.getElementById('encomendasCompras')?.value) || 0,
+            aguardando_everaldo: parseInt(document.getElementById('aguardandoEveraldo')?.value) || 0,
+            aguardando_chacara: parseInt(document.getElementById('aguardandoChacara')?.value) || 0,
+            buscar_everaldo: parseInt(document.getElementById('buscarEveraldo')?.value) || 0,
+            buscar_encomenda: parseInt(document.getElementById('buscarEncomenda')?.value) || 0,
+            buscar_chacara: parseInt(document.getElementById('buscarChacara')?.value) || 0,
+            usuario: "WEB",
+            horario_local: horarioLocal,
+            data_hora_local: dataHoraLocal
+        };
+
+        try {
+            await saveFarolCGP(dados);
+            mostrarToast(`✅ Relatório salvo às ${horarioLocal}!`, "success");
+            
+            const statusSpan = document.getElementById('statusSalvo');
+            if (statusSpan) {
+                statusSpan.innerHTML = `<i class="fas fa-check-circle"></i> Salvo ${horarioLocal}`;
+                setTimeout(() => { 
+                    if (statusSpan) statusSpan.innerHTML = ''; 
+                }, 3000);
+            }
+            return true;
+        } catch (error) {
+            console.error("Erro ao salvar:", error);
+            mostrarToast("❌ Erro ao salvar relatório!", "error");
+            return false;
+        }
+    }
+
+    async function carregarHistorico(mes = null) {
+        try {
+            let route = 'farol_cgp';
+            if (mes) {
+                const [ano, mesNum] = mes.split('-');
+                const inicio = `${ano}-${mesNum}-01`;
+                const ultimoDia = new Date(parseInt(ano), parseInt(mesNum), 0).getDate();
+                const fim = `${ano}-${mesNum}-${ultimoDia}`;
+                route += `?data_inicio=${inicio}&data_fim=${fim}`;
+            }
+            const data = await apiFetch(route) || [];
+            data.sort((a, b) => {
+                if (a.data < b.data) return 1;
+                if (a.data > b.data) return -1;
+                return 0;
+            });
+            return data;
+        } catch (e) {
+            console.error("Erro ao carregar histórico:", e);
+            return [];
+        }
+    }
+
+    async function carregarRegistroAtual() {
+        try {
+            const dataAtual = new Date().toISOString().split('T')[0];
+            const dados = await getFarolCGP(dataAtual, periodoAtual);
+            if (dados && dados.length > 0) {
+                return dados[0];
+            }
+            return null;
+        } catch (e) {
+            console.error("Erro ao carregar registro:", e);
+            return null;
+        }
+    }
+
+    async function carregarResumoDashboard() {
+        try {
+            const dataAtual = new Date().toISOString().split('T')[0];
+        
+            const dadosHoje = await getFarolCGP(dataAtual);
+            const resumoHojeTotal = document.getElementById('resumoHojeTotal');
+            if (resumoHojeTotal) resumoHojeTotal.innerText = dadosHoje?.length || 0;
+        
+            const historico = await carregarHistorico();
+            if (historico && historico.length > 0) {
+                const ultimo = historico[0];
+                const horarioLocal = ultimo.horario_local || 
+                    (ultimo.data_hora_local ? new Date(ultimo.data_hora_local).toLocaleString('pt-BR') : 
+                    new Date(ultimo.atualizado_em).toLocaleString('pt-BR'));
+                const resumoUltimoUpdate = document.getElementById('resumoUltimoUpdate');
+                if (resumoUltimoUpdate) resumoUltimoUpdate.innerHTML = horarioLocal || '--';
+            }
+        
+            const trintaDiasAtras = new Date();
+            trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
+            const dataInicio = trintaDiasAtras.toISOString().split('T')[0];
+        
+            const dados30 = await apiFetch(`farol_cgp?data_inicio=${dataInicio}`) || [];
+            if (dados30 && dados30.length > 0) {
+                const somaPedidos = dados30.reduce((acc, r) => acc + (r.pedidos_retirados || 0), 0);
+                const somaRetorno = dados30.reduce((acc, r) => acc + (r.retorno_ajuste || 0), 0);
+                const resumoMediaPedidos = document.getElementById('resumoMediaPedidos');
+                const resumoMediaErros = document.getElementById('resumoMediaErros');
+                if (resumoMediaPedidos) resumoMediaPedidos.innerText = Math.round(somaPedidos / dados30.length);
+                if (resumoMediaErros) resumoMediaErros.innerText = Math.round(somaRetorno / dados30.length);
+            }
+        } catch (e) {
+            console.error("Erro ao carregar resumo:", e);
+        }
+    }
+
+    async function carregarGraficos() {
+        try {
+            const data = await apiFetch('farol_cgp') || [];
+            if (!data || data.length === 0) return;
+            
+            // Ordenar por data
+            data.sort((a, b) => {
+                if (a.data < b.data) return -1;
+                if (a.data > b.data) return 1;
+                return 0;
+            });
+            
+            // Pegar últimos 30 registros
+            const dadosGrafico = data.slice(-30);
+            
+            const labels = dadosGrafico.map(r => {
+                const dataObj = new Date(r.data);
+                return `${dataObj.toLocaleDateString('pt-BR')} (${r.periodo === 'manha' ? 'M' : 'T'})`;
+            });
+            const pedidos = dadosGrafico.map(r => r.pedidos_retirados || 0);
+            const retorno = dadosGrafico.map(r => r.retorno_ajuste || 0);
+            const marcenaria = dadosGrafico.map(r => r.marcenaria_andamento || 0);
+            const compras = dadosGrafico.map(r => r.encomendas_compras || 0);
+            
+            Object.values(graficos).forEach(g => { 
+                if (g && typeof g.destroy === 'function') g.destroy(); 
+            });
+            
+            const ctxPedidos = document.getElementById('graficoPedidos')?.getContext('2d');
+            if (ctxPedidos) {
+                graficos.pedidos = new Chart(ctxPedidos, {
+                    type: 'line',
+                    data: { labels, datasets: [{ label: 'Pedidos Retirados', data: pedidos, borderColor: '#0F3B5C', backgroundColor: 'rgba(15, 59, 92, 0.1)', fill: true, tension: 0.3 }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+            }
+            
+            const ctxRetorno = document.getElementById('graficoRetorno')?.getContext('2d');
+            if (ctxRetorno) {
+                graficos.retorno = new Chart(ctxRetorno, {
+                    type: 'line',
+                    data: { labels, datasets: [{ label: 'Retorno Ajuste', data: retorno, borderColor: '#E67E22', backgroundColor: 'rgba(230, 126, 34, 0.1)', fill: true, tension: 0.3 }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+            }
+            
+            const ctxMarcenaria = document.getElementById('graficoMarcenaria')?.getContext('2d');
+            if (ctxMarcenaria) {
+                graficos.marcenaria = new Chart(ctxMarcenaria, {
+                    type: 'line',
+                    data: { labels, datasets: [{ label: 'Em Andamento', data: marcenaria, borderColor: '#27AE60', backgroundColor: 'rgba(39, 174, 96, 0.1)', fill: true, tension: 0.3 }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+            }
+            
+            const ctxCompras = document.getElementById('graficoCompras')?.getContext('2d');
+            if (ctxCompras) {
+                graficos.compras = new Chart(ctxCompras, {
+                    type: 'line',
+                    data: { labels, datasets: [{ label: 'Encomendas Pendentes', data: compras, borderColor: '#E74C3C', backgroundColor: 'rgba(231, 76, 60, 0.1)', fill: true, tension: 0.3 }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+            }
+        } catch (e) {
+            console.error("Erro ao carregar gráficos:", e);
+        }
+    }
+
+    function gerarMensagem() {
+        const dataAtual = new Date().toLocaleDateString('pt-BR');
+        const periodoTexto = periodoAtual === "manha" ? "Manhã" : "Tarde";
+        
+        const pedidosRetirados = document.getElementById('pedidosRetirados')?.value || 0;
+        const backlog = document.getElementById('backlog')?.value || 0;
+        const retornoAjuste = document.getElementById('retornoAjuste')?.value || 0;
+        const aguardandoMedicao = document.getElementById('aguardandoMedicao')?.value || 0;
+        const producaoPlanilha = document.getElementById('producaoPlanilha')?.value || 0;
+        const marcenariaProducao = document.getElementById('marcenariaProducao')?.value || 0;
+        const disponivelEntrega = document.getElementById('disponivelEntrega')?.value || 0;
+        const entregaImediata = document.getElementById('entregaImediata')?.value || 0;
+        const marcenariaAndamento = document.getElementById('marcenariaAndamento')?.value || 0;
+        const marcenariaConcluido = document.getElementById('marcenariaConcluido')?.value || 0;
+        const encomendasCompras = document.getElementById('encomendasCompras')?.value || 0;
+        const aguardandoEveraldo = document.getElementById('aguardandoEveraldo')?.value || 0;
+        const aguardandoChacara = document.getElementById('aguardandoChacara')?.value || 0;
+        const buscarEveraldo = document.getElementById('buscarEveraldo')?.value || 0;
+        const buscarEncomenda = document.getElementById('buscarEncomenda')?.value || 0;
+        const buscarChacara = document.getElementById('buscarChacara')?.value || 0;
+
+        return `📊📚🖊️ FAROL CGP 
+
+Data: ${dataAtual}  | ${periodoTexto}
+
+📌 Pedidos Retirados Caixa:  ${pedidosRetirados}
+📌 Backlog: ${backlog}
+📌 Retorno Ajuste/Vendedor: ${retornoAjuste}
+📌 Aguardando Medição ou Pedido ACM / Léo: ${aguardandoMedicao}
+📌 Produção Planilha: ${producaoPlanilha}
+
+PEDIDOS DISPONÍVEIS / RETIRAR NO CGP
+✅Marcenaria/Produção: ${marcenariaProducao}
+✅Disponível Entrega / Expedição: ${disponivelEntrega}
+✅Entrega Imediata: ${entregaImediata}
+
+🚪🗝️ MARCENARIA IN FULL:
+Em Andamento: ${marcenariaAndamento}
+Concluído: ${marcenariaConcluido}
+
+📫AGUARDANDO RECEBIMENTO
+Encomendas/Compras: ${encomendasCompras}
+Aguardando Everaldo: ${aguardandoEveraldo}
+Aguardando Chácara: ${aguardandoChacara}
+
+🚚 RETIRA/BUSCA ENCOMENDAS
+Buscar Everaldo: ${buscarEveraldo}
+Buscar Encomenda: ${buscarEncomenda}
+Buscar Chacará: ${buscarChacara}`;
+    }
+
+    function atualizarPreview() {
+        const preview = document.getElementById('previewMensagem');
+        if (preview) preview.textContent = gerarMensagem();
+    }
+
+    async function copiarMensagem() {
+        const mensagem = gerarMensagem();
+        try {
+            await navigator.clipboard.writeText(mensagem);
+            mostrarToast("✅ Mensagem copiada para a área de transferência!", "success");
+        } catch (err) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = mensagem;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                mostrarToast("✅ Mensagem copiada!", "success");
+            } catch (e) {
+                mostrarToast("❌ Erro ao copiar mensagem", "error");
+            }
+        }
+    }
+
+    async function renderizarHistorico(mes = null) {
+        try {
+            const dados = await carregarHistorico(mes);
+            const container = document.getElementById('historicoTable');
+            
+            if (!dados || dados.length === 0) {
+                if (container) {
+                    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-500);">📭 Nenhum registro encontrado</div>';
+                }
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr><th>Data</th><th>Período</th><th>Pedidos Ret.</th><th>Backlog</th><th>Retorno Ajuste</th><th>Marc. Andamento</th><th>Encomendas</th><th>Horário</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            for (const r of dados) {
+                const dataObj = new Date(r.data);
+                const dataFormatada = dataObj.toLocaleDateString('pt-BR');
+                const periodoTexto = r.periodo === 'manha' ? '🌅 Manhã' : '🌇 Tarde';
+                let horarioLocal = r.horario_local || '-';
+                if (horarioLocal !== '-') {
+                    const partes = horarioLocal.split(',');
+                    if (partes.length >= 2) {
+                        const dataParte = partes[0].trim();
+                        const horaParte = partes[1].trim();
+                        const dataParts = dataParte.split('/');
+                        if (dataParts.length === 3) {
+                            horarioLocal = `${dataParts[2]}/${dataParts[1]}/${dataParts[0]} ${horaParte}`;
+                        }
+                    }
+                }
+                html += `
+                    <tr>
+                        <td>${dataFormatada}</td>
+                        <td>${periodoTexto}</td>
+                        <td>${r.pedidos_retirados || 0}</td>
+                        <td>${r.backlog || 0}</td>
+                        <td>${r.retorno_ajuste || 0}</td>
+                        <td>${r.marcenaria_andamento || 0}</td>
+                        <td>${r.encomendas_compras || 0}</td>
+                        <td><span style="font-size: 0.7rem;">${horarioLocal}</span></td>
+                        <td><button class="btn-ver" onclick="window.carregarRegistroHistorico('${r.data}', '${r.periodo}')">📋 Ver</button></td>
+                    </tr>
+                `;
+            }
+            
+            html += `</tbody></table>`;
+            if (container) container.innerHTML = html;
+        } catch (e) {
+            console.error("Erro ao renderizar histórico:", e);
+            const container = document.getElementById('historicoTable');
+            if (container) {
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--danger);">❌ Erro ao carregar histórico</div>';
+            }
+        }
+    }
+    
+    window.carregarRegistroHistorico = async function(data, periodo) {
+        try {
+            const dados = await getFarolCGP(data, periodo);
+            
+            if (!dados || dados.length === 0) {
+                mostrarToast("❌ Erro ao carregar registro", "error");
+                return;
+            }
+            
+            const registro = dados[0];
+            
+            const campos = [
+                'pedidosRetirados', 'backlog', 'retornoAjuste', 'aguardandoMedicao',
+                'producaoPlanilha', 'marcenariaProducao', 'disponivelEntrega',
+                'entregaImediata', 'marcenariaAndamento', 'marcenariaConcluido',
+                'encomendasCompras', 'aguardandoEveraldo', 'aguardandoChacara',
+                'buscarEveraldo', 'buscarEncomenda', 'buscarChacara'
+            ];
+            
+            const mapeamento = {
+                'pedidosRetirados': 'pedidos_retirados',
+                'backlog': 'backlog',
+                'retornoAjuste': 'retorno_ajuste',
+                'aguardandoMedicao': 'aguardando_medicao',
+                'producaoPlanilha': 'producao_planilha',
+                'marcenariaProducao': 'marcenaria_producao',
+                'disponivelEntrega': 'disponivel_entrega',
+                'entregaImediata': 'entrega_imediata',
+                'marcenariaAndamento': 'marcenaria_andamento',
+                'marcenariaConcluido': 'marcenaria_concluido',
+                'encomendasCompras': 'encomendas_compras',
+                'aguardandoEveraldo': 'aguardando_everaldo',
+                'aguardandoChacara': 'aguardando_chacara',
+                'buscarEveraldo': 'buscar_everaldo',
+                'buscarEncomenda': 'buscar_encomenda',
+                'buscarChacara': 'buscar_chacara'
+            };
+            
+            for (const campo of campos) {
+                const elemento = document.getElementById(campo);
+                if (elemento) {
+                    const campoBanco = mapeamento[campo];
+                    elemento.value = registro[campoBanco] || 0;
+                }
+            }
+            
+            if (registro.periodo !== periodoAtual) {
+                periodoAtual = registro.periodo;
+                document.querySelectorAll('.periodo-btn').forEach(btn => {
+                    if (btn.dataset.periodo === periodoAtual) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+            }
+            
+            await atualizarDadosAutomaticos();
+            atualizarPreview();
+            mostrarToast(`📋 Registro de ${new Date(data).toLocaleDateString('pt-BR')} (${periodoAtual === 'manha' ? 'Manhã' : 'Tarde'}) carregado!`, "success");
+            
+            const tabBtn = document.querySelector('.tab-btn[data-tab="formulario"]');
+            if (tabBtn) tabBtn.click();
+        } catch (e) {
+            console.error("Erro ao carregar registro histórico:", e);
+            mostrarToast("❌ Erro ao carregar registro", "error");
+        }
+    };
+    
+    async function exportarCSV() {
+        try {
+            const filtroMes = document.getElementById('filtroMes');
+            const dados = await carregarHistorico(filtroMes ? filtroMes.value : null);
+            if (!dados || dados.length === 0) {
+                mostrarToast("❌ Nenhum dado para exportar", "error");
+                return;
+            }
+            
+            const headers = ["Data", "Período", "Pedidos Retirados", "Backlog", "Retorno Ajuste", "Aguard. Medição", "Produção Planilha", "Marc. Produção", "Disponível Entrega", "Entrega Imediata", "Marc. Andamento", "Marc. Concluído", "Encomendas", "Aguard. Everaldo", "Aguard. Chácara", "Buscar Everaldo", "Buscar Encomenda", "Buscar Chácara", "Horário Local"];
+            
+            const rows = dados.map(r => [
+                r.data, r.periodo, r.pedidos_retirados || 0, r.backlog || 0, r.retorno_ajuste || 0,
+                r.aguardando_medicao || 0, r.producao_planilha || 0, r.marcenaria_producao || 0,
+                r.disponivel_entrega || 0, r.entrega_imediata || 0, r.marcenaria_andamento || 0,
+                r.marcenaria_concluido || 0, r.encomendas_compras || 0, r.aguardando_everaldo || 0,
+                r.aguardando_chacara || 0, r.buscar_everaldo || 0, r.buscar_encomenda || 0, r.buscar_chacara || 0,
+                r.horario_local || '-'
+            ]);
+            
+            const csvContent = [headers, ...rows].map(row => row.join(",")).join("\n");
+            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute("download", `farol_cgp_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            mostrarToast("✅ CSV exportado com sucesso!", "success");
+        } catch (e) {
+            console.error("Erro ao exportar CSV:", e);
+            mostrarToast("❌ Erro ao exportar CSV", "error");
+        }
+    }
+
+    function abrirModalEditar() {
+        const editTextarea = document.getElementById('editMensagemTexto');
+        if (editTextarea) {
+            editTextarea.value = gerarMensagem();
+        }
+        const modal = document.getElementById('modalEditar');
+        if (modal) modal.style.display = 'flex';
+    }
+    
+    window.fecharModalEditar = function() {
+        const modal = document.getElementById('modalEditar');
+        if (modal) modal.style.display = 'none';
+    };
+    
+    function salvarMensagemEditada() {
+        const editTextarea = document.getElementById('editMensagemTexto');
+        if (!editTextarea) return;
+        
+        const mensagemEditada = editTextarea.value;
+        navigator.clipboard.writeText(mensagemEditada).then(() => {
+            mostrarToast("✅ Mensagem editada copiada!", "success");
+            window.fecharModalEditar();
+            if (editTimeout) clearTimeout(editTimeout);
+            editTimeout = setTimeout(() => {
+                atualizarPreview();
+                mostrarToast("🔄 Mensagem restaurada para o padrão automático", "info");
+            }, 30000);
+            const preview = document.getElementById('previewMensagem');
+            if (preview) preview.textContent = mensagemEditada;
+        }).catch(() => {
+            mostrarToast("❌ Erro ao copiar", "error");
+        });
+    }
+
+    function mostrarToast(mensagem, tipo = "info") {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        const icon = tipo === 'success' ? 'fa-check-circle' : tipo === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+        toast.innerHTML = `<i class="fas ${icon}"></i> ${mensagem}`;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            if (toast.parentNode) toast.remove();
+        }, 3000);
+    }
+
+    async function init() {
+        const dataAtualEl = document.getElementById('dataAtual');
+        if (dataAtualEl) {
+            dataAtualEl.textContent = new Date().toLocaleDateString('pt-BR');
+        }
+        
+        await atualizarDadosAutomaticos();
+        
+        const registroSalvo = await carregarRegistroAtual();
+        if (registroSalvo) {
+            const campos = ['backlog', 'aguardandoMedicao', 'producaoPlanilha', 'marcenariaProducao',
+                'disponivelEntrega', 'entregaImediata', 'aguardandoEveraldo', 'aguardandoChacara',
+                'buscarEveraldo', 'buscarEncomenda', 'buscarChacara'];
+            
+            const mapeamento = {
+                'backlog': 'backlog',
+                'aguardandoMedicao': 'aguardando_medicao',
+                'producaoPlanilha': 'producao_planilha',
+                'marcenariaProducao': 'marcenaria_producao',
+                'disponivelEntrega': 'disponivel_entrega',
+                'entregaImediata': 'entrega_imediata',
+                'aguardandoEveraldo': 'aguardando_everaldo',
+                'aguardandoChacara': 'aguardando_chacara',
+                'buscarEveraldo': 'buscar_everaldo',
+                'buscarEncomenda': 'buscar_encomenda',
+                'buscarChacara': 'buscar_chacara'
+            };
+            
+            for (const campo of campos) {
+                const elemento = document.getElementById(campo);
+                if (elemento && mapeamento[campo]) {
+                    elemento.value = registroSalvo[mapeamento[campo]] || 0;
+                }
+            }
+            
+            const statusSalvo = document.getElementById('statusSalvo');
+            if (statusSalvo) {
+                statusSalvo.innerHTML = `<i class="fas fa-check-circle"></i> Carregado ${registroSalvo.horario_local || ''}`;
+                setTimeout(() => { 
+                    if (statusSalvo) statusSalvo.innerHTML = ''; 
+                }, 3000);
+            }
+        }
+        
+        atualizarPreview();
+        await carregarResumoDashboard();
+        await carregarGraficos();
+        
+        const hoje = new Date();
+        const filtroMes = document.getElementById('filtroMes');
+        if (filtroMes) {
+            filtroMes.value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+            await renderizarHistorico(filtroMes.value);
+        }
+        
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_KEY) {
+                console.log("📊 Dados de produção atualizados via localStorage!");
+                atualizarDadosAutomaticos();
+                atualizarPreview();
+            }
+        });
+    }
+    
+    document.getElementById('btnAtualizarAuto')?.addEventListener('click', async () => {
+        await atualizarDadosAutomaticos();
+        atualizarPreview();
+        mostrarToast("✅ Dados automáticos atualizados!", "success");
+    });
+    
+    document.getElementById('btnSalvar')?.addEventListener('click', async () => {
+        await salvarRelatorio();
+        await carregarResumoDashboard();
+        await carregarGraficos();
+        const filtroMes = document.getElementById('filtroMes');
+        await renderizarHistorico(filtroMes ? filtroMes.value : null);
+    });
+    
+    document.getElementById('btnCopiar')?.addEventListener('click', copiarMensagem);
+    document.getElementById('btnCopiarPreview')?.addEventListener('click', copiarMensagem);
+    document.getElementById('btnEditarMensagem')?.addEventListener('click', abrirModalEditar);
+    document.getElementById('btnSalvarMensagemEditada')?.addEventListener('click', salvarMensagemEditada);
+    document.getElementById('btnVerHistorico')?.addEventListener('click', async () => {
+        const filtroMes = document.getElementById('filtroMes');
+        await renderizarHistorico(filtroMes ? filtroMes.value : null);
+        const tabHistorico = document.querySelector('.tab-btn[data-tab="historico"]');
+        if (tabHistorico) tabHistorico.click();
+    });
+    document.getElementById('btnFiltrarHistorico')?.addEventListener('click', async () => {
+        const filtroMes = document.getElementById('filtroMes');
+        await renderizarHistorico(filtroMes ? filtroMes.value : null);
+    });
+    document.getElementById('btnExportarCSV')?.addEventListener('click', exportarCSV);
+    
+    document.querySelectorAll('.card-value input').forEach(input => {
+        input.addEventListener('change', () => {
+            atualizarPreview();
+            const statusSalvo = document.getElementById('statusSalvo');
+            if (statusSalvo) {
+                statusSalvo.innerHTML = '<i class="fas fa-edit"></i> Não salvo';
+                setTimeout(() => { 
+                    if (statusSalvo && statusSalvo.innerHTML.includes('Não salvo')) {
+                        statusSalvo.innerHTML = ''; 
+                    }
+                }, 3000);
+            }
+        });
+        input.addEventListener('input', atualizarPreview);
+    });
+    
+    document.querySelectorAll('.periodo-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            document.querySelectorAll('.periodo-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            periodoAtual = btn.dataset.periodo;
+            atualizarPreview();
+            
+            const registroSalvo = await carregarRegistroAtual();
+            if (registroSalvo) {
+                const campos = ['backlog', 'aguardandoMedicao', 'producaoPlanilha', 'marcenariaProducao',
+                    'disponivelEntrega', 'entregaImediata', 'aguardandoEveraldo', 'aguardandoChacara',
+                    'buscarEveraldo', 'buscarEncomenda', 'buscarChacara'];
+                
+                const mapeamento = {
+                    'backlog': 'backlog',
+                    'aguardandoMedicao': 'aguardando_medicao',
+                    'producaoPlanilha': 'producao_planilha',
+                    'marcenariaProducao': 'marcenaria_producao',
+                    'disponivelEntrega': 'disponivel_entrega',
+                    'entregaImediata': 'entrega_imediata',
+                    'aguardandoEveraldo': 'aguardando_everaldo',
+                    'aguardandoChacara': 'aguardando_chacara',
+                    'buscarEveraldo': 'buscar_everaldo',
+                    'buscarEncomenda': 'buscar_encomenda',
+                    'buscarChacara': 'buscar_chacara'
+                };
+                
+                for (const campo of campos) {
+                    const elemento = document.getElementById(campo);
+                    if (elemento && mapeamento[campo]) {
+                        elemento.value = registroSalvo[mapeamento[campo]] || 0;
+                    }
+                }
+            }
+            await atualizarDadosAutomaticos();
+            atualizarPreview();
+        });
+    });
+    
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = `tab${btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1)}`;
+            const tabContent = document.getElementById(tabId);
+            if (tabContent) tabContent.classList.add('active');
+            
+            if (btn.dataset.tab === 'dashboard') {
+                await carregarResumoDashboard();
+                await carregarGraficos();
+            } else if (btn.dataset.tab === 'historico') {
+                const filtroMes = document.getElementById('filtroMes');
+                await renderizarHistorico(filtroMes ? filtroMes.value : null);
+            }
+        });
+    });
+    
+    window.onclick = (event) => {
+        const modal = document.getElementById('modalEditar');
+        if (modal && event.target === modal) {
+            window.fecharModalEditar();
+        }
+    };
+    
+    init();
+	
+	// Verifica se a URL exige o modo somente leitura
+    document.addEventListener("DOMContentLoaded", () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('readonly') === 'true') {
+            document.body.classList.add('modo-leitura');
+            setTimeout(() => {
+                if(typeof mostrarToast === 'function') {
+                    mostrarToast('🔒 Modo Somente Leitura Ativado', 'info');
+                }
+            }, 500);
+        }
+    });
+	
+</script>
+</body>
+</html>

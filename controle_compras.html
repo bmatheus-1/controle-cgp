@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 Controle de Ordens de Compras - Minha Empresa</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Roboto', Arial, sans-serif; }
+        
+        :root {
+            --primary: #003366;
+            --primary-dark: #002244;
+            --secondary: #F5F5F5;
+            --accent: #FFB800;
+            --accent-dark: #E6A600;
+            --background: #F9F9F9;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --white: #FFFFFF;
+            --border: #E0E0E0;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --danger: #f44336;
+            --pending: #FF9800;
+            --info: #2196F3;
+        }
+
+        body {
+            background: var(--background);
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            padding: 40px 24px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-padrao {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-padrao:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,51,102,0.3);
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: var(--primary-dark);
+        }
+        .btn-warning:hover {
+            background: var(--accent-dark);
+            color: var(--white);
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .header h1 { color: var(--primary); font-size: 24px; }
+        .controles { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .card-resumo {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        .card-resumo:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            background: var(--primary-light);
+        }
+        .card-resumo .numero { font-size: 32px; font-weight: bold; margin: 8px 0; }
+        .card-resumo .label { font-size: 13px; color: var(--text-light); font-weight: 500; }
+        .card-resumo.total .numero { color: var(--primary); }
+        .card-resumo.entregues .numero { color: var(--success); }
+        .card-resumo.pendentes .numero { color: var(--pending); }
+        .card-resumo.atrasadas .numero { color: var(--danger); }
+        .icone-resumo { font-size: 28px; }
+
+        /* SEARCH MODAL */
+        .search-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+        }
+        .search-modal-content {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 28px;
+            width: 90%;
+            max-width: 750px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .search-modal-content h3 {
+            margin-bottom: 8px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+        }
+        .search-input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .search-input-group input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .search-input-group input:focus {
+            border-color: var(--primary);
+        }
+        .search-do-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .search-result {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .search-result-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .search-result-item:hover {
+            background: var(--border);
+        }
+        .search-result-title {
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+        .no-result {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-light);
+        }
+        .result-section {
+            margin-top: 16px;
+        }
+        .result-section-header {
+            font-weight: bold;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .listagem-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1005;
+        }
+        .listagem-content {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .listagem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        .listagem-header h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .close-listagem-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        .close-listagem-modal:hover { color: var(--danger); }
+        .listagem-ocs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .listagem-oc-item {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .listagem-oc-item:hover {
+            background: var(--primary-light);
+            transform: translateX(4px);
+        }
+        .listagem-oc-info {
+            flex: 1;
+        }
+        .listagem-oc-cliente {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+        .listagem-oc-detalhe {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+        .listagem-oc-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .listagem-oc-status.entregue { background: var(--success); color: white; }
+        .listagem-oc-status.pendente { background: var(--pending); color: white; }
+        .listagem-oc-status.atrasado { background: var(--danger); color: white; }
+
+        .dia-detalhes-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+        .dia-detalhes-content {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .dia-detalhes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        .dia-detalhes-header h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        .close-dia-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        .close-dia-modal:hover { color: var(--danger); }
+        .ocs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .oc-item-card {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 12px;
+            border-left: 4px solid var(--primary);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .oc-item-card:hover {
+            transform: translateX(4px);
+            background: var(--primary-light);
+        }
+        .oc-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .oc-item-cliente {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        .oc-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .status-pendente { background: var(--pending); color: white; }
+        .status-entregue { background: var(--success); color: white; }
+        .status-atrasado { background: var(--danger); color: white; }
+        .oc-item-detalhes {
+            font-size: 12px;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .mes-navegacao {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .btn-mes {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .btn-mes:hover { background: var(--primary-dark); transform: scale(1.05); }
+        .mes-atual {
+            font-size: 20px;
+            font-weight: bold;
+            background: var(--secondary);
+            padding: 10px 24px;
+            border-radius: 10px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mes-atual:hover { background: var(--border); }
+        .dropdown-meses {
+            display: none;
+            position: absolute;
+            top: 50px;
+            left: 0;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+            min-width: 180px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .mes-selector { position: relative; display: inline-block; }
+        .dropdown-meses.show { display: block; }
+        .ano-header {
+            font-weight: bold;
+            padding: 8px 16px;
+            background: var(--secondary);
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+        }
+        .mes-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 13px;
+        }
+        .mes-item:hover { background: var(--secondary); color: var(--primary); }
+        .mes-item.selected { background: var(--primary); color: var(--white); }
+
+        .calendario-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        .calendario {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            min-width: 700px;
+        }
+        .dia-semana {
+            text-align: center;
+            padding: 12px;
+            font-weight: bold;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .dia {
+            background: var(--secondary);
+            border-radius: 12px;
+            min-height: 130px;
+            padding: 8px;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .dia.outro-mes {
+            opacity: 0.4;
+            background: #f0f0f0;
+        }
+        .dia.hoje {
+            border: 2px solid var(--accent);
+            background: #fff8e7;
+        }
+        .dia:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .dia-numero {
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-indicadores {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        .status-badge.entregue { background: var(--success); color: white; }
+        .status-badge.pendente { background: var(--pending); color: white; }
+        .status-badge.atrasado { background: var(--danger); color: white; }
+        .status-badge.multiple { background: var(--info); color: white; }
+        
+        .tem-oc {
+            background: var(--info);
+            color: white;
+            padding: 6px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .tem-oc:hover {
+            background: #1976d2;
+            transform: scale(1.02);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 28px;
+            width: 90%;
+            max-width: 550px;
+        }
+        .modal-content h3 { margin-bottom: 20px; color: var(--primary); }
+        .modal-content input, .modal-content textarea, .modal-content select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .modal-content textarea { resize: vertical; min-height: 80px; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 8px;
+            background: var(--secondary);
+            border-radius: 8px;
+        }
+        .checkbox-row input { width: auto; margin-bottom: 0; transform: scale(1.2); }
+        .datetime-row { display: flex; gap: 12px; margin-bottom: 16px; }
+        .datetime-row input { flex: 1; margin-bottom: 0; }
+        .reminder-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .reminder-row label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            min-width: 130px;
+        }
+        .reminder-row input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .info-sugestao { font-size: 11px; color: var(--success); margin-top: -12px; margin-bottom: 16px; padding: 4px 8px; background: #e8f5e9; border-radius: 6px; }
+        .modal-buttons { display: flex; gap: 12px; justify-content: flex-end; }
+        .modal-buttons button { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 500; }
+        .save-btn { background: var(--primary); color: var(--white); border: none; }
+        .save-btn:hover { background: var(--primary-dark); }
+        .cancel-btn { background: var(--border); color: var(--text-dark); border: none; }
+        .cancel-btn:hover { background: #cbd5e1; }
+
+        .detalhes-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1003;
+        }
+        .detalhes-modal-content {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 28px;
+            width: 90%;
+            max-width: 550px;
+        }
+        .detalhes-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-bottom: 20px; }
+        .detalhes-label { font-weight: 600; color: var(--text-dark); }
+        .detalhes-value { color: var(--text-light); }
+        .close-detalhes-btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; }
+
+        .alarm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .alarm-content {
+            background: linear-gradient(135deg, #fff 0%, #fff3e0 100%);
+            border-radius: 24px;
+            padding: 32px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            animation: pulse 0.5s ease infinite;
+            border: 2px solid var(--accent);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,184,0,0.4); }
+            70% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(255,184,0,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,184,0,0); }
+        }
+        .alarm-content h2 { color: var(--primary); font-size: 1.8rem; margin-bottom: 16px; animation: shake 0.5s ease infinite; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .alarm-content .task-title-alarm { font-weight: bold; color: var(--accent-dark); margin-bottom: 8px; font-size: 1.2rem; }
+        .alarm-content .reminder-time { color: var(--text-light); margin-bottom: 24px; font-size: 1rem; }
+        .stop-alarm-btn { background: var(--danger); color: white; border: none; padding: 14px 28px; border-radius: 40px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .stop-alarm-btn:hover { background: #d32f2f; transform: scale(1.05); }
+
+        .status-info {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 16px;
+            background: var(--secondary);
+            color: var(--primary);
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .status-info.success { background: #c8e6c9; color: #2e7d32; }
+        .status-info.error { background: #ffcdd2; color: #c62828; }
+        .status-info.loading { background: #fff3e0; color: #ef6c00; }
+        .status-info.warning { background: #fff3e0; color: #ef6c00; }
+
+        .footer { margin-top: 20px; text-align: center; color: var(--text-light); font-size: 12px; }
+        .dica { background: var(--secondary); border-left: 4px solid var(--accent); padding: 10px; margin-bottom: 15px; font-size: 12px; color: var(--text-dark); border-radius: 4px; }
+
+        .item-select-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .item-select-group select { flex: 1; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="header">
+            <h1>📦 CONTROLE DE ORDENS DE COMPRAS</h1>
+            <div class="controles">
+                <button class="btn-padrao" id="searchBtn">🔍 BUSCAR GLOBAL</button>
+                <button class="btn-padrao" onclick="carregarOrdens()">🔄 ATUALIZAR</button>
+                <button class="btn-padrao btn-warning" id="btnVerificarAtrasados" onclick="verificarStatusAtrasados()">⚠️ VERIFICAR ATRASADOS</button>
+                <button class="btn-padrao" onclick="abrirModalNovaOC()">➕ NOVA OC</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE BUSCA GLOBAL -->
+    <div id="searchModal" class="search-modal">
+        <div class="search-modal-content">
+            <h3>🌍 BUSCA GLOBAL</h3>
+            <p>Pesquise em: Tarefas (todos usuários) | Pendências | Serviços de Terceiros | Ordens de Compra</p>
+            <div class="search-input-group">
+                <input type="text" id="searchInput" placeholder="Ex: reunião, João, urgente, porta, 20913, cliente X" autocomplete="off">
+                <button class="search-do-btn" id="searchDoBtn">Buscar</button>
+            </div>
+            <div id="searchResults" class="search-result">
+                <div class="no-result">🔎 Digite um termo e clique em Buscar para pesquisar em todos os sistemas</div>
+            </div>
+            <div class="modal-buttons" style="margin-top: 16px;">
+                <button class="cancel-btn" id="closeSearchBtn">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="card-resumo total" onclick="abrirListagemPorStatus('total')">
+            <div class="icone-resumo">📊</div>
+            <div class="numero" id="totalOC">0</div>
+            <div class="label">Total de OCs</div>
+        </div>
+        <div class="card-resumo entregues" onclick="abrirListagemPorStatus('entregue')">
+            <div class="icone-resumo">✅</div>
+            <div class="numero" id="totalEntregues">0</div>
+            <div class="label">Entregues</div>
+        </div>
+        <div class="card-resumo pendentes" onclick="abrirListagemPorStatus('pendente')">
+            <div class="icone-resumo">⏳</div>
+            <div class="numero" id="totalPendentes">0</div>
+            <div class="label">Pendentes</div>
+        </div>
+        <div class="card-resumo atrasadas" onclick="abrirListagemPorStatus('atrasado')">
+            <div class="icone-resumo">⚠️</div>
+            <div class="numero" id="totalAtrasadas">0</div>
+            <div class="label">Atrasadas</div>
+        </div>
+    </div>
+
+    <div class="mes-navegacao">
+        <button class="btn-mes" onclick="mesAnterior()">◀</button>
+        <div class="mes-selector">
+            <span class="mes-atual" id="mesAtualBtn" onclick="toggleDropdown()">
+                <span id="mesAtualTexto">CARREGANDO...</span>
+                <span>▼</span>
+            </span>
+            <div class="dropdown-meses" id="mesDropdown"></div>
+        </div>
+        <button class="btn-mes" onclick="proximoMes()">▶</button>
+    </div>
+
+    <div class="dica">
+        💡 <strong>Funcionamento:</strong> Clique no dia para ver as OCs daquela data.<br>
+        🟢 <strong>Verde</strong> = entregue | 🟠 <strong>Laranja</strong> = pendente | 🔴 <strong>Vermelho</strong> = atrasado | 📦 <strong>Azul</strong> = múltiplos status<br>
+        📊 Clique nos cards do dashboard para filtrar por status!<br>
+        ⚠️ <strong>Atrasados:</strong> O sistema verifica automaticamente a cada 30 minutos e marca como atrasado quando a data prevista passa.
+    </div>
+
+    <div id="statusMsg" class="status-info loading">🔄 Conectando ao Supabase...</div>
+
+    <div id="calendarioContainer" class="calendario-container">
+        <div style="text-align: center; padding: 50px;">📅 Carregando calendário...</div>
+    </div>
+
+    <div class="footer">
+        📅 Ordens de Compra agrupadas por data | ⚠️ Status "Atrasado" é salvo no Supabase automaticamente
+    </div>
+</div>
+
+<!-- MODAL DE LISTAGEM POR STATUS (DASHBOARD) -->
+<div id="listagemModal" class="listagem-modal">
+    <div class="listagem-content">
+        <div class="listagem-header">
+            <h3 id="listagemTitulo">📋 Listagem</h3>
+            <button class="close-listagem-modal" onclick="fecharListagemModal()">✕</button>
+        </div>
+        <div id="listagemOcs" class="listagem-ocs">
+            <div style="text-align:center; padding:20px;">Carregando...</div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE DETALHES DO DIA -->
+<div id="diaDetalhesModal" class="dia-detalhes-modal">
+    <div class="dia-detalhes-content">
+        <div class="dia-detalhes-header">
+            <h3 id="diaModalTitulo">📅 Data</h3>
+            <button class="close-dia-modal" onclick="fecharDiaDetalhesModal()">✕</button>
+        </div>
+        <div id="diaOcsList" class="ocs-list">
+            <div style="text-align:center; padding:20px;">Carregando...</div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NOVA OC -->
+<div id="ocModal" class="modal">
+    <div class="modal-content">
+        <h3 id="ocModalTitle">➕ Nova Ordem de Compra</h3>
+        <input type="text" id="idCliente" placeholder="📌 ID do Cliente *">
+        <textarea id="descricao" placeholder="📝 Descrição (opcional)"></textarea>
+        
+        <div class="item-select-group">
+            <select id="itemSelect">
+                <option value="">-- Selecione um item (opcional) --</option>
+            </select>
+            <button type="button" class="btn-padrao" onclick="abrirModalNovoItem()" style="padding: 8px 12px;">➕</button>
+        </div>
+        
+        <input type="text" id="itemManual" placeholder="🛒 Ou digite o item manualmente">
+        
+        <div class="checkbox-row">
+            <input type="checkbox" id="autoDataCheckbox" checked>
+            <label for="autoDataCheckbox">🔧 Definir Data Automático (baseado no item selecionado)</label>
+        </div>
+        
+        <div class="datetime-row">
+            <input type="date" id="dataChegada" placeholder="📅 Data de chegada / Prevista">
+            <input type="time" id="horaChegada" placeholder="⏰ Horário">
+        </div>
+        
+        <div class="reminder-row">
+            <label>🔔 DATA DO ALARME:</label>
+            <input type="datetime-local" id="alarmeData" placeholder="DD/MM/AAAA HH:MM">
+        </div>
+        <div class="reminder-help">⏰ Data e hora para receber notificação de lembrete. O sistema irá alertar quando chegar nesta data.</div>
+        
+        <div id="infoSugestao" class="info-sugestao" style="display: none;"></div>
+        
+        <div class="modal-buttons">
+            <button class="cancel-btn" id="closeModalBtn">Cancelar</button>
+            <button class="save-btn" id="saveOCBtn">💾 Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NOVO ITEM -->
+<div id="novoItemModal" class="modal">
+    <div class="modal-content">
+        <h3>➕ Adicionar Novo Item</h3>
+        <input type="text" id="novoItemId" placeholder="📌 ID do Item * (ex: PORT001)">
+        <input type="text" id="novoItemDescricao" placeholder="📝 Descrição do Item *">
+        <input type="number" id="novoItemDias" placeholder="⏱️ Dias para chegar *" min="1">
+        <div class="modal-buttons">
+            <button class="cancel-btn" id="closeNovoItemBtn">Cancelar</button>
+            <button class="save-btn" id="saveNovoItemBtn">💾 Salvar Item</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE DETALHES DA OC -->
+<div id="detalhesModal" class="detalhes-modal">
+    <div class="detalhes-modal-content">
+        <h3>📋 Detalhes da OC</h3>
+        <div id="detalhesContent"></div>
+        <div class="modal-buttons" style="margin-top: 10px;">
+            <button class="save-btn" id="marcarEntregueBtn" style="background: var(--success);">✅ Marcar Entregue</button>
+            <button class="save-btn" id="editarOCBtn" style="background: var(--info);">✏️ Editar</button>
+            <button class="cancel-btn" id="excluirOCBtn" style="background: var(--danger); color: white;">🗑️ Excluir</button>
+        </div>
+        <button class="close-detalhes-btn" id="closeDetalhesBtn" style="margin-top: 10px;">Fechar</button>
+    </div>
+</div>
+
+<!-- POP-UP DE ALARME -->
+<div id="alarmModal" class="alarm-modal">
+    <div class="alarm-content">
+        <h2>🔔 ATENÇÃO!</h2>
+        <div class="task-title-alarm" id="alarmTaskTitle">Carregando...</div>
+        <div class="reminder-time" id="alarmReminderTime"></div>
+        <button class="stop-alarm-btn" onclick="pararAlarme()">⏹️ PARAR ALARME</button>
+    </div>
+</div>
+
+<script>
+
+
+
+    // ================= 🔇 SILENCIAR TODOS OS CONSOLE.LOG =================
+    // 🔥 Descomente a linha abaixo para desativar TODOS os console.log
+    // console.log = function() {};
+
+    // 🔥 OU use esta versão que mantém apenas erros (RECOMENDADO)
+    const SILENCIAR_LOG = true; // Mude para false se precisar debug
+
+    if (SILENCIAR_LOG) {
+        console.log = function() {};
+        console.info = function() {};
+        // console.warn = function() {}; // Descomente se quiser silenciar avisos
+        // console.error = function() {}; // NÃO DESCOMENTE - mantenha erros visíveis
+    }
+
+    console.log('🔇 Logs silenciados. Mude SILENCIAR_LOG para false para reativar.');
+
+
+
+    // ============================================================
+    // 🔐 VERIFICAÇÃO DE LOGIN E PERMISSÕES - PRIMEIRO!
+    // ============================================================
+    
+    (function verificarAcesso() {
+        // 1. VERIFICAR SE ESTÁ LOGADO
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+        const role = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+        if (!logado || logado !== 'true' || !usuario) {
+            console.warn('🔒 Usuário não autenticado, redirecionando para login...');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        console.log('✅ Usuário autenticado:', usuario);
+
+        // 2. DEFINIR O MÓDULO ATUAL (baseado no nome do arquivo)
+        const paginaAtual = window.location.pathname.split('/').pop() || '';
+        let moduloAtual = '';
+
+        // Mapear páginas para módulos
+        const mapaModulos = {
+            'tarefas.html': 'tarefas',
+            'controle_pendencias.html': 'controle_pendencias',
+            'controle_terceiros.html': 'controle_terceiros',
+            'controle_compras.html': 'controle_compras',
+            'controle_fechaduras.html': 'controle_fechaduras',
+            'producao.html': 'producao',
+            'etiqueta.html': 'etiquetas',
+            'admin.html': 'admin',
+            'farol_cgp.html': 'farol_cgp',
+            'produtividade.html': 'produtividade'
+        };
+
+        moduloAtual = mapaModulos[paginaAtual] || '';
+
+        // 3. ADMIN TEM ACESSO A TUDO (SUPER ADMIN)
+        if (usuario === 'ADMIN') {
+            console.log('👑 ADMIN - Super Admin, acesso liberado!');
+            return;
+        }
+
+        // 4. VERIFICAR PERMISSÃO DO USUÁRIO
+        async function verificarPermissao() {
+            try {
+                const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+                const SUPABASE_ANON_KEY = 'SUA_CHAVE_SUPABASE';
+                const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                // Buscar ID do usuário
+                const { data: userData, error: userError } = await supabaseClient
+                    .from('usuarios_sistema')
+                    .select('id')
+                    .ilike('nome', usuario)
+                    .limit(1);
+
+                if (userError || !userData || userData.length === 0) {
+                    console.warn('⚠️ Usuário não encontrado no sistema, acesso negado!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const userId = userData[0].id;
+
+                // Buscar permissões do usuário
+                const { data: permissoes, error: permError } = await supabaseClient
+                    .from('permissoes_usuarios')
+                    .select('modulo, ativo')
+                    .eq('usuario_id', userId);
+
+                if (permError) {
+                    console.error('❌ Erro ao buscar permissões:', permError);
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                // Criar mapa de permissões
+                const permissoesMap = {};
+                permissoes.forEach(p => {
+                    permissoesMap[p.modulo] = p.ativo !== false;
+                });
+
+                // Se não tem módulo específico (ex: dashboard), libera
+                if (!moduloAtual) {
+                    console.log('📋 Página sem módulo específico, acesso liberado.');
+                    return;
+                }
+
+                // VERIFICAR PERMISSÃO
+                const temAcesso = permissoesMap[moduloAtual] !== false;
+
+                if (!temAcesso) {
+                    console.warn(`🚫 Acesso negado ao módulo "${moduloAtual}" para ${usuario}`);
+                    alert('🔒 Você não tem permissão para acessar esta página!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                console.log(`✅ Acesso liberado ao módulo "${moduloAtual}" para ${usuario}`);
+
+            } catch (err) {
+                console.error('❌ Erro ao verificar permissão:', err);
+                window.location.href = 'hub.html';
+            }
+        }
+
+        // Executar verificação
+        verificarPermissao();
+    })();
+
+    // ============================================================
+    // FIM
+    // ============================================================
+
+
+    // ================= CONFIGURAÇÃO SUPABASE =================
+    const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+    const SUPABASE_ANON_KEY = "SUA_CHAVE_SUPABASE";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // Projeto 1 para busca global
+    const SUPABASE_URL_PROJ1 = "https://SEU-PROJETO.supabase.co";
+    const SUPABASE_ANON_KEY_PROJ1 = "SUA_CHAVE_SUPABASE";
+    const supabaseProj1 = supabase.createClient(SUPABASE_URL_PROJ1, SUPABASE_ANON_KEY_PROJ1);
+    
+    // Projeto 2 para compras (já existe)
+    const SUPABASE_URL_COMPRAS = "https://SEU-PROJETO.supabase.co";
+    const SUPABASE_ANON_KEY_COMPRAS = "SUA_CHAVE_SUPABASE";
+    const supabaseCompras = supabase.createClient(SUPABASE_URL_COMPRAS, SUPABASE_ANON_KEY_COMPRAS);
+    
+    let ordens = [];
+    let itensPrazos = [];
+    let alarmSoundInterval = null;
+    let alarmeAtivo = false;
+    let ocSelecionadaId = null;
+    let editandoOCId = null;
+    
+    const mesesLista = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 
+                        'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+    const diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+    
+    let anoAtual = new Date().getFullYear();
+    let mesAtual = new Date().getMonth();
+    
+    // ================= FUNÇÕES DO DROPDOWN =================
+    function toggleDropdown() {
+        const dropdown = document.getElementById("mesDropdown");
+        dropdown.classList.toggle("show");
+        if (dropdown.classList.contains("show")) preencherDropdown();
+    }
+    
+    function preencherDropdown() {
+        const dropdown = document.getElementById("mesDropdown");
+        dropdown.innerHTML = "";
+        const anos = [];
+        for (let i = anoAtual - 2; i <= anoAtual + 2; i++) anos.push(i);
+        
+        for (let ano of anos) {
+            const anoDiv = document.createElement("div");
+            anoDiv.className = "ano-header";
+            anoDiv.innerHTML = `📅 ${ano}`;
+            dropdown.appendChild(anoDiv);
+            
+            for (let i = 0; i < mesesLista.length; i++) {
+                const mesItem = document.createElement("div");
+                mesItem.className = "mes-item";
+                if (ano === anoAtual && i === mesAtual) mesItem.classList.add("selected");
+                mesItem.innerHTML = mesesLista[i];
+                mesItem.onclick = (function(m, a) { return function() { irParaMes(m, a); }; })(i, ano);
+                dropdown.appendChild(mesItem);
+            }
+        }
+    }
+    
+    function irParaMes(mes, ano) {
+        mesAtual = mes;
+        anoAtual = ano;
+        atualizarTituloMes();
+        gerarCalendario();
+        toggleDropdown();
+    }
+    
+    function atualizarTituloMes() {
+        document.getElementById("mesAtualTexto").innerHTML = `${mesesLista[mesAtual]}/${anoAtual}`;
+    }
+    
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById("mesDropdown");
+        const btn = document.getElementById("mesAtualBtn");
+        if (dropdown && btn && !btn.contains(event.target) && !dropdown.contains(event.target)) {
+            dropdown.classList.remove("show");
+        }
+    });
+    
+    // ================= FUNÇÕES DE DASHBOARD =================
+    function atualizarDashboard() {
+        let total = ordens.length;
+        let entregues = ordens.filter(o => o.status === "Entregue").length;
+        let pendentes = ordens.filter(o => o.status === "Pendente").length;
+        let atrasadas = ordens.filter(o => o.status === "Atrasado").length;
+        
+        document.getElementById("totalOC").innerText = total;
+        document.getElementById("totalEntregues").innerText = entregues;
+        document.getElementById("totalPendentes").innerText = pendentes;
+        document.getElementById("totalAtrasadas").innerText = atrasadas;
+    }
+    
+    // ================= DASHBOARD INTERATIVO =================
+    function abrirListagemPorStatus(tipo) {
+        let titulo = "";
+        let ocsFiltradas = [];
+        
+        switch(tipo) {
+            case 'total':
+                titulo = "📊 TODAS AS ORDENS DE COMPRA";
+                ocsFiltradas = [...ordens];
+                break;
+            case 'entregue':
+                titulo = "✅ ORDENS ENTREGUES";
+                ocsFiltradas = ordens.filter(o => o.status === "Entregue");
+                break;
+            case 'pendente':
+                titulo = "⏳ ORDENS PENDENTES";
+                ocsFiltradas = ordens.filter(o => o.status === "Pendente");
+                break;
+            case 'atrasado':
+                titulo = "⚠️ ORDENS ATRASADAS";
+                ocsFiltradas = ordens.filter(o => o.status === "Atrasado");
+                break;
+            default: return;
+        }
+        
+        if (ocsFiltradas.length === 0) {
+            alert(`📭 Nenhuma ordem encontrada para "${titulo.replace(/[^A-Z]/g, '')}"`);
+            return;
+        }
+        
+        document.getElementById("listagemTitulo").innerHTML = `${titulo} (${ocsFiltradas.length})`;
+        
+        const container = document.getElementById("listagemOcs");
+        container.innerHTML = ocsFiltradas.map(oc => {
+            let statusClass = "pendente";
+            let statusText = "Pendente";
+            if (oc.status === "Entregue") { statusClass = "entregue"; statusText = "✅ Entregue"; }
+            else if (oc.status === "Atrasado") { statusClass = "atrasado"; statusText = "⚠️ Atrasado"; }
+            
+            return `
+                <div class="listagem-oc-item" onclick="abrirDetalhesOC(${oc.id})">
+                    <div class="listagem-oc-info">
+                        <div class="listagem-oc-cliente">📌 ${escapeHtml(oc.id_cliente)}</div>
+                        <div class="listagem-oc-detalhe">🛒 ${escapeHtml(oc.item_comprado)} | 📅 ${new Date(oc.data_prevista).toLocaleDateString('pt-BR')} ${oc.horario_chegada ? `às ${oc.horario_chegada}` : ''}</div>
+                        ${oc.alarme_data ? `<div class="listagem-oc-detalhe">🔔 Alarme: ${new Date(oc.alarme_data).toLocaleString('pt-BR')}</div>` : ''}
+                    </div>
+                    <div class="listagem-oc-status ${statusClass}">${statusText}</div>
+                </div>
+            `;
+        }).join('');
+        
+        document.getElementById("listagemModal").style.display = "flex";
+    }
+    
+    function fecharListagemModal() {
+        document.getElementById("listagemModal").style.display = "none";
+    }
+    
+    // ================= FUNÇÕES DE ITENS =================
+    async function carregarItens() {
+        try {
+            const { data, error } = await supabaseClient
+                .from("itens_prazos")
+                .select("item_id, descricao_item, dias_para_chegar")
+                .order("item_id", { ascending: true });
+            if (error) throw error;
+            itensPrazos = data || [];
+            popularSelectItens();
+            return itensPrazos;
+        } catch (error) { console.error("Erro ao carregar itens:", error); return []; }
+    }
+    
+    function popularSelectItens() {
+        const select = document.getElementById("itemSelect");
+        select.innerHTML = '<option value="">-- Selecione um item (opcional) --</option>';
+        for (const item of itensPrazos) {
+            const option = document.createElement("option");
+            option.value = item.item_id;
+            option.textContent = `${item.item_id} - ${item.descricao_item} (${item.dias_para_chegar} dias)`;
+            option.dataset.dias = item.dias_para_chegar;
+            option.dataset.descricao = item.descricao_item;
+            select.appendChild(option);
+        }
+    }
+    
+    async function adicionarNovoItem(itemId, descricao, dias) {
+        try {
+            const { data, error } = await supabaseClient
+                .from("itens_prazos")
+                .insert([{ item_id: itemId, descricao_item: descricao, dias_para_chegar: parseInt(dias) }])
+                .select();
+            if (error) throw error;
+            if (data && data.length > 0) {
+                itensPrazos.push(data[0]);
+                popularSelectItens();
+                showToast(`✅ Item "${itemId}" adicionado com sucesso!`, "success");
+                return true;
+            }
+            return false;
+        } catch (error) { showToast(`❌ Erro: ${error.message}`, "error"); return false; }
+    }
+    
+    function showToast(message, type) {
+        const statusDiv = document.getElementById("statusMsg");
+        const originalClass = statusDiv.className;
+        statusDiv.className = `status-info ${type === "success" ? "success" : "error"}`;
+        statusDiv.innerHTML = message;
+        setTimeout(() => {
+            if (statusDiv.innerHTML === message) {
+                statusDiv.className = originalClass;
+                statusDiv.innerHTML = "📦 Ordens de compra";
+            }
+        }, 3000);
+    }
+    
+    function calcularDataPrevista(dias) {
+        const hoje = new Date();
+        const dataPrevista = new Date(hoje);
+        dataPrevista.setDate(hoje.getDate() + dias);
+        return dataPrevista.toISOString().split('T')[0];
+    }
+    
+    function setupItemSelectEvent() {
+        const select = document.getElementById("itemSelect");
+        const autoCheckbox = document.getElementById("autoDataCheckbox");
+        const dataInput = document.getElementById("dataChegada");
+        const infoDiv = document.getElementById("infoSugestao");
+        const itemManual = document.getElementById("itemManual");
+        
+        select.addEventListener("change", () => {
+            if (select.value) itemManual.value = "";
+            if (!autoCheckbox.checked) return;
+            const selectedOption = select.options[select.selectedIndex];
+            if (!select.value) { infoDiv.style.display = "none"; return; }
+            const dias = parseInt(selectedOption.dataset.dias);
+            if (dias) {
+                const dataPrevista = calcularDataPrevista(dias);
+                dataInput.value = dataPrevista;
+                infoDiv.style.display = "block";
+                infoDiv.innerHTML = `📦 Item: ${selectedOption.dataset.descricao}<br>⏱️ Prazo: ${dias} dias<br>📅 Data prevista: ${new Date(dataPrevista).toLocaleDateString('pt-BR')}`;
+                if (!document.getElementById("horaChegada").value) document.getElementById("horaChegada").value = "14:00";
+            }
+        });
+        itemManual.addEventListener("input", () => { if (itemManual.value) { select.value = ""; infoDiv.style.display = "none"; } });
+    }
+    
+    // ================= FUNÇÕES DE STATUS E ATRASOS =================
+    async function verificarStatusAtrasados() {
+        console.log("🔍 Verificando OCs atrasadas...");
+        const statusDiv = document.getElementById("statusMsg");
+        statusDiv.className = "status-info warning";
+        statusDiv.innerHTML = "⚠️ Verificando OCs atrasadas...";
+        
+        try {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            
+            let atualizadas = 0;
+            
+            for (const ordem of ordens) {
+                if (ordem.status === "Entregue") continue;
+                
+                const dataPrevista = new Date(ordem.data_prevista);
+                dataPrevista.setHours(0, 0, 0, 0);
+                
+                let novoStatus = ordem.status;
+                
+                if (dataPrevista < hoje && ordem.status !== "Atrasado") {
+                    novoStatus = "Atrasado";
+                    console.log(`⚠️ OC #${ordem.id} está atrasada! Status: ${ordem.status} → Atrasado`);
+                } else if (dataPrevista >= hoje && ordem.status === "Atrasado") {
+                    novoStatus = "Pendente";
+                    console.log(`✅ OC #${ordem.id} não está mais atrasada! Status: Atrasado → Pendente`);
+                }
+                
+                if (novoStatus !== ordem.status) {
+                    const { error } = await supabaseClient
+                        .from("ordens_compras")
+                        .update({ status: novoStatus })
+                        .eq("id", ordem.id);
+                    
+                    if (error) {
+                        console.error(`❌ Erro ao atualizar OC #${ordem.id}:`, error);
+                    } else {
+                        ordem.status = novoStatus;
+                        atualizadas++;
+                        console.log(`✅ OC #${ordem.id} atualizada para: ${novoStatus}`);
+                    }
+                }
+            }
+            
+            atualizarDashboard();
+            gerarCalendario();
+            
+            if (atualizadas > 0) {
+                statusDiv.className = "status-info success";
+                statusDiv.innerHTML = `✅ ${atualizadas} OC(s) atualizada(s)!`;
+                setTimeout(() => {
+                    if (statusDiv.innerHTML.includes("atualizada")) {
+                        statusDiv.innerHTML = "📦 Ordens de compra";
+                    }
+                }, 3000);
+            } else {
+                statusDiv.className = "status-info success";
+                statusDiv.innerHTML = "✅ Nenhuma OC com alteração de status!";
+                setTimeout(() => {
+                    if (statusDiv.innerHTML.includes("alteração")) {
+                        statusDiv.innerHTML = "📦 Ordens de compra";
+                    }
+                }, 2000);
+            }
+            
+        } catch (error) {
+            console.error("Erro ao verificar atrasados:", error);
+            statusDiv.className = "status-info error";
+            statusDiv.innerHTML = `❌ Erro: ${error.message}`;
+        }
+    }
+    
+    async function atualizarStatusOC(id, novoStatus) {
+        try {
+            const { error } = await supabaseClient
+                .from("ordens_compras")
+                .update({ status: novoStatus })
+                .eq("id", id);
+            if (error) throw error;
+            const index = ordens.findIndex(o => o.id === id);
+            if (index !== -1) ordens[index].status = novoStatus;
+            atualizarDashboard();
+            gerarCalendario();
+            return true;
+        } catch (error) { console.error("Erro ao atualizar status:", error); return false; }
+    }
+    
+    // ================= CALENDÁRIO MENSAL COM INDICADORES =================
+    function gerarCalendario() {
+        const container = document.getElementById("calendarioContainer");
+        const primeiroDiaMes = new Date(anoAtual, mesAtual, 1);
+        const ultimoDiaMes = new Date(anoAtual, mesAtual + 1, 0);
+        const primeiroDiaSemana = primeiroDiaMes.getDay();
+        const diasNoMes = ultimoDiaMes.getDate();
+        
+        const diasAnterior = primeiroDiaSemana;
+        const ultimoDiaMesAnterior = new Date(anoAtual, mesAtual, 0).getDate();
+        
+        let dias = [];
+        for (let i = diasAnterior; i > 0; i--) {
+            dias.push({ dia: ultimoDiaMesAnterior - i + 1, mes: mesAtual - 1, ano: anoAtual, outroMes: true });
+        }
+        for (let i = 1; i <= diasNoMes; i++) {
+            dias.push({ dia: i, mes: mesAtual, ano: anoAtual, outroMes: false });
+        }
+        const totalCelulas = Math.ceil(dias.length / 7) * 7;
+        while (dias.length < totalCelulas) {
+            const proxDia = dias.length - diasNoMes - diasAnterior + 1;
+            dias.push({ dia: proxDia, mes: mesAtual + 1, ano: anoAtual, outroMes: true });
+        }
+        
+        const hoje = new Date();
+        const hojeStr = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
+        
+        let html = `<div class="calendario">`;
+        for (let dia of diasSemana) {
+            html += `<div class="dia-semana">${dia}</div>`;
+        }
+        
+        for (let i = 0; i < dias.length; i++) {
+            const data = dias[i];
+            const dataStr = `${data.ano}-${String(data.mes+1).padStart(2,'0')}-${String(data.dia).padStart(2,'0')}`;
+            const ocsDoDia = ordens.filter(oc => oc.data_prevista === dataStr);
+            const qtdOCs = ocsDoDia.length;
+            const isHoje = dataStr === hojeStr && !data.outroMes;
+            const diaClass = `dia ${data.outroMes ? 'outro-mes' : ''} ${isHoje ? 'hoje' : ''}`;
+            
+            const entregues = ocsDoDia.filter(oc => oc.status === "Entregue").length;
+            const pendentes = ocsDoDia.filter(oc => oc.status === "Pendente").length;
+            const atrasados = ocsDoDia.filter(oc => oc.status === "Atrasado").length;
+            
+            let statusIndicadores = [];
+            if (entregues > 0) statusIndicadores.push(`<span class="status-badge entregue">🟢 ${entregues} entregue${entregues !== 1 ? 's' : ''}</span>`);
+            if (pendentes > 0) statusIndicadores.push(`<span class="status-badge pendente">🟠 ${pendentes} pendente${pendentes !== 1 ? 's' : ''}</span>`);
+            if (atrasados > 0) statusIndicadores.push(`<span class="status-badge atrasado">🔴 ${atrasados} atrasado${atrasados !== 1 ? 's' : ''}</span>`);
+            
+            let statusHtml = "";
+            if (statusIndicadores.length > 0) {
+                if (statusIndicadores.length > 1) {
+                    statusHtml = `<div class="status-indicadores"><span class="status-badge multiple">📦 ${ocsDoDia.length} ordens (múltiplos status)</span></div>`;
+                } else {
+                    statusHtml = `<div class="status-indicadores">${statusIndicadores.join('')}</div>`;
+                }
+            }
+            
+            html += `<div class="${diaClass}" data-data="${dataStr}">
+                        <div class="dia-numero">
+                            <span>${data.dia}</span>
+                        </div>
+                        ${statusHtml}
+                        <div class="tem-oc" onclick="abrirDetalhesDia('${dataStr}')">
+                            📦 Ver ${qtdOCs} ordem${qtdOCs !== 1 ? 'ns' : ''}
+                        </div>
+                    </div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+        atualizarTituloMes();
+    }
+    
+    function abrirDetalhesDia(dataStr) {
+        const ocsDoDia = ordens.filter(oc => oc.data_prevista === dataStr);
+        if (ocsDoDia.length === 0) return;
+        
+        const dataFormatada = new Date(dataStr).toLocaleDateString('pt-BR');
+        document.getElementById("diaModalTitulo").innerHTML = `📅 ${dataFormatada} - ${ocsDoDia.length} ordem${ocsDoDia.length !== 1 ? 'ns' : ''}`;
+        
+        const container = document.getElementById("diaOcsList");
+        container.innerHTML = ocsDoDia.map(oc => {
+            let statusClass = "status-pendente";
+            let statusText = "Pendente";
+            if (oc.status === "Entregue") { statusClass = "status-entregue"; statusText = "✅ Entregue"; }
+            else if (oc.status === "Atrasado") { statusClass = "status-atrasado"; statusText = "⚠️ Atrasado"; }
+            
+            return `
+                <div class="oc-item-card" onclick="abrirDetalhesOC(${oc.id})" data-id="${oc.id}">
+                    <div class="oc-item-header">
+                        <span class="oc-item-cliente">📌 ${escapeHtml(oc.id_cliente)}</span>
+                        <span class="oc-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="oc-item-detalhes">
+                        <span>🛒 ${escapeHtml(oc.item_comprado)}</span>
+                        <span>⏰ ${oc.horario_chegada || "N/A"}</span>
+                        ${oc.alarme_data ? `<span>🔔 Alarme: ${new Date(oc.alarme_data).toLocaleString('pt-BR')}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        document.getElementById("diaDetalhesModal").style.display = "flex";
+    }
+    
+    function fecharDiaDetalhesModal() {
+        document.getElementById("diaDetalhesModal").style.display = "none";
+    }
+    
+    // ================= SISTEMA DE ALARME =================
+    function tocarSomAlarme() {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = 1100;
+            gainNode.gain.value = 0.5;
+            oscillator.type = "sine";
+            oscillator.start();
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 1.5);
+            oscillator.stop(audioContext.currentTime + 1.5);
+        } catch(e) { console.log("Erro no som:", e); }
+    }
+    
+    function iniciarSomLoop() {
+        if (alarmSoundInterval) clearInterval(alarmSoundInterval);
+        alarmSoundInterval = setInterval(() => tocarSomAlarme(), 1500);
+    }
+    
+    function pararSomLoop() {
+        if (alarmSoundInterval) {
+            clearInterval(alarmSoundInterval);
+            alarmSoundInterval = null;
+        }
+    }
+    
+    function pararAlarme() {
+        document.getElementById("alarmModal").style.display = "none";
+        pararSomLoop();
+        alarmeAtivo = false;
+        setTimeout(verificarAlarmes, 30000);
+    }
+    
+    function mostrarAlarme(oc) {
+        if (alarmeAtivo) return;
+        alarmeAtivo = true;
+        
+        const titulo = `OC #${oc.id} - ${oc.id_cliente}`;
+        const descricao = oc.descricao || "Sem descrição";
+        
+        if (Notification.permission === "granted") {
+            new Notification("🔔 ALARME - Controle de Compras", {
+                body: `${titulo}\n⏰ ${new Date(oc.alarme_data).toLocaleString('pt-BR')}\n🛒 ${oc.item_comprado}`,
+                icon: "https://cdn-icons-png.flaticon.com/512/190/190411.png",
+                requireInteraction: true
+            });
+        }
+        
+        document.getElementById("alarmTaskTitle").innerHTML = `🔔 ${escapeHtml(titulo)}`;
+        document.getElementById("alarmReminderTime").innerHTML = `⏰ ${new Date(oc.alarme_data).toLocaleString('pt-BR')}`;
+        document.getElementById("alarmModal").style.display = "flex";
+        iniciarSomLoop();
+        
+        if ("vibrate" in navigator) {
+            navigator.vibrate([200, 100, 200, 100, 200]);
+        }
+    }
+    
+    function verificarAlarmes() {
+        const agora = new Date();
+        for (const oc of ordens) {
+            if (oc.alarme_data && !oc.alarme_disparado && oc.status !== "Entregue") {
+                const alarmeDate = new Date(oc.alarme_data);
+                if (alarmeDate <= agora) {
+                    oc.alarme_disparado = true;
+                    atualizarAlertaDisparado(oc.id);
+                    mostrarAlarme(oc);
+                    return;
+                }
+            }
+        }
+        setTimeout(verificarAlarmes, 30000);
+    }
+    
+    async function atualizarAlertaDisparado(id) {
+        try {
+            await supabaseClient
+                .from("ordens_compras")
+                .update({ alarme_disparado: true })
+                .eq("id", id);
+        } catch(e) { console.error("Erro ao atualizar alarme:", e); }
+    }
+    
+    // ================= BUSCA GLOBAL (INTEGRADA) =================
+    async function buscarGlobal() {
+        const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+        const resultsDiv = document.getElementById("searchResults");
+        
+        if (!searchTerm) {
+            resultsDiv.innerHTML = '<div class="no-result">🔎 Digite um termo e clique em Buscar</div>';
+            return;
+        }
+        
+        resultsDiv.innerHTML = '<div class="no-result">🔄 Buscando em todos os sistemas...</div>';
+        
+        try {
+            const [usuarioadmRes, usuario1Res, usuario2Res, usuario3Res, pendenciasRes, terceirosRes, comprasRes] = await Promise.all([
+                supabaseProj1.from("tarefas").select("*").eq("owner", "ADMIN").neq("status", "Arquivado"),
+                supabaseProj1.from("tarefas").select("*").eq("owner", "USUARIO1").neq("status", "Arquivado"),
+                supabaseProj1.from("tarefas").select("*").eq("owner", "USUARIO2").neq("status", "Arquivado"),
+                supabaseProj1.from("tarefas").select("*").eq("owner", "USUARIO3").neq("status", "Arquivado"),
+                supabaseProj1.from("pendencias").select("*"),
+                supabaseProj1.from("servicos_terceiros").select("*").eq("arquivado", false),
+                supabaseClient.from("ordens_compras").select("*")
+            ]);
+            
+            const usuarioadmTasks = (usuarioadmRes.data || []).filter(task => 
+                task.titulo?.toLowerCase().includes(searchTerm) || task.id_pedido?.toLowerCase().includes(searchTerm) ||
+                task.nome_cliente?.toLowerCase().includes(searchTerm) || (task.descricao && task.descricao.toLowerCase().includes(searchTerm)) ||
+                (task.solicitante && task.solicitante.toLowerCase().includes(searchTerm)) || (task.tags && task.tags.toLowerCase().includes(searchTerm)) ||
+                (task.responsavel && task.responsavel.toLowerCase().includes(searchTerm)));
+            
+            const usuario1Tasks = (usuario1Res.data || []).filter(task => 
+                task.titulo?.toLowerCase().includes(searchTerm) || task.id_pedido?.toLowerCase().includes(searchTerm) ||
+                task.nome_cliente?.toLowerCase().includes(searchTerm) || (task.descricao && task.descricao.toLowerCase().includes(searchTerm)) ||
+                (task.solicitante && task.solicitante.toLowerCase().includes(searchTerm)) || (task.tags && task.tags.toLowerCase().includes(searchTerm)) ||
+                (task.responsavel && task.responsavel.toLowerCase().includes(searchTerm)));
+            
+            const usuario2Tasks = (usuario2Res.data || []).filter(task => 
+                task.titulo?.toLowerCase().includes(searchTerm) || task.id_pedido?.toLowerCase().includes(searchTerm) ||
+                task.nome_cliente?.toLowerCase().includes(searchTerm) || (task.descricao && task.descricao.toLowerCase().includes(searchTerm)) ||
+                (task.solicitante && task.solicitante.toLowerCase().includes(searchTerm)) || (task.tags && task.tags.toLowerCase().includes(searchTerm)) ||
+                (task.responsavel && task.responsavel.toLowerCase().includes(searchTerm)));
+            
+            const usuario3Tasks = (usuario3Res.data || []).filter(task => 
+                task.titulo?.toLowerCase().includes(searchTerm) || task.id_pedido?.toLowerCase().includes(searchTerm) ||
+                task.nome_cliente?.toLowerCase().includes(searchTerm) || (task.descricao && task.descricao.toLowerCase().includes(searchTerm)) ||
+                (task.solicitante && task.solicitante.toLowerCase().includes(searchTerm)) || (task.tags && task.tags.toLowerCase().includes(searchTerm)) ||
+                (task.responsavel && task.responsavel.toLowerCase().includes(searchTerm)));
+            
+            const pendenciasCards = (pendenciasRes.data || []).filter(card => 
+                card.titulo?.toLowerCase().includes(searchTerm) || (card.descricao && card.descricao.toLowerCase().includes(searchTerm)) ||
+                (card.solicitante && card.solicitante.toLowerCase().includes(searchTerm)) || (card.tags && card.tags.toLowerCase().includes(searchTerm)) ||
+                (card.pasta_fisica && card.pasta_fisica.toLowerCase().includes(searchTerm)) ||
+                (card.id_pedido_original && card.id_pedido_original.toLowerCase().includes(searchTerm)));
+            
+            const terceirosServicos = (terceirosRes.data || []).filter(servico => 
+                servico.titulo?.toLowerCase().includes(searchTerm) || servico.id_pedido?.toLowerCase().includes(searchTerm) ||
+                servico.nome_cliente?.toLowerCase().includes(searchTerm) || servico.terceiro?.toLowerCase().includes(searchTerm) ||
+                (servico.descricao && servico.descricao.toLowerCase().includes(searchTerm)) || (servico.tags && servico.tags.toLowerCase().includes(searchTerm)));
+            
+            const ordensCompras = (comprasRes.data || []).filter(ordem => 
+                ordem.id_cliente?.toLowerCase().includes(searchTerm) || (ordem.descricao && ordem.descricao.toLowerCase().includes(searchTerm)) ||
+                (ordem.item_comprado && ordem.item_comprado.toLowerCase().includes(searchTerm)));
+            
+            const totalResults = usuarioadmTasks.length + usuario1Tasks.length + usuario2Tasks.length + usuario3Tasks.length + 
+                                 pendenciasCards.length + terceirosServicos.length + ordensCompras.length;
+            
+            if (totalResults === 0) {
+                resultsDiv.innerHTML = '<div class="no-result">❌ Nenhum resultado encontrado para "' + escapeHtml(searchTerm) + '" em nenhum sistema.</div>';
+                return;
+            }
+            
+            let html = `<div style="margin-bottom: 12px; font-weight: bold; color: var(--primary);">📊 ${totalResults} resultado(s) encontrado(s) para "${escapeHtml(searchTerm)}":</div>`;
+            
+            function addSection(title, items, icon, getInfo, getLink) {
+                if (items.length === 0) return "";
+                return `
+                    <div class="result-section">
+                        <div class="result-section-header">
+                            ${icon} <strong>${title}</strong> <span style="background: var(--border); padding: 2px 8px; border-radius: 12px; font-size: 11px;">${items.length}</span>
+                        </div>
+                        ${items.map(item => {
+                            const info = getInfo(item);
+                            const link = getLink(item);
+                            return `
+                                <div class="search-result-item" onclick="abrirEmSistema('${link}', '${info.localizacao.replace(/'/g, "\\'")}', ${item.id || 0}, '${info.tipo || ''}')">
+                                    <div class="search-result-title">📋 ${escapeHtml(info.titulo)}</div>
+                                    <div style="font-size: 11px; color: var(--text-light);">📍 ${info.localizacao}</div>
+                                    <div style="font-size: 11px; margin-top: 4px;">${info.detalhes || ''}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+            
+            html += addSection("TAREFAS - ADMIN", usuarioadmTasks, "👤",
+                (t) => ({ titulo: t.tipo_tarefa === "pedido" ? `${t.id_pedido} - ${t.nome_cliente}` : t.titulo, localizacao: `Tarefas de ADMIN - Status: ${t.status}`, detalhes: `👤 ${t.solicitante || "N/A"} | 🏷️ ${t.tags || "N/A"} | 🎯 ${t.prioridade || "Médio"}`, tipo: "tarefa_usuarioadm" }),
+                (t) => `usuarioadm_${t.id}`);
+            
+            html += addSection("TAREFAS - USUARIO1", usuario1Tasks, "👤",
+                (t) => ({ titulo: t.tipo_tarefa === "pedido" ? `${t.id_pedido} - ${t.nome_cliente}` : t.titulo, localizacao: `Tarefas de USUARIO1 - Status: ${t.status}`, detalhes: `👤 ${t.solicitante || "N/A"} | 🏷️ ${t.tags || "N/A"} | 🎯 ${t.prioridade || "Médio"}`, tipo: "tarefa_usuario1" }),
+                (t) => `usuario1_${t.id}`);
+            
+            html += addSection("TAREFAS - USUARIO2", usuario2Tasks, "👤",
+                (t) => ({ titulo: t.tipo_tarefa === "pedido" ? `${t.id_pedido} - ${t.nome_cliente}` : t.titulo, localizacao: `Tarefas de USUARIO2 - Status: ${t.status}`, detalhes: `👤 ${t.solicitante || "N/A"} | 🏷️ ${t.tags || "N/A"} | 🎯 ${t.prioridade || "Médio"}`, tipo: "tarefa_usuario2" }),
+                (t) => `usuario2_${t.id}`);
+            
+            html += addSection("TAREFAS - USUARIO3", usuario3Tasks, "👤",
+                (t) => ({ titulo: t.tipo_tarefa === "pedido" ? `${t.id_pedido} - ${t.nome_cliente}` : t.titulo, localizacao: `Tarefas de USUARIO3 - Status: ${t.status}`, detalhes: `👤 ${t.solicitante || "N/A"} | 🏷️ ${t.tags || "N/A"} | 🎯 ${t.prioridade || "Médio"}`, tipo: "tarefa_usuario3" }),
+                (t) => `usuario3_${t.id}`);
+            
+            html += addSection("CENTRAL DE PENDÊNCIAS", pendenciasCards, "📋",
+                (c) => ({ titulo: c.titulo, localizacao: `Central de Pendências - Responsável: ${c.responsavel || "Não definido"}`, detalhes: `👤 ${c.solicitante || "N/A"} | 🏷️ ${c.tags || "N/A"} | 🎯 ${c.prioridade || "Médio"}`, tipo: "pendencia" }),
+                (c) => `pendencia_${c.id}`);
+            
+            html += addSection("SERVIÇOS DE TERCEIROS", terceirosServicos, "🤝",
+                (s) => ({ titulo: s.titulo || s.id_pedido ? `${s.id_pedido} - ${s.nome_cliente}` : "Sem título", localizacao: `Controle de Terceiros - Status: ${s.status} | Terceiro: ${s.terceiro}`, detalhes: `🏢 ${s.terceiro || "N/A"} | 🏷️ ${s.tags || "N/A"} | 🎯 ${s.prioridade || "Média"}`, tipo: "terceiro" }),
+                (s) => `terceiro_${s.id}`);
+            
+            html += addSection("ORDENS DE COMPRA", ordensCompras, "🛒",
+                (o) => ({ titulo: `OC #${o.id} - ${o.id_cliente}`, localizacao: `Controle de Compras - Status: ${o.status || "Pendente"}`, detalhes: `🛍️ Item: ${o.item_comprado || "N/A"} | 📅 ${o.data_prevista ? new Date(o.data_prevista).toLocaleDateString('pt-BR') : "N/A"}`, tipo: "compra" }),
+                (o) => `compra_${o.id}`);
+            
+            resultsDiv.innerHTML = html;
+            
+        } catch (error) {
+            console.error("Erro na busca global:", error);
+            resultsDiv.innerHTML = `<div class="no-result">❌ Erro ao buscar: ${error.message}</div>`;
+        }
+    }
+    
+    function abrirEmSistema(tipo, localizacao, id, subtipo) {
+        let url = "";
+        let buscarId = id;
+        
+        if (typeof id === 'string' && id.includes('_')) {
+            const partes = id.split('_');
+            buscarId = partes[partes.length - 1];
+        }
+        
+        if (tipo === 'tarefa_usuarioadm' || tipo.startsWith('usuarioadm')) {
+            url = `tarefas.html?usuario=ADMIN&buscar=${buscarId}`;
+        } else if (tipo === 'tarefa_usuario1' || tipo.startsWith('usuario1')) {
+            url = `tarefas.html?usuario=USUARIO1&buscar=${buscarId}`;
+        } else if (tipo === 'tarefa_usuario2' || tipo.startsWith('usuario2')) {
+            url = `tarefas.html?usuario=USUARIO2&buscar=${buscarId}`;
+        } else if (tipo === 'tarefa_usuario3' || tipo.startsWith('usuario3')) {
+            url = `tarefas.html?usuario=USUARIO3&buscar=${buscarId}`;
+        } else if (tipo === 'pendencia') {
+            url = `controle_pendencias.html?buscar=${buscarId}`;
+        } else if (tipo === 'terceiro') {
+            url = `controle_terceiros.html?buscar=${buscarId}`;
+        } else if (tipo === 'compra') {
+            url = `controle_compras.html?buscar=${buscarId}`;
+        } else {
+            alert(`📍 Item encontrado em: ${localizacao}\n\nAbra o sistema manualmente para visualizar.`);
+            return;
+        }
+        
+        sessionStorage.setItem("buscar_item_id", buscarId);
+        sessionStorage.setItem("buscar_item_tipo", tipo);
+        sessionStorage.setItem("buscar_item_origem", "busca_global");
+        
+        window.location.href = url;
+    }
+    
+    function verificarBuscaPendente() {
+        const itemId = sessionStorage.getItem("buscar_item_id");
+        const itemTipo = sessionStorage.getItem("buscar_item_tipo");
+        
+        if (itemId && itemTipo === 'compra') {
+            sessionStorage.removeItem("buscar_item_id");
+            sessionStorage.removeItem("buscar_item_tipo");
+            sessionStorage.removeItem("buscar_item_origem");
+            
+            setTimeout(() => {
+                const oc = ordens.find(o => o.id == itemId);
+                if (oc) {
+                    const dataOC = new Date(oc.data_prevista);
+                    if (dataOC.getFullYear() !== anoAtual || dataOC.getMonth() !== mesAtual) {
+                        anoAtual = dataOC.getFullYear();
+                        mesAtual = dataOC.getMonth();
+                        gerarCalendario();
+                    }
+                    abrirDetalhesDia(oc.data_prevista);
+                    setTimeout(() => {
+                        const ocCard = document.querySelector(`.oc-item-card[data-id="${itemId}"]`);
+                        if (ocCard) {
+                            ocCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            ocCard.style.transition = 'all 0.3s';
+                            ocCard.style.boxShadow = '0 0 0 3px var(--accent)';
+                            ocCard.style.border = '2px solid var(--accent)';
+                            setTimeout(() => {
+                                ocCard.style.boxShadow = '';
+                                ocCard.style.border = '';
+                            }, 5000);
+                            alert(`🔍 OC #${itemId} encontrada!`);
+                        }
+                    }, 500);
+                } else {
+                    alert(`⚠️ OC #${itemId} encontrada na busca, mas pode não estar mais ativa.`);
+                }
+            }, 1500);
+        }
+    }
+    
+    // ================= FUNÇÕES CRUD =================
+    async function carregarOrdens() {
+        const statusDiv = document.getElementById("statusMsg");
+        statusDiv.className = "status-info loading";
+        statusDiv.innerHTML = "🔄 Carregando ordens...";
+        try {
+            const [ordensData, itensData] = await Promise.all([
+                supabaseClient.from("ordens_compras").select("*").order("data_prevista", { ascending: true }),
+                supabaseClient.from("itens_prazos").select("*").order("item_id", { ascending: true })
+            ]);
+            if (ordensData.error) throw ordensData.error;
+            if (itensData.error) throw itensData.error;
+            ordens = ordensData.data || [];
+            itensPrazos = itensData.data || [];
+            popularSelectItens();
+            
+            await verificarStatusAtrasados();
+            
+            atualizarDashboard();
+            gerarCalendario();
+            verificarAlarmes();
+            verificarBuscaPendente();
+            
+            statusDiv.className = "status-info success";
+            statusDiv.innerHTML = `✅ ${ordens.length} ordens carregadas!`;
+            setTimeout(() => { if (statusDiv.innerHTML.includes("carregadas")) statusDiv.innerHTML = "📦 Ordens de compra"; }, 2000);
+        } catch (error) {
+            console.error("Erro ao carregar:", error);
+            statusDiv.className = "status-info error";
+            statusDiv.innerHTML = `❌ Erro: ${error.message}`;
+        }
+    }
+    
+    async function adicionarOC(oc) {
+        try {
+            const { data, error } = await supabaseClient.from("ordens_compras").insert([oc]).select();
+            if (error) throw error;
+            if (data && data.length > 0) {
+                ordens.push(data[0]);
+                await verificarStatusAtrasados();
+                atualizarDashboard();
+                gerarCalendario();
+                showToast("✅ OC adicionada com sucesso!", "success");
+                return true;
+            }
+            return false;
+        } catch (error) { showToast(`❌ Erro: ${error.message}`, "error"); return false; }
+    }
+    
+    async function atualizarOC(id, dadosAtualizados) {
+        try {
+            const { error } = await supabaseClient.from("ordens_compras").update(dadosAtualizados).eq("id", id);
+            if (error) throw error;
+            const index = ordens.findIndex(o => o.id === id);
+            if (index !== -1) ordens[index] = { ...ordens[index], ...dadosAtualizados };
+            await verificarStatusAtrasados();
+            atualizarDashboard();
+            gerarCalendario();
+            showToast("✅ OC atualizada com sucesso!", "success");
+            return true;
+        } catch (error) { showToast(`❌ Erro: ${error.message}`, "error"); return false; }
+    }
+    
+    async function marcarComoEntregue(id) {
+        try {
+            await atualizarStatusOC(id, "Entregue");
+            showToast("✅ OC marcada como entregue!", "success");
+            fecharDetalhesModal();
+        } catch (error) { showToast("❌ Erro ao atualizar status", "error"); }
+    }
+    
+    async function excluirOC(id) {
+        if (!confirm("⚠️ Tem certeza que deseja excluir esta OC permanentemente?")) return;
+        try {
+            const { error } = await supabaseClient.from("ordens_compras").delete().eq("id", id);
+            if (error) throw error;
+            ordens = ordens.filter(o => o.id !== id);
+            atualizarDashboard();
+            gerarCalendario();
+            fecharDetalhesModal();
+            showToast("✅ OC excluída com sucesso!", "success");
+        } catch (error) { showToast("❌ Erro ao excluir OC", "error"); }
+    }
+    
+    // ================= MODAIS =================
+    function abrirModalNovaOC() {
+        editandoOCId = null;
+        document.getElementById("ocModalTitle").innerHTML = "➕ Nova Ordem de Compra";
+        document.getElementById("idCliente").value = "";
+        document.getElementById("descricao").value = "";
+        document.getElementById("itemSelect").value = "";
+        document.getElementById("itemManual").value = "";
+        document.getElementById("autoDataCheckbox").checked = true;
+        document.getElementById("dataChegada").value = new Date().toISOString().split('T')[0];
+        document.getElementById("horaChegada").value = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById("alarmeData").value = "";
+        document.getElementById("infoSugestao").style.display = "none";
+        document.getElementById("ocModal").style.display = "flex";
+    }
+    
+    function editarOC(id) {
+        const oc = ordens.find(o => o.id === id);
+        if (!oc) return;
+        editandoOCId = id;
+        document.getElementById("ocModalTitle").innerHTML = "✏️ Editar Ordem de Compra";
+        document.getElementById("idCliente").value = oc.id_cliente;
+        document.getElementById("descricao").value = oc.descricao || "";
+        document.getElementById("itemManual").value = oc.item_comprado;
+        document.getElementById("itemSelect").value = "";
+        document.getElementById("autoDataCheckbox").checked = false;
+        document.getElementById("dataChegada").value = oc.data_prevista;
+        document.getElementById("horaChegada").value = oc.horario_chegada || "14:00";
+        document.getElementById("alarmeData").value = oc.alarme_data ? oc.alarme_data.slice(0, 16) : "";
+        document.getElementById("infoSugestao").style.display = "none";
+        fecharDiaDetalhesModal();
+        document.getElementById("ocModal").style.display = "flex";
+    }
+    
+    async function salvarOC() {
+        const idCliente = document.getElementById("idCliente").value.trim();
+        const descricao = document.getElementById("descricao").value.trim();
+        const itemSelectId = document.getElementById("itemSelect").value;
+        const itemManual = document.getElementById("itemManual").value.trim();
+        const horaChegada = document.getElementById("horaChegada").value;
+        const dataPrevista = document.getElementById("dataChegada").value;
+        const alarmeData = document.getElementById("alarmeData").value || null;
+        
+        if (!idCliente) { alert("O ID do Cliente é obrigatório!"); return; }
+        if (!itemSelectId && !itemManual) { alert("Informe um item!"); return; }
+        if (!horaChegada) { alert("Informe a hora de chegada!"); return; }
+        if (!dataPrevista) { alert("Informe a data prevista!"); return; }
+        
+        let itemComprado = itemManual;
+        let itemIdOriginal = null;
+        if (itemSelectId) {
+            const selectedOption = document.getElementById("itemSelect").options[document.getElementById("itemSelect").selectedIndex];
+            itemComprado = `${itemSelectId} - ${selectedOption.dataset.descricao}`;
+            itemIdOriginal = itemSelectId;
+        }
+        
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+        const dataPrevistaObj = new Date(dataPrevista);
+        dataPrevistaObj.setHours(0, 0, 0, 0);
+        const statusInicial = dataPrevistaObj < hoje ? "Atrasado" : "Pendente";
+        
+        if (editandoOCId !== null) {
+            const dadosAtualizados = { 
+                id_cliente: idCliente, 
+                descricao: descricao || null, 
+                item_comprado: itemComprado, 
+                data_prevista: dataPrevista, 
+                horario_chegada: horaChegada, 
+                data_chegada: dataPrevista, 
+                item_id_original: itemIdOriginal,
+                alarme_data: alarmeData,
+                alarme_disparado: false,
+                status: statusInicial
+            };
+            await atualizarOC(editandoOCId, dadosAtualizados);
+            fecharModalOC();
+            editandoOCId = null;
+            return;
+        }
+        
+        let diasCalculados = null;
+        if (itemSelectId && document.getElementById("autoDataCheckbox").checked) {
+            const selectedOption = document.getElementById("itemSelect").options[document.getElementById("itemSelect").selectedIndex];
+            diasCalculados = parseInt(selectedOption.dataset.dias);
+        }
+        
+        const oc = { 
+            id_cliente: idCliente, 
+            descricao: descricao || null, 
+            item_comprado: itemComprado, 
+            data_criacao: new Date().toISOString().split('T')[0], 
+            data_prevista: dataPrevista, 
+            horario_chegada: horaChegada, 
+            data_chegada: dataPrevista, 
+            dias_calculados: diasCalculados, 
+            item_id_original: itemIdOriginal, 
+            status: statusInicial,
+            alerta_disparado: false,
+            alarme_data: alarmeData,
+            alarme_disparado: false
+        };
+        const success = await adicionarOC(oc);
+        if (success) fecharModalOC();
+    }
+    
+    function fecharModalOC() { document.getElementById("ocModal").style.display = "none"; editandoOCId = null; }
+    
+    function abrirModalNovoItem() {
+        document.getElementById("novoItemId").value = "";
+        document.getElementById("novoItemDescricao").value = "";
+        document.getElementById("novoItemDias").value = "";
+        document.getElementById("novoItemModal").style.display = "flex";
+    }
+    
+    async function salvarNovoItem() {
+        const itemId = document.getElementById("novoItemId").value.trim();
+        const descricao = document.getElementById("novoItemDescricao").value.trim();
+        const dias = document.getElementById("novoItemDias").value;
+        if (!itemId) { alert("O ID do Item é obrigatório!"); return; }
+        if (!descricao) { alert("A descrição do item é obrigatória!"); return; }
+        if (!dias || dias <= 0) { alert("Informe a quantidade de dias para chegar!"); return; }
+        const success = await adicionarNovoItem(itemId, descricao, dias);
+        if (success) {
+            fecharModalNovoItem();
+            const select = document.getElementById("itemSelect");
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === itemId) { select.selectedIndex = i; break; }
+            }
+            const event = new Event('change');
+            select.dispatchEvent(event);
+        }
+    }
+    
+    function fecharModalNovoItem() { document.getElementById("novoItemModal").style.display = "none"; }
+    
+    function abrirDetalhesOC(id) {
+        const oc = ordens.find(o => o.id === id);
+        if (!oc) return;
+        ocSelecionadaId = id;
+        const detalhesContent = document.getElementById("detalhesContent");
+        detalhesContent.innerHTML = `
+            <div class="detalhes-grid">
+                <div class="detalhes-label">📌 ID Cliente:</div><div class="detalhes-value"><strong>${escapeHtml(oc.id_cliente)}</strong></div>
+                <div class="detalhes-label">📝 Descrição:</div><div class="detalhes-value">${escapeHtml(oc.descricao || "Sem descrição")}</div>
+                <div class="detalhes-label">🛒 Item:</div><div class="detalhes-value">${escapeHtml(oc.item_comprado)}</div>
+                <div class="detalhes-label">📅 Data Criação:</div><div class="detalhes-value">${oc.data_criacao ? new Date(oc.data_criacao).toLocaleDateString('pt-BR') : "N/A"}</div>
+                <div class="detalhes-label">📅 Data Prevista:</div><div class="detalhes-value">${new Date(oc.data_prevista).toLocaleDateString('pt-BR')} ${oc.horario_chegada ? `às ${oc.horario_chegada}` : ''}</div>
+                <div class="detalhes-label">🔔 Data Alarme:</div><div class="detalhes-value">${oc.alarme_data ? new Date(oc.alarme_data).toLocaleString('pt-BR') : "Não configurado"}</div>
+                <div class="detalhes-label">🔔 Alarme Disparado:</div><div class="detalhes-value">${oc.alarme_disparado ? "✅ Sim" : "⏳ Não"}</div>
+                <div class="detalhes-label">📊 Status:</div><div class="detalhes-value"><span style="display:inline-block;padding:4px 12px;border-radius:20px;${oc.status === 'Entregue' ? 'background:#4CAF50;color:white' : (oc.status === 'Atrasado' ? 'background:#f44336;color:white' : 'background:#FF9800;color:white')}">${oc.status || "Pendente"}</span></div>
+            </div>
+        `;
+        document.getElementById("detalhesModal").style.display = "flex";
+        const marcarBtn = document.getElementById("marcarEntregueBtn");
+        const editarBtn = document.getElementById("editarOCBtn");
+        if (oc.status === "Entregue") marcarBtn.style.display = "none";
+        else { marcarBtn.style.display = "block"; marcarBtn.onclick = () => marcarComoEntregue(id); }
+        editarBtn.onclick = () => { fecharDetalhesModal(); editarOC(id); };
+        document.getElementById("excluirOCBtn").onclick = () => excluirOC(id);
+    }
+    
+    function fecharDetalhesModal() { document.getElementById("detalhesModal").style.display = "none"; ocSelecionadaId = null; }
+    
+    function mesAnterior() {
+        if (mesAtual === 0) { mesAtual = 11; anoAtual--; } else { mesAtual--; }
+        gerarCalendario();
+    }
+    
+    function proximoMes() {
+        if (mesAtual === 11) { mesAtual = 0; anoAtual++; } else { mesAtual++; }
+        gerarCalendario();
+    }
+    
+    function voltarHome() { window.location.href = "hub.html"; }
+    
+    function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m); }
+    
+    // ================= EVENTOS =================
+    document.getElementById("saveOCBtn").addEventListener("click", salvarOC);
+    document.getElementById("closeModalBtn").addEventListener("click", fecharModalOC);
+    document.getElementById("closeDetalhesBtn").addEventListener("click", fecharDetalhesModal);
+    document.getElementById("saveNovoItemBtn").addEventListener("click", salvarNovoItem);
+    document.getElementById("closeNovoItemBtn").addEventListener("click", fecharModalNovoItem);
+    document.getElementById("searchBtn").addEventListener("click", () => { document.getElementById("searchModal").style.display = "flex"; document.getElementById("searchInput").focus(); });
+    document.getElementById("closeSearchBtn").addEventListener("click", () => { document.getElementById("searchModal").style.display = "none"; });
+    document.getElementById("searchDoBtn").addEventListener("click", buscarGlobal);
+    document.getElementById("searchInput").addEventListener("keypress", (e) => { if (e.key === "Enter") buscarGlobal(); });
+    document.getElementById("btnVerificarAtrasados").addEventListener("click", verificarStatusAtrasados);
+    
+    window.onclick = (event) => {
+        if (event.target === document.getElementById("ocModal")) fecharModalOC();
+        if (event.target === document.getElementById("detalhesModal")) fecharDetalhesModal();
+        if (event.target === document.getElementById("alarmModal")) pararAlarme();
+        if (event.target === document.getElementById("novoItemModal")) fecharModalNovoItem();
+        if (event.target === document.getElementById("searchModal")) document.getElementById("searchModal").style.display = "none";
+        if (event.target === document.getElementById("diaDetalhesModal")) fecharDiaDetalhesModal();
+        if (event.target === document.getElementById("listagemModal")) fecharListagemModal();
+    };
+    
+    window.abrirDetalhesDia = abrirDetalhesDia;
+    window.abrirDetalhesOC = abrirDetalhesOC;
+    window.editarOC = editarOC;
+    window.voltarHome = voltarHome;
+    window.carregarOrdens = carregarOrdens;
+    window.abrirModalNovaOC = abrirModalNovaOC;
+    window.mesAnterior = mesAnterior;
+    window.proximoMes = proximoMes;
+    window.pararAlarme = pararAlarme;
+    window.abrirModalNovoItem = abrirModalNovoItem;
+    window.toggleDropdown = toggleDropdown;
+    window.fecharDiaDetalhesModal = fecharDiaDetalhesModal;
+    window.abrirListagemPorStatus = abrirListagemPorStatus;
+    window.fecharListagemModal = fecharListagemModal;
+    window.verificarStatusAtrasados = verificarStatusAtrasados;
+    
+    setupItemSelectEvent();
+    carregarItens();
+    carregarOrdens();
+    
+    setInterval(() => {
+        verificarStatusAtrasados();
+    }, 30 * 60 * 1000);
+    
+    if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Controle de Fechaduras - MINHA EMPRESA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #F5F7FA 0%, #E8EEF5 100%);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* HEADER PROFISSIONAL */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            color: #0F3B5C;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 i {
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            padding: 10px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 59, 92, 0.3);
+            filter: brightness(1.05);
+        }
+
+        /* DASHBOARD CARDS */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .dash-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 5px solid #0F3B5C;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .dash-card h3 {
+            font-size: 0.8rem;
+            color: #6B7280;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dash-card .number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0F3B5C;
+        }
+
+        .dash-card.active {
+            background: #E8F0FE;
+            border-left-color: #E67E22;
+        }
+
+        /* FILTROS */
+        .filters-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #E5E7EB;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group input, .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            background: white;
+            min-width: 150px;
+        }
+
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: #0F3B5C;
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1);
+        }
+
+        .btn-filter {
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-clear {
+            background: #F3F4F6;
+            border: 1px solid #E5E7EB;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* TABELA */
+        .table-wrapper {
+            background: white;
+            border-radius: 20px;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #E5E7EB;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #F9FAFB;
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #374151;
+            border-bottom: 1px solid #E5E7EB;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #F3F4F6;
+            font-size: 0.8rem;
+        }
+
+        tr:hover {
+            background: #F9FAFB;
+        }
+
+        /* BADGES */
+        .dias-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .dias-normal {
+            background: #D5F5E3;
+            color: #27AE60;
+        }
+
+        .dias-atencao {
+            background: #FEF9E7;
+            color: #F39C12;
+        }
+
+        .dias-urgente {
+            background: #FDEDEC;
+            color: #E74C3C;
+        }
+
+        .dias-devolvido {
+            background: #ECFDF5;
+            color: #047857;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .status-cgp {
+            background: #F3F4F6;
+            color: #4B5563;
+        }
+
+        .status-marcenaria {
+            background: #FFF7ED;
+            color: #C2410C;
+        }
+
+        .status-devolvido {
+            background: #ECFDF5;
+            color: #047857;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit, .btn-delete, .btn-detail {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit { color: #0F3B5C; }
+        .btn-edit:hover { background: #E8F0FE; }
+        .btn-delete { color: #E74C3C; }
+        .btn-delete:hover { background: #FDEDEC; }
+        .btn-detail { color: #3498DB; }
+        .btn-detail:hover { background: #EBF5FB; }
+
+        /* MODAIS PROFISSIONAIS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow: hidden;
+            animation: modalSlideIn 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: white;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: #F9FAFB;
+            border-top: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-modal-primary {
+            background: linear-gradient(135deg, #0F3B5C, #1B4F72);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(15, 59, 92, 0.3);
+        }
+
+        .btn-modal-secondary {
+            background: white;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-secondary:hover {
+            background: #F9FAFB;
+            border-color: #D1D5DB;
+        }
+
+        .modal-content input, .modal-content select, .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .modal-content input:focus, .modal-content select:focus, .modal-content textarea:focus {
+            outline: none;
+            border-color: #0F3B5C;
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.1);
+        }
+
+        .modal-content textarea { resize: vertical; min-height: 80px; }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: minmax(140px, auto) 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .details-label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .details-value {
+            color: #6B7280;
+            word-break: normal;
+            white-space: normal;
+            line-height: 1.5;
+        }
+
+        .consultores-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .consultor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .consultor-item:hover {
+            background: #F9FAFB;
+        }
+
+        .btn-remove-consultor {
+            background: #FDEDEC;
+            color: #E74C3C;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1F2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            animation: fadeInOut 3s ease forwards;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); visibility: hidden; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #6B7280;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 16px; }
+            .dashboard-cards { grid-template-columns: 1fr; }
+            .filters-bar { flex-direction: column; }
+            .filter-group input, .filter-group select { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-lock"></i> Controle de Fechaduras</h1>
+        <button class="btn-add" id="btnAddFechadura"><i class="fas fa-plus"></i> Nova Fechadura</button>
+    </div>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="dashboard-cards">
+        <div class="dash-card" data-filter="all">
+            <h3><i class="fas fa-chart-simple"></i> TOTAL</h3>
+            <div class="number" id="totalCount">0</div>
+        </div>
+        <div class="dash-card" data-filter="cgp">
+            <h3><i class="fas fa-box"></i> CGP</h3>
+            <div class="number" id="cgpCount">0</div>
+        </div>
+        <div class="dash-card" data-filter="marcenaria">
+            <h3><i class="fas fa-cogs"></i> MARCENARIA</h3>
+            <div class="number" id="marcenariaCount">0</div>
+        </div>
+        <div class="dash-card" data-filter="devolvido">
+            <h3><i class="fas fa-check-circle"></i> DEVOLVIDO</h3>
+            <div class="number" id="devolvidoCount">0</div>
+        </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filters-bar">
+        <div class="filter-group">
+            <label><i class="fas fa-search"></i> CLIENTE</label>
+            <input type="text" id="filterCliente" placeholder="Buscar por cliente...">
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-user"></i> CONSULTOR</label>
+            <select id="filterConsultor">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-calendar"></i> DATA RECEBIMENTO</label>
+            <input type="date" id="filterDataInicio">
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-calendar"></i> ATÉ</label>
+            <input type="date" id="filterDataFim">
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-tag"></i> STATUS</label>
+            <select id="filterStatus">
+                <option value="">Todos</option>
+                <option value="CGP">📦 CGP</option>
+                <option value="MARCENARIA">🔧 MARCENARIA</option>
+                <option value="DEVOLVIDO">✅ DEVOLVIDO</option>
+            </select>
+        </div>
+        <button class="btn-filter" id="applyFilters"><i class="fas fa-filter"></i> Aplicar</button>
+        <button class="btn-clear" id="clearFilters"><i class="fas fa-undo-alt"></i> Limpar</button>
+    </div>
+
+    <!-- TABELA -->
+    <div class="table-wrapper">
+        <table id="fechadurasTable">
+            <thead>
+                <tr>
+                    <th>DATA</th>
+                    <th>Nº PEDIDO</th>
+                    <th>CLIENTE</th>
+                    <th>CONSULTOR</th>
+                    <th>DESCRIÇÃO</th>
+                    <th>RESPONSÁVEL</th>
+                    <th>STATUS</th>
+                    <th>DIAS ESTOQUE</th>
+                    <th>AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="9" class="empty-state">📭 Nenhuma fechadura cadastrada</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL FORMULÁRIO -->
+<div id="formModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"><i class="fas fa-plus"></i> Nova Fechadura</h3>
+            <button class="modal-close" id="closeModalBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editId">
+            <input type="date" id="dataRecebimento" required>
+            <input type="text" id="numPedido" placeholder="Nº do Pedido *" required>
+            <input type="text" id="nomeCliente" placeholder="Nome do Cliente *" required>
+            
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 16px;">
+                <select id="consultor" style="flex: 1;" required>
+                    <option value="">Selecione o Consultor</option>
+                </select>
+                <button type="button" id="btnAddConsultor" style="background: linear-gradient(135deg, #27AE60, #1E8449); color: white; border: none; width: 40px; height: 40px; border-radius: 10px; cursor: pointer;"><i class="fas fa-plus"></i></button>
+                <button type="button" id="btnManageConsultores" style="background: #6B7280; color: white; border: none; width: 40px; height: 40px; border-radius: 10px; cursor: pointer;"><i class="fas fa-cog"></i></button>
+            </div>
+            
+            <textarea id="descricao" rows="3" placeholder="Descrição (opcional)"></textarea>
+            
+            <input type="text" id="responsavel" placeholder="Responsável *" readonly style="background: #F3F4F6; cursor: not-allowed;">
+            
+            <select id="status" required>
+                <option value="">Selecione o Status</option>
+                <option value="CGP">📦 CGP</option>
+                <option value="MARCENARIA">🔧 MARCENARIA</option>
+                <option value="DEVOLVIDO">✅ DEVOLVIDO</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-secondary" id="cancelModalBtn">Cancelar</button>
+            <button class="btn-modal-primary" id="saveModalBtn">Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETALHES -->
+<div id="detailsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Detalhes da Fechadura</h3>
+            <button class="modal-close" id="closeDetailsBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="detailsContent" class="details-grid"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-secondary" id="closeDetailsModalBtn">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONSULTORES -->
+<div id="consultoresModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-users"></i> Gerenciar Consultores</h3>
+            <button class="modal-close" id="closeConsultoresBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="consultoresList" class="consultores-list"></div>
+            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                <input type="text" id="novoConsultorNome" placeholder="Nome do novo consultor" style="flex: 1;">
+                <button id="btnAddNovoConsultor" class="btn-modal-primary" style="padding: 12px 20px;">Adicionar</button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-secondary" id="closeConsultoresModalBtn">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+     
+	
+
+
+    // ================= 🔇 SILENCIAR TODOS OS CONSOLE.LOG =================
+    // 🔥 Descomente a linha abaixo para desativar TODOS os console.log
+    // console.log = function() {};
+
+    // 🔥 OU use esta versão que mantém apenas erros (RECOMENDADO)
+    const SILENCIAR_LOG = true; // Mude para false se precisar debug
+
+    if (SILENCIAR_LOG) {
+        console.log = function() {};
+        console.info = function() {};
+        // console.warn = function() {}; // Descomente se quiser silenciar avisos
+        // console.error = function() {}; // NÃO DESCOMENTE - mantenha erros visíveis
+    }
+
+    console.log('🔇 Logs silenciados. Mude SILENCIAR_LOG para false para reativar.');
+     
+	 
+	 
+	// ============================================================
+    // 🔐 VERIFICAÇÃO DE LOGIN E PERMISSÕES - PRIMEIRO!
+    // ============================================================
+    
+    (function verificarAcesso() {
+        // 1. VERIFICAR SE ESTÁ LOGADO
+        const logado = sessionStorage.getItem('USUARIO_LOGADO');
+        const usuario = sessionStorage.getItem('USUARIO_ATUAL');
+        const role = sessionStorage.getItem('USUARIO_ROLE') || 'user';
+
+        if (!logado || logado !== 'true' || !usuario) {
+            console.warn('🔒 Usuário não autenticado, redirecionando para login...');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        console.log('✅ Usuário autenticado:', usuario);
+
+        // 2. DEFINIR O MÓDULO ATUAL (baseado no nome do arquivo)
+        const paginaAtual = window.location.pathname.split('/').pop() || '';
+        let moduloAtual = '';
+
+        // Mapear páginas para módulos
+        const mapaModulos = {
+            'tarefas.html': 'tarefas',
+            'controle_pendencias.html': 'controle_pendencias',
+            'controle_terceiros.html': 'controle_terceiros',
+            'controle_compras.html': 'controle_compras',
+            'controle_fechaduras.html': 'controle_fechaduras',
+            'producao.html': 'producao',
+            'etiqueta.html': 'etiquetas',
+            'admin.html': 'admin',
+            'farol_cgp.html': 'farol_cgp',
+            'produtividade.html': 'produtividade'
+        };
+
+        moduloAtual = mapaModulos[paginaAtual] || '';
+
+        // 3. ADMIN TEM ACESSO A TUDO (SUPER ADMIN)
+        if (usuario === 'ADMIN') {
+            console.log('👑 ADMIN - Super Admin, acesso liberado!');
+            return;
+        }
+
+        // 4. VERIFICAR PERMISSÃO DO USUÁRIO
+        async function verificarPermissao() {
+            try {
+                const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+                const SUPABASE_ANON_KEY = 'SUA_CHAVE_SUPABASE';
+                const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                // Buscar ID do usuário
+                const { data: userData, error: userError } = await supabaseClient
+                    .from('usuarios_sistema')
+                    .select('id')
+                    .ilike('nome', usuario)
+                    .limit(1);
+
+                if (userError || !userData || userData.length === 0) {
+                    console.warn('⚠️ Usuário não encontrado no sistema, acesso negado!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                const userId = userData[0].id;
+
+                // Buscar permissões do usuário
+                const { data: permissoes, error: permError } = await supabaseClient
+                    .from('permissoes_usuarios')
+                    .select('modulo, ativo')
+                    .eq('usuario_id', userId);
+
+                if (permError) {
+                    console.error('❌ Erro ao buscar permissões:', permError);
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                // Criar mapa de permissões
+                const permissoesMap = {};
+                permissoes.forEach(p => {
+                    permissoesMap[p.modulo] = p.ativo !== false;
+                });
+
+                // Se não tem módulo específico (ex: dashboard), libera
+                if (!moduloAtual) {
+                    console.log('📋 Página sem módulo específico, acesso liberado.');
+                    return;
+                }
+
+                // VERIFICAR PERMISSÃO
+                const temAcesso = permissoesMap[moduloAtual] !== false;
+
+                if (!temAcesso) {
+                    console.warn(`🚫 Acesso negado ao módulo "${moduloAtual}" para ${usuario}`);
+                    alert('🔒 Você não tem permissão para acessar esta página!');
+                    window.location.href = 'hub.html';
+                    return;
+                }
+
+                console.log(`✅ Acesso liberado ao módulo "${moduloAtual}" para ${usuario}`);
+
+            } catch (err) {
+                console.error('❌ Erro ao verificar permissão:', err);
+                window.location.href = 'hub.html';
+            }
+        }
+
+        // Executar verificação
+        verificarPermissao();
+    })();
+
+    // ============================================================
+    // CONTINUAÇÃO DO SEU CÓDIGO ORIGINAL
+    // ============================================================
+   
+    (function() {
+        // ================= CONFIGURAÇÃO SUPABASE =================
+        const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+        const SUPABASE_ANON_KEY = "SUA_CHAVE_SUPABASE";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // ================= VARIÁVEIS GLOBAIS =================
+        let fechaduras = [];
+        let consultores = [];
+        let currentFilter = "all";
+        let editMode = false;
+        let currentUser = "ADMIN";
+        
+        // ================= FUNÇÃO PEGAR USUÁRIO (ATUALIZADA) =================
+        function getCurrentUserFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const user = urlParams.get('usuario');
+            
+            if (user) {
+                console.log(`👤 Usuário recebido via URL: ${user}`);
+                return user.toUpperCase();
+            }
+            
+            const sessionStorageUser = sessionStorage.getItem("usuario_atual");
+            if (sessionStorageUser && sessionStorageUser !== "TODOS") {
+                console.log(`👤 Usuário carregado do sessionStorage: ${sessionStorageUser}`);
+                return sessionStorageUser;
+            }
+            
+            console.log(`👤 Usuário padrão: ADMIN`);
+            return "ADMIN";
+        }
+        
+        // ================= ESCUTAR MENSAGENS DO HUB =================
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'setUser') {
+                const usuario = event.data.user;
+                if (usuario && usuario !== 'TODOS') {
+                    currentUser = usuario;
+                    console.log(`📨 Hub atualizou usuário via postMessage: ${currentUser}`);
+                    
+                    const responsavelInput = document.getElementById("responsavel");
+                    if (responsavelInput) {
+                        responsavelInput.value = currentUser;
+                    }
+                    
+                    // Opcional: recarregar as fechaduras se quiser manter os dados
+                    // carregarFechaduras();
+                }
+            }
+        });
+        
+        // ================= FUNÇÕES AUXILIARES =================
+        function mostrarToast(mensagem, tipo = "info") {
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${mensagem}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function formatarData(dataStr) {
+            if (!dataStr) return "";
+            try {
+                const partes = dataStr.split('-');
+                if (partes.length === 3) {
+                    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+                }
+                return dataStr;
+            } catch(e) { return dataStr; }
+        }
+        
+        function calcularDiasEstoque(dataRecebimento) {
+            if (!dataRecebimento) return null;
+            try {
+                const partes = dataRecebimento.split('-');
+                const dataRecebida = new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2]));
+                const hoje = new Date();
+                hoje.setHours(0, 0, 0, 0);
+                const diffTime = hoje - dataRecebida;
+                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays;
+            } catch(e) {
+                return null;
+            }
+        }
+        
+        function getDiasBadge(dias, status) {
+            const statusUpper = (status || "").toUpperCase();
+            if (statusUpper === "DEVOLVIDO") {
+                return '<span class="dias-badge dias-devolvido"><i class="fas fa-check-circle"></i> Devolvido</span>';
+            }
+            
+            if (dias === null) return '<span class="dias-badge">-</span>';
+            if (dias < 15) return `<span class="dias-badge dias-normal">🟢 ${dias} dias</span>`;
+            if (dias < 30) return `<span class="dias-badge dias-atencao">🟠 ${dias} dias</span>`;
+            return `<span class="dias-badge dias-urgente">🔴 ${dias} dias</span>`;
+        }
+        
+        function getStatusBadge(status) {
+            const statusUpper = (status || "").toUpperCase();
+            if (statusUpper === "CGP") {
+                return '<span class="status-badge status-cgp"><i class="fas fa-box"></i> CGP</span>';
+            } else if (statusUpper === "MARCENARIA") {
+                return '<span class="status-badge status-marcenaria"><i class="fas fa-cogs"></i> MARCENARIA</span>';
+            } else if (statusUpper === "DEVOLVIDO") {
+                return '<span class="status-badge status-devolvido"><i class="fas fa-check-circle"></i> DEVOLVIDO</span>';
+            }
+            return '<span class="status-badge">❓ ' + status + '</span>';
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // ================= ORDENAÇÃO PERSONALIZADA =================
+        function ordenarFechaduras(lista) {
+            return [...lista].sort((a, b) => {
+                const statusA = (a.status || "").toUpperCase();
+                const statusB = (b.status || "").toUpperCase();
+                const isADevolvido = statusA === "DEVOLVIDO";
+                const isBDevolvido = statusB === "DEVOLVIDO";
+                
+                if (isADevolvido && !isBDevolvido) return 1;
+                if (!isADevolvido && isBDevolvido) return -1;
+                
+                const dataA = a.data_recebimento || "";
+                const dataB = b.data_recebimento || "";
+                return dataB.localeCompare(dataA);
+            });
+        }
+        
+        // ================= CRUD CONSULTORES =================
+        async function carregarConsultores() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from("consultores")
+                    .select("*")
+                    .order("nome", { ascending: true });
+                
+                if (error) throw error;
+                consultores = data || [];
+                atualizarSelectConsultores();
+                return consultores;
+            } catch (error) {
+                console.error("Erro ao carregar consultores:", error);
+                return [];
+            }
+        }
+        
+        function atualizarSelectConsultores() {
+            const select = document.getElementById("consultor");
+            if (select) {
+                select.innerHTML = '<option value="">Selecione o Consultor</option>';
+                consultores.forEach(c => {
+                    const option = document.createElement("option");
+                    option.value = c.nome;
+                    option.textContent = c.nome;
+                    select.appendChild(option);
+                });
+            }
+            
+            const filterSelect = document.getElementById("filterConsultor");
+            if (filterSelect) {
+                const valorAtual = filterSelect.value;
+                filterSelect.innerHTML = '<option value="">Todos</option>';
+                consultores.forEach(c => {
+                    const option = document.createElement("option");
+                    option.value = c.nome;
+                    option.textContent = c.nome;
+                    filterSelect.appendChild(option);
+                });
+                if (valorAtual) filterSelect.value = valorAtual;
+            }
+        }
+        
+        async function adicionarConsultor(nome) {
+            if (!nome || nome.trim() === "") {
+                mostrarToast("Digite um nome válido!", "error");
+                return false;
+            }
+            
+            const nomeTrim = nome.trim().toUpperCase();
+            
+            if (consultores.some(c => c.nome === nomeTrim)) {
+                mostrarToast(`Consultor "${nomeTrim}" já existe!`, "error");
+                return false;
+            }
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from("consultores")
+                    .insert([{ nome: nomeTrim, ativo: true }])
+                    .select();
+                
+                if (error) throw error;
+                
+                await carregarConsultores();
+                mostrarToast(`✅ Consultor "${nomeTrim}" adicionado!`, "success");
+                return true;
+            } catch (error) {
+                console.error("Erro ao adicionar consultor:", error);
+                mostrarToast(`❌ Erro: ${error.message}`, "error");
+                return false;
+            }
+        }
+        
+        async function removerConsultor(id, nome) {
+            if (!confirm(`⚠️ Remover consultor "${nome}"?\n\nIsso não afetará fechaduras existentes, apenas removerá da lista de opções.`)) {
+                return false;
+            }
+            
+            try {
+                const { error } = await supabaseClient
+                    .from("consultores")
+                    .delete()
+                    .eq("id", id);
+                
+                if (error) throw error;
+                
+                await carregarConsultores();
+                mostrarToast(`✅ Consultor "${nome}" removido!`, "success");
+                return true;
+            } catch (error) {
+                console.error("Erro ao remover consultor:", error);
+                mostrarToast(`❌ Erro: ${error.message}`, "error");
+                return false;
+            }
+        }
+        
+        function abrirGerenciarConsultores() {
+            const modal = document.getElementById("consultoresModal");
+            const listDiv = document.getElementById("consultoresList");
+            
+            if (consultores.length === 0) {
+                listDiv.innerHTML = '<div style="text-align:center;padding:20px;">📭 Nenhum consultor cadastrado</div>';
+            } else {
+                listDiv.innerHTML = consultores.map(c => `
+                    <div class="consultor-item">
+                        <span><i class="fas fa-user"></i> ${escapeHtml(c.nome)}</span>
+                        <button class="btn-remove-consultor" onclick="window.removerConsultor(${c.id}, '${escapeHtml(c.nome)}')">
+                            <i class="fas fa-trash"></i> Remover
+                        </button>
+                    </div>
+                `).join('');
+            }
+            
+            modal.style.display = "flex";
+        }
+        
+        // ================= CRUD FECHADURAS =================
+        async function carregarFechaduras() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from("fechaduras")
+                    .select("*");
+                
+                if (error) throw error;
+                fechaduras = ordenarFechaduras(data || []);
+                atualizarDashboard();
+                aplicarFiltros();
+                console.log(`✅ ${fechaduras.length} fechaduras carregadas (devolvidos no final da lista)`);
+            } catch (error) {
+                console.error("Erro ao carregar fechaduras:", error);
+                mostrarToast("Erro ao carregar dados", "error");
+            }
+        }
+        
+        function atualizarDashboard() {
+            const total = fechaduras.length;
+            const cgp = fechaduras.filter(f => (f.status || "").toUpperCase() === "CGP").length;
+            const marcenaria = fechaduras.filter(f => (f.status || "").toUpperCase() === "MARCENARIA").length;
+            const devolvido = fechaduras.filter(f => (f.status || "").toUpperCase() === "DEVOLVIDO").length;
+            
+            document.getElementById("totalCount").innerText = total;
+            document.getElementById("cgpCount").innerText = cgp;
+            document.getElementById("marcenariaCount").innerText = marcenaria;
+            document.getElementById("devolvidoCount").innerText = devolvido;
+        }
+        
+        function aplicarFiltros() {
+            const clienteFiltro = document.getElementById("filterCliente")?.value.toLowerCase() || "";
+            const consultorFiltro = document.getElementById("filterConsultor")?.value || "";
+            const dataInicio = document.getElementById("filterDataInicio")?.value || "";
+            const dataFim = document.getElementById("filterDataFim")?.value || "";
+            const statusFiltro = document.getElementById("filterStatus")?.value || "";
+            
+            let filtered = [...fechaduras];
+            
+            if (currentFilter !== "all") {
+                if (currentFilter === "cgp") {
+                    filtered = filtered.filter(f => (f.status || "").toUpperCase() === "CGP");
+                } else if (currentFilter === "marcenaria") {
+                    filtered = filtered.filter(f => (f.status || "").toUpperCase() === "MARCENARIA");
+                } else if (currentFilter === "devolvido") {
+                    filtered = filtered.filter(f => (f.status || "").toUpperCase() === "DEVOLVIDO");
+                }
+            }
+            
+            if (clienteFiltro) {
+                filtered = filtered.filter(f => (f.nome_cliente || "").toLowerCase().includes(clienteFiltro));
+            }
+            
+            if (consultorFiltro) {
+                filtered = filtered.filter(f => f.consultor === consultorFiltro);
+            }
+            
+            if (statusFiltro) {
+                filtered = filtered.filter(f => (f.status || "").toUpperCase() === statusFiltro.toUpperCase());
+            }
+            
+            if (dataInicio) {
+                filtered = filtered.filter(f => f.data_recebimento >= dataInicio);
+            }
+            
+            if (dataFim) {
+                filtered = filtered.filter(f => f.data_recebimento <= dataFim);
+            }
+            
+            renderTabela(ordenarFechaduras(filtered));
+        }
+        
+        function renderTabela(dados) {
+            const tbody = document.getElementById("tableBody");
+            
+            if (dados.length === 0) {
+                tbody.innerHTML = '<td><td colspan="9" class="empty-state">📭 Nenhuma fechadura encontrada<\/tr>';
+                return;
+            }
+            
+            tbody.innerHTML = dados.map(f => {
+                const dias = calcularDiasEstoque(f.data_recebimento);
+                const diasBadge = getDiasBadge(dias, f.status);
+                const statusBadge = getStatusBadge(f.status);
+                
+                return `
+                    <tr>
+                        <td>${formatarData(f.data_recebimento)}</td>
+                        <td><strong>${escapeHtml(f.num_pedido)}</strong></td>
+                        <td>${escapeHtml(f.nome_cliente)}</td>
+                        <td>${escapeHtml(f.consultor || "-")}</td>
+                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(f.descricao || '')}">${escapeHtml((f.descricao || "").substring(0, 50))}${(f.descricao || "").length > 50 ? '...' : ''}</td>
+                        <td>${escapeHtml(f.responsavel || "-")}</td>
+                        <td>${statusBadge}</td>
+                        <td>${diasBadge}</td>
+                        <td class="action-btns">
+                            <button class="btn-detail" onclick="window.abrirDetalhes(${f.id})" title="Detalhes"><i class="fas fa-eye"></i></button>
+                            <button class="btn-edit" onclick="window.abrirModalEditar(${f.id})" title="Editar"><i class="fas fa-edit"></i></button>
+                            <button class="btn-delete" onclick="window.excluirFechadura(${f.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        async function salvarFechadura(dados) {
+            try {
+                if (editMode && dados.id) {
+                    const { error } = await supabaseClient
+                        .from("fechaduras")
+                        .update({
+                            data_recebimento: dados.data_recebimento,
+                            num_pedido: dados.num_pedido,
+                            nome_cliente: dados.nome_cliente,
+                            consultor: dados.consultor,
+                            descricao: dados.descricao,
+                            responsavel: dados.responsavel,
+                            status: dados.status
+                        })
+                        .eq("id", dados.id);
+                    
+                    if (error) throw error;
+                    mostrarToast("✅ Fechadura atualizada!", "success");
+                } else {
+                    const { error } = await supabaseClient
+                        .from("fechaduras")
+                        .insert([{
+                            data_recebimento: dados.data_recebimento,
+                            num_pedido: dados.num_pedido,
+                            nome_cliente: dados.nome_cliente,
+                            consultor: dados.consultor,
+                            descricao: dados.descricao || "",
+                            responsavel: dados.responsavel,
+                            status: dados.status
+                        }]);
+                    
+                    if (error) throw error;
+                    mostrarToast("✅ Fechadura adicionada!", "success");
+                }
+                
+                fecharModalForm();
+                await carregarFechaduras();
+            } catch (error) {
+                console.error("Erro ao salvar:", error);
+                mostrarToast(`❌ Erro: ${error.message}`, "error");
+            }
+        }
+        
+        async function excluirFechadura(id) {
+            if (!confirm("⚠️ Tem certeza que deseja excluir esta fechadura permanentemente?")) return;
+            
+            try {
+                const { error } = await supabaseClient
+                    .from("fechaduras")
+                    .delete()
+                    .eq("id", id);
+                
+                if (error) throw error;
+                mostrarToast("✅ Fechadura excluída!", "success");
+                await carregarFechaduras();
+            } catch (error) {
+                console.error("Erro ao excluir:", error);
+                mostrarToast(`❌ Erro: ${error.message}`, "error");
+            }
+        }
+        
+        // ================= MODAIS =================
+        function abrirModalNova() {
+            editMode = false;
+            document.getElementById("modalTitle").innerHTML = '<i class="fas fa-plus"></i> Nova Fechadura';
+            document.getElementById("editId").value = "";
+            document.getElementById("dataRecebimento").value = new Date().toISOString().split('T')[0];
+            document.getElementById("numPedido").value = "";
+            document.getElementById("nomeCliente").value = "";
+            document.getElementById("consultor").value = "";
+            document.getElementById("descricao").value = "";
+            document.getElementById("responsavel").value = currentUser;
+            document.getElementById("status").value = "";
+            document.getElementById("formModal").style.display = "flex";
+        }
+        
+        function abrirModalEditar(id) {
+            const fechadura = fechaduras.find(f => f.id === id);
+            if (!fechadura) return;
+            
+            editMode = true;
+            document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> Editar Fechadura';
+            document.getElementById("editId").value = fechadura.id;
+            document.getElementById("dataRecebimento").value = fechadura.data_recebimento;
+            document.getElementById("numPedido").value = fechadura.num_pedido;
+            document.getElementById("nomeCliente").value = fechadura.nome_cliente;
+            document.getElementById("consultor").value = fechadura.consultor || "";
+            document.getElementById("descricao").value = fechadura.descricao || "";
+            document.getElementById("responsavel").value = fechadura.responsavel || currentUser;
+            document.getElementById("status").value = fechadura.status || "";
+            document.getElementById("formModal").style.display = "flex";
+        }
+        
+        function fecharModalForm() {
+            document.getElementById("formModal").style.display = "none";
+            editMode = false;
+        }
+        
+        function abrirDetalhes(id) {
+            const f = fechaduras.find(f => f.id === id);
+            if (!f) return;
+            
+            const dias = calcularDiasEstoque(f.data_recebimento);
+            let diasTexto = "";
+            const statusUpper = (f.status || "").toUpperCase();
+            
+            if (statusUpper === "DEVOLVIDO") {
+                diasTexto = "📤 Devolvido - não contabiliza estoque";
+            } else if (dias !== null) {
+                if (dias < 15) diasTexto = `🟢 ${dias} dias (Normal)`;
+                else if (dias < 30) diasTexto = `🟠 ${dias} dias (Atenção)`;
+                else diasTexto = `🔴 ${dias} dias (Urgente)`;
+            } else {
+                diasTexto = "-";
+            }
+            
+            let statusTexto = "";
+            if (statusUpper === "CGP") statusTexto = "📦 CGP";
+            else if (statusUpper === "MARCENARIA") statusTexto = "🔧 MARCENARIA";
+            else if (statusUpper === "DEVOLVIDO") statusTexto = "✅ DEVOLVIDO";
+            else statusTexto = f.status;
+            
+            const content = `
+                <div class="details-label">📅 Data Recebimento:</div><div class="details-value">${formatarData(f.data_recebimento)}</div>
+                <div class="details-label">🔢 Nº Pedido:</div><div class="details-value"><strong>${escapeHtml(f.num_pedido)}</strong></div>
+                <div class="details-label">👤 Cliente:</div><div class="details-value">${escapeHtml(f.nome_cliente)}</div>
+                <div class="details-label">👔 Consultor:</div><div class="details-value">${escapeHtml(f.consultor || "-")}</div>
+                <div class="details-label">📝 Descrição:</div><div class="details-value">${escapeHtml(f.descricao || "-")}</div>
+                <div class="details-label">👤 Responsável:</div><div class="details-value">${escapeHtml(f.responsavel || "-")}</div>
+                <div class="details-label">📌 Status:</div><div class="details-value">${statusTexto}</div>
+                <div class="details-label">⏱️ Dias em Estoque:</div><div class="details-value">${diasTexto}</div>
+            `;
+            
+            document.getElementById("detailsContent").innerHTML = content;
+            document.getElementById("detailsModal").style.display = "flex";
+        }
+        
+        // ================= EVENTOS =================
+        document.getElementById("btnAddFechadura").addEventListener("click", abrirModalNova);
+        document.getElementById("saveModalBtn").addEventListener("click", () => {
+            const id = document.getElementById("editId").value;
+            const dataRecebimento = document.getElementById("dataRecebimento").value;
+            const numPedido = document.getElementById("numPedido").value.trim();
+            const nomeCliente = document.getElementById("nomeCliente").value.trim();
+            const consultor = document.getElementById("consultor").value;
+            const descricao = document.getElementById("descricao").value;
+            const responsavel = document.getElementById("responsavel").value.trim();
+            const status = document.getElementById("status").value;
+            
+            if (!dataRecebimento || !numPedido || !nomeCliente || !responsavel || !status) {
+                mostrarToast("Preencha todos os campos obrigatórios!", "error");
+                return;
+            }
+            
+            salvarFechadura({
+                id: id || null,
+                data_recebimento: dataRecebimento,
+                num_pedido: numPedido,
+                nome_cliente: nomeCliente,
+                consultor: consultor,
+                descricao: descricao,
+                responsavel: responsavel,
+                status: status
+            });
+        });
+        
+        document.getElementById("cancelModalBtn").addEventListener("click", fecharModalForm);
+        document.getElementById("closeModalBtn").addEventListener("click", fecharModalForm);
+        document.getElementById("closeDetailsBtn").addEventListener("click", () => {
+            document.getElementById("detailsModal").style.display = "none";
+        });
+        document.getElementById("closeDetailsModalBtn").addEventListener("click", () => {
+            document.getElementById("detailsModal").style.display = "none";
+        });
+        
+        document.getElementById("applyFilters").addEventListener("click", () => {
+            currentFilter = "all";
+            document.querySelectorAll(".dash-card").forEach(c => c.classList.remove("active"));
+            aplicarFiltros();
+        });
+        
+        document.getElementById("clearFilters").addEventListener("click", () => {
+            document.getElementById("filterCliente").value = "";
+            document.getElementById("filterConsultor").value = "";
+            document.getElementById("filterDataInicio").value = "";
+            document.getElementById("filterDataFim").value = "";
+            document.getElementById("filterStatus").value = "";
+            currentFilter = "all";
+            document.querySelectorAll(".dash-card").forEach(c => c.classList.remove("active"));
+            aplicarFiltros();
+        });
+        
+        document.querySelectorAll(".dash-card").forEach(card => {
+            card.addEventListener("click", () => {
+                const filter = card.getAttribute("data-filter");
+                currentFilter = filter;
+                document.querySelectorAll(".dash-card").forEach(c => c.classList.remove("active"));
+                card.classList.add("active");
+                aplicarFiltros();
+            });
+        });
+        
+        document.getElementById("btnAddConsultor").addEventListener("click", async () => {
+            const nome = prompt("Digite o nome do novo consultor:");
+            if (nome) {
+                await adicionarConsultor(nome);
+            }
+        });
+        
+        document.getElementById("btnManageConsultores").addEventListener("click", () => {
+            abrirGerenciarConsultores();
+        });
+        
+        document.getElementById("btnAddNovoConsultor").addEventListener("click", async () => {
+            const nome = document.getElementById("novoConsultorNome").value;
+            if (nome) {
+                await adicionarConsultor(nome);
+                document.getElementById("novoConsultorNome").value = "";
+                abrirGerenciarConsultores();
+            }
+        });
+        
+        document.getElementById("closeConsultoresBtn").addEventListener("click", () => {
+            document.getElementById("consultoresModal").style.display = "none";
+        });
+        document.getElementById("closeConsultoresModalBtn").addEventListener("click", () => {
+            document.getElementById("consultoresModal").style.display = "none";
+        });
+        
+        // Fechar modais ao clicar fora
+        window.onclick = (event) => {
+            if (event.target === document.getElementById("detailsModal")) {
+                document.getElementById("detailsModal").style.display = "none";
+            }
+            if (event.target === document.getElementById("consultoresModal")) {
+                document.getElementById("consultoresModal").style.display = "none";
+            }
+            if (event.target === document.getElementById("formModal")) {
+                fecharModalForm();
+            }
+        };
+        
+        // EXPOR FUNÇÕES GLOBAIS
+        window.abrirDetalhes = abrirDetalhes;
+        window.abrirModalEditar = abrirModalEditar;
+        window.excluirFechadura = excluirFechadura;
+        window.removerConsultor = removerConsultor;
+        
+        // ================= INICIALIZAÇÃO =================
+        async function init() {
+            currentUser = getCurrentUserFromURL();
+            console.log(`👤 Usuário atual do controle de fechaduras: ${currentUser}`);
+            
+            const responsavelInput = document.getElementById("responsavel");
+            if (responsavelInput) {
+                responsavelInput.value = currentUser;
+            }
+            
+            await carregarConsultores();
+            await carregarFechaduras();
+        }
+        
+        init();
+        
+        console.log("✅ Controle de Fechaduras carregado!");
+        console.log("📌 Status: CGP 📦 | MARCENARIA 🔧 | DEVOLVIDO ✅");
+        console.log("📌 Quando status = DEVOLVIDO, não contabiliza dias em estoque");
+        console.log("📌 Campo RESPONSÁVEL preenchido automaticamente pelo usuário do hub");
+        console.log("📌 ORDENAÇÃO: Devolvidos sempre no final da lista!");
+        console.log("📡 Escutando mensagens do hub para atualizar usuário dinamicamente");
+    })();
+</script>
+</body>
+</html>
